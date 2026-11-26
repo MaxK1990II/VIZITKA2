@@ -1,12 +1,24 @@
-@import '@fontsource-variable/inter/wght.css';
+@import './teen-fonts.css';
 :root {
-  --ink: #17212b;
-  --muted: #526273;
-  --paper: #f8f9fb;
-  --line: #d6dce3;
-  --blue: #254be8;
-  --pale: #eef2ff;
-  --radius: 4px;
+  --navy: #0b1f33;
+  --teal: #0c6e6a;
+  --orange: #e85d04;
+  --copper: #c45c26;
+  --ink: #121418;
+  --muted: #5c6570;
+  --paper: #f6f3ec;
+  --surface: #fff;
+  --line: #e4e7eb;
+  --datum-soft: #e6f4f3;
+  --stake-soft: #ffe8d6;
+  --blue: var(--teal);
+  --pale: var(--datum-soft);
+  --radius: 2px;
+  --font: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --mono: var(--font);
+  --num: var(--font);
+  --t-fast: 180ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 * {
@@ -19,12 +31,13 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font:
-    400 16px/1.5 'Inter Variable',
-    Inter,
-    Arial,
-    sans-serif;
+  font: 400 16px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--datum-soft);
+  color: var(--ink);
 }
 h1,
 h2,
@@ -60,7 +73,7 @@ button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #e07921;
+  outline: 2px solid var(--teal);
   outline-offset: 3px;
 }
 .wrap {
@@ -269,20 +282,20 @@ nav a[aria-current='page'] {
   color: white;
 }
 .blue:hover {
-  background: #1738c1;
+  background: #095653;
   color: white;
 }
 .secondary {
   background: white;
-  border-color: #bdc6d1;
+  border-color: #b8c4c5;
 }
 .secondary:hover {
-  background: #f0f3ff;
+  background: var(--datum-soft);
   color: var(--blue);
 }
 .white {
   background: white;
-  color: #17328a;
+  color: var(--teal);
 }
 .meta {
   font-size: 13px;
@@ -295,7 +308,7 @@ nav a[aria-current='page'] {
   position: relative;
   overflow: hidden;
   display: block;
-  background: #d6dfe9;
+  background: var(--line);
 }
 .photo {
   width: 100%;
@@ -312,7 +325,7 @@ nav a[aria-current='page'] {
   position: absolute;
   bottom: 18px;
   left: 19px;
-  background: rgba(14, 28, 49, 0.86);
+  background: rgba(11, 31, 51, 0.86);
   color: white;
   font-size: 12px;
   font-weight: 580;
@@ -388,14 +401,14 @@ footer a:not(.brand) {
   align-items: center;
 }
 .category {
-  color: #344969;
+  color: var(--navy);
   font-size: 12px;
   font-weight: 615;
 }
 .category i {
   width: 3px;
   height: 3px;
-  background: #8291a4;
+  background: #7f928e;
   border-radius: 100%;
 }
 .bookmark {
@@ -434,7 +447,7 @@ footer a:not(.brand) {
   grid-template-columns: 1.45fr 1fr;
   margin-top: 38px;
   border-radius: var(--radius);
-  background: #142750;
+  background: var(--navy);
   color: white;
   overflow: hidden;
 }
@@ -442,17 +455,17 @@ footer a:not(.brand) {
   padding: 36px;
 }
 .lightlabel {
-  color: #c1ceff;
+  color: #b4ddd8;
 }
 .lesson h2 {
   margin: 17px 0 12px;
   max-width: 630px;
 }
 .lesson h2 a:hover {
-  color: #cfdaff;
+  color: #c4dfdc;
 }
 .lesson p {
-  color: #d2d9e9;
+  color: #d1dadc;
   max-width: 60ch;
   margin-bottom: 23px;
 }
@@ -570,8 +583,8 @@ footer {
 .quiz,
 .preferences,
 .empty {
-  background: #edf1ff;
-  border: 1px solid #d5defd;
+  background: var(--datum-soft);
+  border: 1px solid #c8e2df;
   padding: 25px;
   border-radius: 4px;
   margin: 24px 0;
@@ -600,7 +613,7 @@ footer {
 }
 .quiz button,
 .chips button {
-  border: 1px solid #bac6d3;
+  border: 1px solid #b8c4c5;
   background: white;
   border-radius: 4px;
   padding: 9px 12px;
@@ -615,7 +628,7 @@ footer {
 .chips button[aria-pressed='true'] {
   color: var(--blue);
   border-color: var(--blue);
-  background: #f0f3ff;
+  background: var(--datum-soft);
 }
 .library h1 {
   margin: 2px 0 26px;
@@ -657,7 +670,7 @@ footer {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #b9c4d0;
+  border: 1px solid #b8c4c5;
   border-radius: 4px;
   background: white;
   padding: 0 13px;
@@ -676,7 +689,7 @@ footer {
 .filters select {
   display: block;
   background: white;
-  border: 1px solid #b9c4d0;
+  border: 1px solid #b8c4c5;
   border-radius: 4px;
   margin-top: 3px;
   padding-inline: 9px;

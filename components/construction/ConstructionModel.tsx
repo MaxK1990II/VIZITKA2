@@ -105,21 +105,6 @@ export function ConstructionModel({ progress, activeStage, onSelect }: Props) {
           <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         </button>
       ))}
-      <style>{`
-        .construction-model{position:relative;isolation:isolate;width:100%;aspect-ratio:880/534;min-width:0}
-        .construction-model canvas,.construction-model .construction-leaders{display:block;position:absolute;inset:0;width:100%;height:100%}
-        .construction-leaders{pointer-events:none}
-        .construction-leaders path{stroke:#31463c;stroke-width:1.5;fill:none;paint-order:stroke;filter:drop-shadow(0 .7px .3px #f7f5e9)}
-        .construction-leaders circle{fill:#35473c;stroke:#f4f1e6;stroke-width:1}
-        .construction-leaders .selected path{stroke:#a94313;stroke-width:2}
-        .construction-leaders .selected circle{fill:#da5b18}
-        .construction-model .construction-node{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;border:none;cursor:pointer;background:transparent;display:grid;place-items:center;border-radius:50%;color:#2d4037}
-        .construction-node span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #778578;border-radius:50%;background:#f5f3e9;font:600 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.01em;box-shadow:0 1px 3px #282e2018;transition:background .14s,color .14s,box-shadow .14s}
-        .construction-node[aria-pressed=true] span,.construction-node:hover span{color:#211f16;border-color:#d66329;background:#ff9855;box-shadow:0 0 0 3px #f4f1e4b0}
-        .construction-model .construction-node:focus-visible{outline:2px solid #a53e0a;outline-offset:-5px}
-        @media(max-width:520px){.construction-node span{width:22px;height:22px;font-size:9px}}
-        @media(prefers-reduced-motion:reduce){.construction-node span{transition:none}}
-      `}</style>
     </div>
   )
 }

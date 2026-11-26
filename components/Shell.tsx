@@ -13,21 +13,14 @@ const homeLinks = [
 
 export function Brand() {
   return (
-    <Link href="/" className="edition-brand" aria-label="Срез проекта, главная">
-      <svg className="edition-logo" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M24 2 46 13.8 24 26 2 13.8 24 2Z" fill="currentColor" />
-        <path
-          d="m2 19.2 22 12.2 22-12.2v7.1L24 38.6 2 26.3v-7.1Z"
-          fill="currentColor"
-        />
-        <path
-          d="m2 31.7 22 12.2 22-12.2v2.8L24 46.7 2 34.5v-2.8Z"
-          fill="currentColor"
-        />
-        <path d="m18.3 10.8 8 4.4 3.4-1.9-8-4.4-3.4 1.9Z" fill="#171c1c" />
+    <Link href="/" className="edition-brand" aria-label="Срез проекта · TECHNOPARK ENGINE, главная">
+      <svg className="edition-logo" viewBox="0 0 155 164" aria-hidden="true">
+        <use href="/brand/te-en.svg#mark" />
       </svg>
-      <span className="edition-wordmark">Срез проекта</span>
-      <span className="edition-imprint">Технопарк</span>
+      <span className="edition-name">
+        <span className="edition-wordmark">Срез проекта</span>
+        <span className="edition-imprint" lang="en">Technopark Engine</span>
+      </span>
     </Link>
   )
 }

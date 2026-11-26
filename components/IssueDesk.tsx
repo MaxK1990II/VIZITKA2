@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BookOpen, Clock3, ExternalLink } from 'lucide-react'
+import { ArrowRight, BookOpen, Clock3, ExternalLink } from 'lucide-react'
 import { Article, Edition, dateLabel } from '../lib/model'
 import { Art } from './Articles'
 import { BookmarkButton } from './Prefs'
@@ -23,6 +23,9 @@ function SourceLine({ article }: { article: Article }) {
         {article.source} <ExternalLink size={12} aria-hidden="true" />
       </a>
       <time dateTime={article.date}>{dateLabel(article.date)}</time>
+      <span className="desk-source-reading">
+        <Clock3 size={12} aria-hidden="true" /> {article.minutes} мин
+      </span>
     </div>
   )
 }
@@ -135,7 +138,7 @@ export function IssueDesk({ edition }: { edition: Edition }) {
               </span>
             )}
             <Link href="/archive" className="desk-archive">
-              Весь архив
+              Весь архив <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </div>

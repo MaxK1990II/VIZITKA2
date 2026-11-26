@@ -4,7 +4,7 @@ import { Header, Footer } from '../components/Shell'
 export const metadata: Metadata = {
   icons: { icon: '/icon.svg' },
   title: {
-    default: 'Срез проекта — инженерное издание',
+    default: 'Срез проекта · Инженерный журнал TECHNOPARK ENGINE',
     template: '%s · Срез проекта',
   },
   description:

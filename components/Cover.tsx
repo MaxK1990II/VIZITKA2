@@ -38,9 +38,10 @@ export function Cover({ edition }: { edition: Edition }) {
             <span className="atlas-target" aria-hidden="true" />
             <span className="atlas-leader" aria-hidden="true" />
             <span className="atlas-callout-label">
-              <Crosshair size={13} aria-hidden="true" /> Инженерные сети
+              <Crosshair size={15} aria-hidden="true" /> Инженерные сети
             </span>
           </a>
+          <span className="atlas-credit">Учебный корпус · Аксонометрия</span>
         </div>
         <div className="atlas-copy">
           <div className="atlas-dateline">
@@ -50,13 +51,11 @@ export function Cover({ edition }: { edition: Edition }) {
           <h1 id="cover-title">
             Технопарк
             <br />
-            <em>
-              в разрезе<span>.</span>
-            </em>
+            <span>в разрезе</span>
           </h1>
           <p>
-            От основания до ввода корпуса. На каждом этапе — решение для
-            проектной команды и материал, который поможет его принять.
+            Где поставить корпус? Хватит ли места для воздуховода под фермой?
+            Пройдите четыре этапа стройки и соберите вопросы к планёрке.
           </p>
           <div className="atlas-actions">
             <a className="atlas-enter" href="#construction">
@@ -68,7 +67,6 @@ export function Cover({ edition }: { edition: Edition }) {
             </a>
           </div>
         </div>
-        <div className="atlas-credit">Концептуальный макет технопарка</div>
       </div>
       <div className="atlas-route">
         <div className="atlas-route-inner">

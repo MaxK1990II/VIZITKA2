@@ -1,9 +1,9 @@
 .cj {
-  --cj-paper: #f5f3ec;
-  --cj-ink: #222622;
-  --cj-muted: #52594e;
-  --cj-rule: #b7b9ab;
-  --cj-signal: #c74517;
+  --cj-paper: var(--paper);
+  --cj-ink: var(--navy);
+  --cj-muted: var(--muted);
+  --cj-rule: color-mix(in srgb, var(--navy) 19%, var(--paper));
+  --cj-signal: var(--orange);
   --cj-top: 12px;
   color: var(--cj-ink);
   background: var(--cj-paper);
@@ -31,7 +31,7 @@
 .cj-step-number,
 .cj-caption,
 .cj-article-label {
-  font-family: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,7 +45,7 @@
 
 .cj-label {
   margin: 0 0 clamp(13px, 1.6vw, 24px);
-  color: var(--cj-signal);
+  color: var(--teal);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.075em;
@@ -55,15 +55,17 @@
 .cj-dash {
   width: 22px;
   height: 3px;
-  background: currentColor;
+  background: var(--cj-signal);
 }
 
 .cj-header h2 {
   margin: 0;
-  font-size: clamp(44px, 5.25vw, 81px);
-  font-weight: 640;
-  letter-spacing: -0.072em;
-  line-height: 0.99;
+  color: var(--navy);
+  font-family: var(--font);
+  font-size: clamp(37px, 4.4vw, 66px);
+  font-weight: 600;
+  letter-spacing: -0.052em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -98,12 +100,12 @@
   position: relative;
   isolation: isolate;
   padding: clamp(14px, 1.5vw, 23px) clamp(12px, 1.35vw, 23px) 12px;
-  background-color: #eeede5;
+  background-color: #fcfbf7;
   background-image:
-    linear-gradient(to right, #6872630b 1px, transparent 1px),
-    linear-gradient(to bottom, #6872630b 1px, transparent 1px);
-  background-size: 25px 25px;
-  border: 1px solid #c9cbbc;
+    linear-gradient(to right, #0c6e6a0c 1px, transparent 1px),
+    linear-gradient(to bottom, #0c6e6a0c 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid var(--cj-rule);
 }
 
 .cj-sheet::before,
@@ -113,7 +115,7 @@
   pointer-events: none;
   width: 13px;
   height: 13px;
-  border-color: #747b6f;
+  border-color: var(--navy);
   border-style: solid;
   z-index: 1;
 }
@@ -129,13 +131,22 @@
   border-width: 0 2px 2px 0;
 }
 
+.cj-title-block {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--cj-rule);
+  color: var(--cj-muted);
+  font: 500 12px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
 .cj-sheet-label {
-  position: relative;
-  width: max-content;
-  max-width: 100%;
   font-size: 12px;
-  letter-spacing: 0.045em;
-  color: #495147;
+  font-weight: 600;
+  letter-spacing: 0.065em;
+  color: var(--teal);
   text-transform: uppercase;
 }
 
@@ -143,18 +154,94 @@
   min-width: 0;
   width: 100%;
 }
+.construction-model {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 880 / 534;
+}
+.construction-model canvas,
+.construction-model .construction-leaders {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.construction-leaders {
+  pointer-events: none;
+}
+.construction-leaders path {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 1.6px;
+  filter: drop-shadow(0 1px 0 #fff);
+}
+.construction-leaders circle {
+  fill: var(--navy);
+  stroke: #fff;
+  stroke-width: 1.4px;
+}
+.construction-leaders .selected path {
+  stroke: var(--orange);
+  stroke-width: 2.6px;
+}
+.construction-leaders .selected circle {
+  fill: var(--orange);
+}
+.construction-model .construction-node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  cursor: pointer;
+}
+.construction-node span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--navy);
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 2px #ffffffbc;
+  font: 600 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--t-fast, 180ms) var(--ease), border-color var(--t-fast, 180ms) var(--ease);
+}
+.construction-node:hover span {
+  background: var(--datum-soft);
+  border-color: var(--teal);
+}
+.construction-node[aria-pressed='true'] span {
+  border: 2px solid var(--orange);
+  background: var(--navy);
+  color: #fff;
+}
+.construction-model .construction-node:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -3px;
+}
 .cj-caption {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  color: #4c554a;
+  padding-top: 8px;
+  border-top: 1px solid var(--cj-rule);
+  color: var(--cj-muted);
   font-size: 12px;
   letter-spacing: 0.022em;
 }
 
 .cj-caption-stage {
-  color: var(--cj-signal);
+  color: var(--navy);
   font-weight: 700;
 }
 
@@ -171,7 +258,7 @@
   gap: clamp(4px, 0.45vw, 7px);
   min-height: 42px;
   padding: 4px 5px;
-  color: #5c645b;
+  color: var(--cj-muted);
   text-decoration: none;
   font-size: clamp(12px, 1vw, 15px);
   line-height: 1.15;
@@ -183,12 +270,12 @@
 }
 .cj-step-number {
   font-size: 0.85em;
-  color: #687064;
+  color: var(--cj-muted);
 }
 .cj-selector a[aria-current],
 .cj-selector a[aria-current] .cj-step-number,
 .cj-selector a:hover {
-  color: var(--cj-signal);
+  color: var(--teal);
 }
 .cj-selector a[aria-current] {
   font-weight: 725;
@@ -229,7 +316,7 @@
   top: -1px;
   height: 2px;
   width: 37px;
-  background: #92998d;
+  background: var(--cj-rule);
 }
 .cj-note-active::before {
   background: var(--cj-signal);
@@ -237,6 +324,7 @@
 
 .cj-note-heading {
   display: flex;
+  align-items: center;
   gap: 0.7em;
   color: var(--cj-muted);
   font-size: 13px;
@@ -245,8 +333,17 @@
   text-transform: uppercase;
 }
 .cj-stage-count {
-  color: var(--cj-signal);
-  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.3em;
+  min-height: 1.55em;
+  background: var(--line);
+  color: var(--navy);
+  font-weight: 600;
+}
+.cj-note-active .cj-stage-count {
+  box-shadow: inset 2px 0 var(--orange);
+  background: var(--stake-soft);
 }
 .cj-note h3 {
   max-width: 22ch;
@@ -268,13 +365,14 @@
   display: grid;
   gap: 5px;
   margin: 18px 0 13px;
-  padding: 0 0 0 13px;
-  border-left: 2px solid #a27c5b;
+  padding: 11px 14px;
+  border-left: 2px solid var(--teal);
+  background: color-mix(in srgb, var(--datum-soft) 64%, var(--paper));
   text-decoration: none;
   color: var(--cj-ink);
 }
 .cj-article-label {
-  color: var(--cj-muted);
+  color: var(--teal);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -289,8 +387,8 @@
   font-size: 13px;
 }
 .cj-article:hover {
-  border-color: var(--cj-signal);
-  color: var(--cj-signal);
+  background: var(--datum-soft);
+  color: var(--teal);
 }
 .cj-article:hover .cj-article-title {
   text-decoration: underline;
@@ -307,7 +405,7 @@
   margin-top: 12px;
 }
 .cj-issue:hover {
-  color: var(--cj-signal);
+  color: var(--teal);
 }
 
 @media (min-width: 851px) and (max-height: 670px) {
@@ -331,7 +429,7 @@
     margin-bottom: 24px;
   }
   .cj-header h2 {
-    font-size: clamp(37px, 7.7vw, 60px);
+    font-size: clamp(30px, 6.5vw, 52px);
   }
   .cj-intro {
     max-width: 52ch;
@@ -346,14 +444,20 @@
   .cj-sheet {
     padding: 8px 8px 5px;
   }
-  .cj-sheet-label {
+  .cj-title-block {
     position: absolute;
     top: 7px;
     left: 9px;
+    right: 9px;
+    border: 0;
+    padding: 0;
     font-size: 10px;
-    gap: 4px;
     z-index: 1;
     pointer-events: none;
+  }
+  .cj-sheet-label {
+    font-size: 10px;
+    gap: 4px;
   }
   .cj-sheet-label svg {
     width: 12px;
@@ -365,6 +469,7 @@
   .cj-caption {
     font-size: 11px;
     line-height: 1.2;
+    padding-top: 5px;
   }
   .cj-selector {
     grid-template-columns: 1.2fr 1fr 0.9fr 0.8fr;
@@ -414,6 +519,11 @@
 }
 
 @media (max-width: 440px) {
+  .construction-node span {
+    width: 23px;
+    height: 23px;
+    font-size: 11px;
+  }
   .cj-wrap {
     width: calc(100% - 30px);
   }
@@ -430,12 +540,13 @@
   .cj-model {
     max-width: clamp(142px, 39svh, 193px);
   }
-  .cj-sheet-label {
+  .cj-title-block {
     display: none;
   }
   .cj-caption {
     position: absolute;
     inset: auto 8px 6px;
+    border: 0;
   }
   .cj-caption-stage {
     display: none;

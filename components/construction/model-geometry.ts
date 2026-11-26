@@ -17,11 +17,12 @@ const length = 5 * pitch
 const width = 3 * span
 const eave = 5.8
 const ridge = 7.5
-const beam: Material = ['#626e6d', '#344748', '#475a59']
-const concrete: Material = ['#d1cfc0', '#9b9b8c', '#b5b4a6']
-const precast: Material = ['#dddecd', '#a4a99b', '#b5b8a9']
-const orange: Material = ['#ffab46', '#cd5d24', '#ea812d']
-const zinc: Material = ['#dae2da', '#95a7a1', '#b8c5bc']
+const beam: Material = ['#536b7e', '#0b1f33', '#30495f']
+const concrete: Material = ['#d1d6d5', '#8e999e', '#aeb8ba']
+const precast: Material = ['#e3e6e4', '#a1aeb3', '#bac3c5']
+const orange: Material = ['#f0a077', '#99421f', '#c45c26']
+const duct: Material = ['#9ac7c0', '#397e7b', '#65a09a']
+const zinc: Material = ['#e2e9eb', '#91a6b0', '#b7c6cb']
 
 export function project([x, y, z]: Point): XY {
   return [322 + (x - y) * 15.7, 174 + (x + y) * 6.85 - z * 16.2]
@@ -142,7 +143,7 @@ class Drawing {
 
 function terrain(d: Drawing, ctx: CanvasRenderingContext2D, progress: number) {
   ctx.save()
-  ctx.shadowColor = 'rgba(47,44,28,.19)'
+  ctx.shadowColor = 'rgba(11,31,51,.16)'
   ctx.shadowBlur = 17
   ctx.shadowOffsetY = 9
   d.face(
@@ -152,11 +153,11 @@ function terrain(d: Drawing, ctx: CanvasRenderingContext2D, progress: number) {
       [28.8, 16.1, -0.92],
       [-1.9, 16.1, -0.92],
     ],
-    '#b6ad98',
+    '#bcc1be',
   )
   d.flush()
   ctx.restore()
-  d.box(-1.9, -1.3, -0.96, 30.7, 17.4, 0.86, ['#d2c7ac', '#a49378', '#b7a88c'])
+  d.box(-1.9, -1.3, -0.96, 30.7, 17.4, 0.86, ['#d9d5c8', '#899393', '#a5aaa4'])
   d.flush()
   // Exposed strata in the cut edge, with deliberately irregular lengths.
   for (let i = 0; i < 76; i++) {
@@ -165,11 +166,11 @@ function terrain(d: Drawing, ctx: CanvasRenderingContext2D, progress: number) {
     d.rod(
       [x, 16.1, z],
       [x + 0.1 + (i % 4) * 0.055, 16.1, z - 0.035],
-      '#90826c',
+      '#69797b',
       0.66,
     )
   }
-  d.box(-1.9, -1.3, -0.13, 30.7, 17.4, 0.16, ['#d9d4bf', '#aaa492', '#b9b5a0'])
+  d.box(-1.9, -1.3, -0.13, 30.7, 17.4, 0.16, ['#e3dfd1', '#a4a69c', '#c5c6b9'])
   d.flush()
   // Open foundation trenches and the surveyed post centres remain legible in stage zero.
   for (let row = 0; row <= 3; row++) {
@@ -181,7 +182,7 @@ function terrain(d: Drawing, ctx: CanvasRenderingContext2D, progress: number) {
         [length + 0.7, y + 0.52, 0.04],
         [-0.7, y + 0.52, 0.04],
       ],
-      '#a89d85',
+      '#adafa4',
     )
     d.face(
       [
@@ -190,12 +191,12 @@ function terrain(d: Drawing, ctx: CanvasRenderingContext2D, progress: number) {
         [length + 0.7, y + 0.3, 0.05],
         [-0.7, y + 0.3, 0.05],
       ],
-      '#bcb49a',
+      '#c4c5b7',
     )
   }
   for (let i = 0; i <= 5; i++) {
     const x = i * pitch
-    d.rod([x, -1.1, 0.08], [x, 15.85, 0.08], '#b6ac94', 0.7)
+    d.rod([x, -1.1, 0.08], [x, 15.85, 0.08], '#a5afa8', 0.7)
     for (let j = 0; j <= 3; j++) {
       const y = j * span
       d.box(x - 0.62, y - 0.62, 0.06, 1.24, 1.24, 0.22, concrete)
@@ -204,13 +205,13 @@ function terrain(d: Drawing, ctx: CanvasRenderingContext2D, progress: number) {
         d.rod(
           [x + shift, y - 0.12, 0.48],
           [x + shift, y - 0.12, 0.79],
-          '#766e59',
+          '#405565',
           1.1,
         )
         d.rod(
           [x + shift, y + 0.12, 0.48],
           [x + shift, y + 0.12, 0.79],
-          '#766e59',
+          '#405565',
           1.1,
         )
       }
@@ -240,7 +241,7 @@ function terrain(d: Drawing, ctx: CanvasRenderingContext2D, progress: number) {
         d.rod(
           [x + 0.12, y + 0.12, 0.25],
           [x + (pitch - 0.18) * cast, y + 0.12, 0.25],
-          '#e0e0d3',
+          '#eef0ed',
           0.65,
         )
       }
@@ -258,22 +259,22 @@ function guides(d: Drawing, ctx: CanvasRenderingContext2D, p: number) {
       for (let j = 0; j <= 3; j++) {
         const x = i * pitch,
           y = j * span
-        d.rod([x, y, 0.6], [x, y, eave], '#5e716c', 0.85)
+        d.rod([x, y, 0.6], [x, y, eave], '#345b70', 0.85)
         if (j < 3) {
-          d.rod([x, y, eave], [x, y + span, ridge], '#5e716c', 0.85)
-          d.rod([x, y + span, ridge], [x, y + span, eave], '#5e716c', 0.85)
+          d.rod([x, y, eave], [x, y + span, ridge], '#345b70', 0.85)
+          d.rod([x, y + span, ridge], [x, y + span, eave], '#345b70', 0.85)
         }
       }
     for (let j = 0; j <= 3; j++) {
-      d.rod([0, j * span, eave], [length, j * span, eave], '#5e716c', 0.85)
+      d.rod([0, j * span, eave], [length, j * span, eave], '#345b70', 0.85)
       if (j)
-        d.rod([0, j * span, ridge], [length, j * span, ridge], '#5e716c', 0.85)
+        d.rod([0, j * span, ridge], [length, j * span, ridge], '#345b70', 0.85)
     }
     d.flush()
     ctx.restore()
   }
   ctx.save()
-  ctx.font = '10px ui-monospace, monospace'
+  ctx.font = '500 10px "IBM Plex Sans", sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   for (let i = 0; i <= 5; i++) {
@@ -283,15 +284,15 @@ function guides(d: Drawing, ctx: CanvasRenderingContext2D, p: number) {
     ctx.beginPath()
     ctx.moveTo(...a)
     ctx.lineTo(...b)
-    ctx.strokeStyle = '#a4a290'
+    ctx.strokeStyle = '#72858e'
     ctx.lineWidth = 0.75
     ctx.stroke()
     ctx.beginPath()
     ctx.arc(b[0] - 4, b[1] + 2, 7.1, 0, Math.PI * 2)
-    ctx.fillStyle = '#f5f3e9'
+    ctx.fillStyle = '#f6f3ec'
     ctx.fill()
     ctx.stroke()
-    ctx.fillStyle = '#5b645a'
+    ctx.fillStyle = '#354e60'
     ctx.fillText(String(i + 1), b[0] - 4, b[1] + 2.5)
   }
   ctx.restore()
@@ -314,7 +315,7 @@ function structure(d: Drawing, p: number) {
         d.rod(
           [x + 0.11, y + 0.13, 0.39],
           [x + 0.11, y + 0.13, 0.39 + h],
-          '#7c8a83',
+          '#79909e',
           0.72,
         )
       }
@@ -340,17 +341,17 @@ function structure(d: Drawing, p: number) {
       d.rod(
         [x, y, eave - 0.18],
         [x, y + span * girder, eave - 0.18],
-        '#435552',
+        '#172f44',
         2.8,
       )
-      d.rod(chord(0), chord(girder), '#4d625e', 3.1)
+      d.rod(chord(0), chord(girder), '#28465d', 3.1)
       const divisions = 5
       for (let s = 1; s <= divisions; s++) {
         const end = s / divisions
         if (girder < end) continue
         const start = (s - 1) / divisions
-        d.rod([x, y + end * span, eave - 0.18], chord(end), '#536762', 1.6)
-        d.rod(chord(start), [x, y + end * span, eave - 0.18], '#60736d', 1.5)
+        d.rod([x, y + end * span, eave - 0.18], chord(end), '#3c586b', 1.6)
+        d.rod(chord(start), [x, y + end * span, eave - 0.18], '#4d6c7a', 1.5)
       }
       if (i < 5)
         d.box(x, y + span - 0.09, ridge - 0.1, pitch * girder, 0.18, 0.19, beam)
@@ -364,13 +365,13 @@ function structure(d: Drawing, p: number) {
         d.rod(
           [pitch * i, y, 0.4],
           [pitch * (i + value), y, 0.4 + 5.13 * value],
-          '#77847b',
+          '#617989',
           1.5,
         )
         d.rod(
           [pitch * i, y, 5.53],
           [pitch * (i + value), y, 5.53 - 5.13 * value],
-          '#79887f',
+          '#708a9a',
           1.5,
         )
       }
@@ -388,56 +389,56 @@ function crane(d: Drawing, p: number) {
   const top = 0.23 + 9.9 * lift
   for (const xx of [x - mast / 2, x + mast / 2])
     for (const yy of [y - mast / 2, y + mast / 2]) {
-      d.rod([xx, yy, 0.22], [xx, yy, top], '#ad6326', 1.65)
+      d.rod([xx, yy, 0.22], [xx, yy, top], '#a04d26', 1.65)
     }
   for (let z = 0.22; z + 0.6 < top; z += 0.7) {
     d.rod(
       [x - mast / 2, y + mast / 2, z],
       [x + mast / 2, y + mast / 2, z + 0.66],
-      '#d1893b',
+      '#cc7145',
       1.1,
     )
     d.rod(
       [x + mast / 2, y - mast / 2, z],
       [x + mast / 2, y + mast / 2, z + 0.66],
-      '#b57b36',
+      '#b4663e',
       1.1,
     )
     d.rod(
       [x - mast / 2, y + mast / 2, z],
       [x + mast / 2, y + mast / 2, z],
-      '#9f712d',
+      '#974e2b',
       0.85,
     )
   }
   const left = x - 3.3 * lift,
     right = x + 13.5 * lift
-  d.rod([left, y, top], [right, y, top], '#b96522', 2.8)
-  d.rod([left, y, top + 0.41], [right, y, top + 0.41], '#dc913c', 2.15)
+  d.rod([left, y, top], [right, y, top], '#9f502e', 2.8)
+  d.rod([left, y, top + 0.41], [right, y, top + 0.41], '#d38658', 2.15)
   for (let xx = left; xx + 0.5 < right; xx += 0.62) {
-    d.rod([xx, y, top], [xx + 0.34, y, top + 0.41], '#d28a36', 1.1)
-    d.rod([xx + 0.34, y, top + 0.41], [xx + 0.62, y, top], '#c17c2e', 1.1)
+    d.rod([xx, y, top], [xx + 0.34, y, top + 0.41], '#ca7343', 1.1)
+    d.rod([xx + 0.34, y, top + 0.41], [xx + 0.62, y, top], '#b76438', 1.1)
   }
-  d.rod([x, y, top], [x, y, top + 1.2 * lift], '#af742d', 1.9)
+  d.rod([x, y, top], [x, y, top + 1.2 * lift], '#a65b37', 1.9)
   d.rod(
     [x, y, top + 1.2 * lift],
     [right - 2 * lift, y, top + 0.42],
-    '#a59169',
+    '#82939a',
     0.9,
   )
-  d.rod([x, y, top + 1.2 * lift], [left, y, top + 0.42], '#a59169', 0.9)
+  d.rod([x, y, top + 1.2 * lift], [left, y, top + 0.42], '#82939a', 0.9)
   d.box(left, y - 0.22, top + 0.02, 1.1 * lift, 0.48, 0.69 * lift, concrete)
   d.box(x + 0.2, y + 0.2, top - 0.42, 0.62 * lift, 0.47, 0.65 * lift, [
-    '#f4e3b8',
-    '#526c6a',
-    '#d99f54',
+    '#e6d7c6',
+    '#2f5061',
+    '#ca8862',
   ])
   const hook = x + 8.5 * lift
-  d.rod([hook, y, top], [hook, y, top - 3 * lift], '#696e64', 0.9)
+  d.rod([hook, y, top], [hook, y, top - 3 * lift], '#526775', 0.9)
   d.rod(
     [hook, y, top - 3 * lift],
     [hook + 0.13, y, top - 3.19 * lift],
-    '#9c602e',
+    '#9c4e2d',
     2.8,
   )
 }
@@ -449,33 +450,33 @@ function services(d: Drawing, p: number) {
     if (!build) continue
     const end = x + pitch * build
     // Suspended ventilation trunk with transverse joints and take-offs.
-    d.box(x, 11.6, 4.3, pitch * build, 0.68, 0.55, zinc)
+    d.box(x, 11.6, 4.3, pitch * build, 0.68, 0.55, duct)
     for (let f = 0.12; f < pitch * build; f += 1.28) {
-      d.rod([x + f, 11.6, 4.86], [x + f, 12.28, 4.86], '#7b9190', 1)
-      d.rod([x + f, 12.28, 4.86], [x + f, 12.28, 4.3], '#8b9e98', 0.9)
+      d.rod([x + f, 11.6, 4.86], [x + f, 12.28, 4.86], '#307b7c', 1)
+      d.rod([x + f, 12.28, 4.86], [x + f, 12.28, 4.3], '#4b8d8c', 0.9)
     }
     if (build > 0.7) {
-      d.box(x + 2.25, 12.27, 4.31, 0.4, 1.05, 0.37, zinc)
-      d.box(x + 2.22, 13.23, 4.18, 0.47, 0.27, 0.4, zinc)
-      d.rod([x + 1.1, 11.82, 4.84], [x + 1.1, 11.82, 5.65], '#889087', 0.8)
+      d.box(x + 2.25, 12.27, 4.31, 0.4, 1.05, 0.37, duct)
+      d.box(x + 2.22, 13.23, 4.18, 0.47, 0.27, 0.4, duct)
+      d.rod([x + 1.1, 11.82, 4.84], [x + 1.1, 11.82, 5.65], '#6a818b', 0.8)
     }
     for (const y of [2.65, 2.98]) {
-      d.rod([x, y, 3.67], [end, y, 3.67], '#cf682a', 3.5)
-      d.rod([x, y, 3.72], [end, y, 3.72], '#ffb66c', 0.94, 0.03)
+      d.rod([x, y, 3.67], [end, y, 3.67], '#0c6e6a', 3.5)
+      d.rod([x, y, 3.72], [end, y, 3.72], '#9ed5ce', 0.94, 0.03)
     }
     for (const y of [4.95, 13.55])
       d.box(x, y, 4.02, pitch * build, 0.17, 0.21, beam)
     // Painted pedestrian lanes stay on the floor beneath the overhead services.
     for (const y of [8.52, 9.02]) {
-      d.rod([x + 0.04, y, 0.26], [end, y, 0.26], '#cfae62', 1.25, -0.07)
+      d.rod([x + 0.04, y, 0.26], [end, y, 0.26], '#c19a54', 1.25, -0.07)
     }
     if (i >= 2 && build > 0.7) {
       // Small equipment skids show the scale of the main production floor.
       d.box(x + 1.15, 7, 0.26, 2.05, 1.22, 0.17, beam)
       d.box(x + 1.32, 7.12, 0.43, 1.77, 1, 0.73, [
-        '#91aba1',
-        '#586f65',
-        '#718c81',
+        '#85a9ae',
+        '#426572',
+        '#638894',
       ])
       d.box(x + 1.61, 7.32, 1.17, 0.42, 0.5, 0.16, zinc)
     }
@@ -484,15 +485,15 @@ function services(d: Drawing, p: number) {
   if (bridge) {
     for (const x of [15.02, 15.77]) {
       d.box(x, 4.86, 4.27, 0.24, 8.95 * bridge, 0.28, orange)
-      d.rod([x, 4.86, 4.98], [x, 4.86 + 8.95 * bridge, 4.98], '#e67726', 2.5)
+      d.rod([x, 4.86, 4.98], [x, 4.86 + 8.95 * bridge, 4.98], '#c45c26', 2.5)
       for (let y = 4.86; y + 0.6 < 4.86 + 8.95 * bridge; y += 0.72) {
-        d.rod([x, y, 4.55], [x, y + 0.37, 4.98], '#d87526', 1.65)
-        d.rod([x, y + 0.37, 4.98], [x, y + 0.71, 4.55], '#d87526', 1.65)
+        d.rod([x, y, 4.55], [x, y + 0.37, 4.98], '#b85a2d', 1.65)
+        d.rod([x, y + 0.37, 4.98], [x, y + 0.71, 4.55], '#b85a2d', 1.65)
       }
     }
     d.box(14.95, 9.78, 4.58, 1.03, 0.77, 0.55, orange)
-    d.rod([15.49, 10.2, 4.58], [15.49, 10.2, 2.32], '#5c6057', 1.1)
-    d.rod([15.49, 10.2, 2.32], [15.64, 10.2, 2.12], '#de782b', 3.1)
+    d.rod([15.49, 10.2, 4.58], [15.49, 10.2, 2.32], '#4f6471', 1.1)
+    d.rod([15.49, 10.2, 2.32], [15.64, 10.2, 2.12], '#d86d39', 3.1)
   }
   // Raised maintenance gallery and its guard rails.
   const gallery = phase(p, 1.34, 1.92)
@@ -502,9 +503,9 @@ function services(d: Drawing, p: number) {
       d.box(x, 0.18, 2.08, pitch * gallery, 2.07, 0.17, precast)
       d.box(x + 2.4, 1.95, 0.27, 0.14, 0.14, 1.82, beam)
       for (const z of [2.61, 3.02])
-        d.rod([x, 2.24, z], [x + pitch * gallery, 2.24, z], '#bc762f', 1.3)
+        d.rod([x, 2.24, z], [x + pitch * gallery, 2.24, z], '#ac683c', 1.3)
       for (let xx = x; xx < x + pitch * gallery; xx += 1.33)
-        d.rod([xx, 2.24, 2.24], [xx, 2.24, 3.04], '#c98c48', 1)
+        d.rod([xx, 2.24, 2.24], [xx, 2.24, 3.04], '#bc794b', 1)
     }
     // Stair stringers, open treads and the handrail close the maintenance route.
     for (let k = 0; k < 12; k++) {
@@ -512,29 +513,29 @@ function services(d: Drawing, p: number) {
         z = 2.14 - k * 0.155
       d.box(x, 0.9, z, 0.24, 1.06, 0.1, beam)
       if (k % 3 === 0)
-        d.rod([x + 0.12, 1.94, z], [x + 0.12, 1.94, z + 0.86], '#bd843b', 1.15)
+        d.rod([x + 0.12, 1.94, z], [x + 0.12, 1.94, z + 0.86], '#b97143', 1.15)
     }
     for (const y of [0.9, 1.95]) {
-      d.rod([2 * pitch, y, 2.13], [2 * pitch + 2.88, y, 0.31], '#475c55', 2)
-      d.rod([2 * pitch, y, 3.02], [2 * pitch + 2.88, y, 1.12], '#c58a39', 1.65)
+      d.rod([2 * pitch, y, 2.13], [2 * pitch + 2.88, y, 0.31], '#3b5566', 2)
+      d.rod([2 * pitch, y, 3.02], [2 * pitch + 2.88, y, 1.12], '#c7804a', 1.65)
     }
     // Fabrication benches and cabinets in the sectional bay.
     for (const x of [7.55, 10.15, 20.25]) {
       d.box(x, 12.85, 0.25, 1.75, 0.74, 0.14, beam)
       d.box(x + 0.07, 12.89, 0.39, 1.58, 0.64, 0.67, [
-        '#b0bbb0',
-        '#6b7f73',
-        '#97a397',
+        '#bac9cd',
+        '#6d8390',
+        '#9dafb7',
       ])
       d.box(x - 0.03, 12.83, 1.07, 1.78, 0.76, 0.13, [
-        '#d4b582',
-        '#ad9167',
-        '#c2a477',
+        '#cbb797',
+        '#a58e70',
+        '#b6a184',
       ])
       d.rod(
         [x + 0.84, 13.54, 0.44],
         [x + 0.84, 13.54, 1.02],
-        '#64796b',
+        '#617b89',
         0.8,
         0.16,
       )
@@ -566,8 +567,8 @@ function envelope(d: Drawing, p: number) {
             [X, to, ridge + 0.1],
             [x, to, ridge + 0.1],
           ],
-          j % 2 ? '#d8dad0' : '#e0e0d5',
-          '#aeb6ad',
+          j % 2 ? '#dce3e6' : '#e7ebeb',
+          '#8194a2',
           0.65,
           0.14,
         )
@@ -575,7 +576,7 @@ function envelope(d: Drawing, p: number) {
           d.rod(
             [xx, from, eave + 0.14],
             [xx, to, ridge + 0.14],
-            '#a5ada6',
+            '#9baab5',
             0.7,
             0.2,
           )
@@ -591,15 +592,15 @@ function envelope(d: Drawing, p: number) {
               [end, to, ridge - 0.07],
               [start, to, ridge - 0.07],
             ],
-            '#91a99f',
-            '#5f7973',
+            '#8eaeba',
+            '#314f64',
             0.9,
             0.22,
           )
           d.rod(
             [start, to, eave + 0.22],
             [end, to, eave + 0.22],
-            '#cad4c7',
+            '#ccdde0',
             1.1,
             0.24,
           )
@@ -618,8 +619,8 @@ function envelope(d: Drawing, p: number) {
               [length + 0.055, b, height],
               [length + 0.055, a, height],
             ],
-            k % 2 ? 'rgba(144,167,158,.80)' : 'rgba(165,182,170,.8)',
-            '#62796e',
+            k % 2 ? 'rgba(125,160,175,.78)' : 'rgba(160,186,197,.78)',
+            '#3c5a70',
             1,
             0.17,
           )
@@ -627,7 +628,7 @@ function envelope(d: Drawing, p: number) {
             d.rod(
               [length + 0.06, a, 1.28],
               [length + 0.06, b, 1.28],
-              '#526d65',
+              '#34586c',
               1.15,
               0.27,
             )
@@ -635,16 +636,16 @@ function envelope(d: Drawing, p: number) {
             d.rod(
               [length + 0.06, a, 3.9],
               [length + 0.06, b, 3.9],
-              '#526d65',
+              '#34586c',
               1.1,
               0.27,
             )
         }
         if (j === 0 && done > 0.85)
           d.box(length + 0.06, y + 1.22, 0.26, 0.11, 2.1, 3.32, [
-            '#989d90',
-            '#52665d',
-            '#7e8e80',
+            '#9dafb6',
+            '#455e6f',
+            '#748e99',
           ])
       }
     }
@@ -665,16 +666,16 @@ function envelope(d: Drawing, p: number) {
             [b, y + 0.09, 4.43],
             [a, y + 0.09, 4.43],
           ],
-          '#afc0b5',
-          '#6a8075',
+          '#b5cdd3',
+          '#46667a',
           0.85,
           0.18,
         )
-        d.rod([a, y + 0.09, 3.02], [b, y + 0.09, 3.02], '#6a8075', 0.95, 0.25)
+        d.rod([a, y + 0.09, 3.02], [b, y + 0.09, 3.02], '#46667a', 0.95, 0.25)
       }
       d.box(x, y - 0.03, 4.44, pitch * wall, 0.12, 1.22, zinc)
       for (let xx = x + 0.15; xx < X; xx += 0.4)
-        d.rod([xx, y + 0.1, 4.44], [xx, y + 0.1, 5.64], '#9daea2', 0.67, 0.21)
+        d.rod([xx, y + 0.1, 4.44], [xx, y + 0.1, 5.64], '#8da1ad', 0.67, 0.21)
     }
   }
 }
@@ -705,7 +706,7 @@ export function drawConstruction(
           [x + 1.25 * built + 0.13, y + 0.81 * built + 0.1, 0.27],
           [x + 1.25 * built - 0.13, y + 0.81 * built - 0.1, 0.27],
         ],
-        'rgba(57,68,55,.17)',
+        'rgba(11,31,51,.14)',
       )
     }
   d.flush()

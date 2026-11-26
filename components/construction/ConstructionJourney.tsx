@@ -157,9 +157,12 @@ export function ConstructionJourney({
             aria-label="Интерактивная модель промышленного корпуса"
           >
             <div className="cj-sheet">
-              <div className="cj-sheet-label">
-                <Box size={15} strokeWidth={1.5} aria-hidden="true" /> Учебная
-                модель
+              <div className="cj-title-block">
+                <div className="cj-sheet-label">
+                  <Box size={15} strokeWidth={1.5} aria-hidden="true" /> Учебная
+                  модель
+                </div>
+                <span>Три пролёта · 27 × 14,4 м</span>
               </div>
               <div className="cj-model">
                 <ConstructionModel
@@ -171,6 +174,7 @@ export function ConstructionJourney({
               <div className="cj-caption">
                 <span>Промышленный корпус</span>
                 <span className="cj-caption-stage">
+                  {String(activeStage + 1).padStart(2, '0')} / 04 ·{' '}
                   {constructionStages[activeStage].name}
                 </span>
               </div>
