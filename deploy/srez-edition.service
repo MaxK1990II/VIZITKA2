@@ -6,6 +6,6 @@ User=srez
 Group=srez
 WorkingDirectory=/srv/srez/current
 Environment=PORTAL_DB=/var/lib/srez/portal.sqlite
-ExecStart=/usr/bin/env node worker/cli.mjs edition
+ExecStart=/srv/srez/bin/node worker/cli.mjs edition
 NoNewPrivileges=true
 PrivateTmp=true
