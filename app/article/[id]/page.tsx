@@ -1,0 +1,101 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ExternalLink, Clock3 } from 'lucide-react'
+import { database, getArticle, history } from '../../../lib/db.mjs'
+import { Article, dateLabel } from '../../../lib/model'
+import { Art, Category } from '../../../components/Articles'
+import { BookmarkButton } from '../../../components/Prefs'
+import { Reading } from '../../../components/Reading'
+export const dynamic = 'force-dynamic'
+type Props = { params: Promise<{ id: string }> }
+export async function generateMetadata({ params }: Props) {
+  const a = getArticle(database(), (await params).id)
+  return a ? { title: a.title, description: a.summary } : {}
+}
+export default async function Story({ params }: Props) {
+  const db = database(),
+    a: Article | null = getArticle(db, (await params).id)
+  if (!a) notFound()
+  const revisions = history(db, a.id) as {
+    at: string
+    title: string
+    summary: string
+  }[]
+  return (
+    <main id="main" className="wrap story">
+      <Link className="back" href="/">
+        К выпуску
+      </Link>
+      <div className="storylayout">
+        <article>
+          <Category a={a} />
+          <h1>{a.title}</h1>
+          <p className="deck">{a.summary}</p>
+          <div className="storymeta">
+            <span>{a.source}</span>
+            <span>{dateLabel(a.date)}</span>
+            <span>
+              <Clock3 size={14} /> {a.minutes} мин
+            </span>
+          </div>
+          <figure>
+            <Art a={a} hero />
+            <figcaption>
+              Тематическая иллюстрация редакции · создана с помощью ИИ
+            </figcaption>
+          </figure>
+          {a.paragraphs.map((p) => (
+            <p className="bodytext" key={p}>
+              {p}
+            </p>
+          ))}
+          <div className="takeaway">
+            <h2>Что учесть в проекте</h2>
+            <p>{a.action}</p>
+          </div>
+          <Reading a={a} />
+          {revisions.length > 0 && (
+            <details>
+              <summary>История изменений</summary>
+              {revisions.map((v) => (
+                <p key={v.at}>
+                  До {dateLabel(v.at)} · {v.title}. {v.summary}
+                </p>
+              ))}
+            </details>
+          )}
+        </article>
+        <aside className="facts">
+          <h2>О материале</h2>
+          <dl>
+            {[
+              ['Территория', a.region],
+              ['Темы', a.topics.join(' · ')],
+              ['Документ', a.doc],
+              ['Статус', a.status],
+              ['Утверждение', a.approved && dateLabel(a.approved)],
+              ['Ввод в действие', a.effective && dateLabel(a.effective)],
+              ['Обновление', a.revised && dateLabel(a.revised)],
+            ]
+              .filter((r) => r[1])
+              .map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+          </dl>
+          <a
+            className="button blue"
+            href={a.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Первоисточник <ExternalLink size={16} />
+          </a>
+          <BookmarkButton id={a.id} full />
+        </aside>
+      </div>
+    </main>
+  )
+}

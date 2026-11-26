@@ -1,0 +1,11 @@
+[Unit]
+Description=Srez Proekta verified SQLite backup
+[Service]
+Type=oneshot
+User=srez
+Group=srez
+WorkingDirectory=/srv/srez/current
+Environment=PORTAL_DB=/var/lib/srez/portal.sqlite
+ExecStart=/usr/bin/env node worker/backup.mjs /var/lib/srez/backups/portal-daily.sqlite
+NoNewPrivileges=true
+PrivateTmp=true

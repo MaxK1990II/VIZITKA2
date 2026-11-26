@@ -1,0 +1,14 @@
+[Unit]
+Description=Srez Proekta source collection
+After=network-online.target
+[Service]
+Type=oneshot
+User=srez
+Group=srez
+WorkingDirectory=/srv/srez/current
+Environment=PORTAL_DB=/var/lib/srez/portal.sqlite
+EnvironmentFile=-/etc/srez/worker.env
+ExecStart=/usr/bin/env node worker/cli.mjs collect
+TimeoutStartSec=18min
+NoNewPrivileges=true
+PrivateTmp=true

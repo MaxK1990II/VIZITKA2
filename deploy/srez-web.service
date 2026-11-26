@@ -1,0 +1,17 @@
+[Unit]
+Description=Srez Proekta web
+After=network.target
+[Service]
+Type=simple
+User=srez
+Group=srez
+WorkingDirectory=/srv/srez/current
+Environment=NODE_ENV=production
+Environment=PORTAL_DB=/var/lib/srez/portal.sqlite
+ExecStart=/usr/bin/env node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3417
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

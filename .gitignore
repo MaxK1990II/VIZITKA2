@@ -1,0 +1,9 @@
+node_modules/
+.next/
+var/
+dist/
+.playwright-mcp/
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
