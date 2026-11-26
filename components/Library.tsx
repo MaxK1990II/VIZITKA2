@@ -247,7 +247,7 @@ export function Library({
               : 'Попробуйте другое слово или снимите фильтр.'}
           </p>
           {mode === 'saved' && (
-            <Link className="button blue" href="/">
+            <Link className="button blue" href="/#issue">
               Открыть выпуск
             </Link>
           )}

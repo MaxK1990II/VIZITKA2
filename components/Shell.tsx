@@ -1,70 +1,131 @@
 'use client'
+
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { Bookmark, Search } from 'lucide-react'
+import './desk.css'
+
+const homeLinks = [
+  { id: 'construction', title: 'Стройка' },
+  { id: 'issue', title: 'Срез дня' },
+]
+
 export function Brand() {
   return (
-    <Link className="brand" href="/" aria-label="Срез проекта, главная">
-      <svg aria-hidden="true" viewBox="0 0 45 36">
+    <Link href="/" className="edition-brand" aria-label="Срез проекта, главная">
+      <svg className="edition-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 2 46 13.8 24 26 2 13.8 24 2Z" fill="currentColor" />
         <path
+          d="m2 19.2 22 12.2 22-12.2v7.1L24 38.6 2 26.3v-7.1Z"
           fill="currentColor"
-          d="M0 24 27 1h13L13 24Zm0 11L27 12h13L13 35Z"
         />
+        <path
+          d="m2 31.7 22 12.2 22-12.2v2.8L24 46.7 2 34.5v-2.8Z"
+          fill="currentColor"
+        />
+        <path d="m18.3 10.8 8 4.4 3.4-1.9-8-4.4-3.4 1.9Z" fill="#171c1c" />
       </svg>
-      <span>Срез проекта</span>
+      <span className="edition-wordmark">Срез проекта</span>
+      <span className="edition-imprint">Технопарк</span>
     </Link>
   )
 }
+
 export function Header() {
   const path = usePathname()
+  const [section, setSection] = useState('')
+
+  useEffect(() => {
+    if (path !== '/') return
+    let frame = 0
+    function updateSection() {
+      frame = 0
+      const line = window.innerHeight * 0.35
+      let current = ''
+      for (const { id } of homeLinks) {
+        const element = document.getElementById(id)
+        if (!element) continue
+        const { top, bottom } = element.getBoundingClientRect()
+        if (top <= line && bottom > line) current = element.id
+      }
+      setSection(current)
+    }
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateSection)
+    }
+    updateSection()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      cancelAnimationFrame(frame)
+    }
+  }, [path])
+
   return (
-    <header className="sitehead">
-      <div className="wrap headrow">
+    <header className="edition-head">
+      <div className="edition-bar">
         <Brand />
-        <nav aria-label="Основные разделы">
-          {[
-            ['/', 'Срез дня'],
-            ['/personal', 'Для меня'],
-            ['/archive', 'Архив'],
-          ].map(([url, name]) => (
+        <nav className="edition-nav" aria-label="Основные разделы">
+          {homeLinks.map(({ id, title }) => (
             <Link
-              key={url}
-              href={url}
-              aria-current={path === url ? 'page' : undefined}
+              key={id}
+              href={'/#' + id}
+              aria-current={
+                path === '/' && section === id ? 'location' : undefined
+              }
             >
-              {name}
+              {title}
             </Link>
           ))}
-        </nav>
-        <div className="tools">
           <Link
-            href="/archive?search=1"
-            className="tool"
-            aria-label="Поиск по архиву"
-            title="Поиск"
+            href="/personal"
+            aria-current={path === '/personal' ? 'page' : undefined}
           >
-            <Search size={21} />
+            Для меня
           </Link>
           <Link
-            className={'tool ' + (path === '/saved' ? 'current' : '')}
-            href="/saved"
-            aria-label="Сохранённые статьи"
-            title="Сохранённое"
+            href="/archive"
+            aria-current={path === '/archive' ? 'page' : undefined}
           >
-            <Bookmark size={20} />
+            Архив
+          </Link>
+        </nav>
+        <div className="edition-tools">
+          <Link
+            href="/archive?search=1"
+            aria-label="Поиск по архиву"
+            title="Поиск по архиву"
+          >
+            <Search size={19} />
+          </Link>
+          <Link
+            href="/saved"
+            aria-current={path === '/saved' ? 'page' : undefined}
+            aria-label="Сохранённые статьи"
+            title="Сохранённые статьи"
+          >
+            <Bookmark size={19} />
           </Link>
         </div>
       </div>
     </header>
   )
 }
+
 export function Footer() {
   return (
-    <footer>
-      <div className="wrap footerrow">
+    <footer className="edition-foot">
+      <div className="edition-foot-inner">
         <Brand />
-        <span>Издание для проектной команды</span>
-        <Link href="/sources">Источники и редакция</Link>
+        <span className="edition-foot-note">
+          Для проектной команды технопарка
+        </span>
+        <Link className="edition-foot-sources" href="/sources">
+          Источники и редакция
+        </Link>
       </div>
     </footer>
   )

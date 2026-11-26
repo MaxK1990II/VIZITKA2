@@ -23,7 +23,7 @@ export default async function Story({ params }: Props) {
   }[]
   return (
     <main id="main" className="wrap story">
-      <Link className="back" href="/">
+      <Link className="back" href="/#issue">
         К выпуску
       </Link>
       <div className="storylayout">
