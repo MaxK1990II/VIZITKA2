@@ -8,6 +8,12 @@ import { BookmarkButton } from '../../../components/Prefs'
 import { Reading } from '../../../components/Reading'
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ id: string }> }
+export function generateStaticParams() {
+  const rows = database()
+    .prepare('SELECT id FROM articles')
+    .all() as { id: string }[]
+  return rows.map((row) => ({ id: row.id }))
+}
 export async function generateMetadata({ params }: Props) {
   const a = getArticle(database(), (await params).id)
   return a ? { title: a.title, description: a.summary } : {}

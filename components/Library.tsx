@@ -9,12 +9,12 @@ import { Card } from './Articles'
 export function Library({
   mode,
   title,
-  focus,
+  focus = false,
   initial,
 }: {
   mode: string
   title: string
-  focus: boolean
+  focus?: boolean
   initial: Article[]
 }) {
   const p = usePrefs(),
@@ -31,7 +31,9 @@ export function Library({
   const input = useRef<HTMLInputElement>(null),
     saved = p.saved.join(',')
   useEffect(() => {
-    if (focus) input.current?.focus()
+    const asked =
+      focus || new URLSearchParams(window.location.search).get('search') === '1'
+    if (asked) input.current?.focus()
   }, [focus])
   useEffect(() => {
     if (mode === 'personal' || publicationStage < 2) return
