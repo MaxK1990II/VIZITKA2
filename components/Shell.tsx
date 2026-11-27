@@ -13,12 +13,12 @@ const homeLinks = [
 
 export function Brand() {
   return (
-    <Link href="/" className="edition-brand" aria-label="Срез проекта · TECHNOPARK ENGINE, главная">
+    <Link href="/" className="edition-brand" aria-label="Новости · TECHNOPARK ENGINE, главная">
       <svg className="edition-logo" viewBox="0 0 155 164" aria-hidden="true">
         <use href="/brand/te-en.svg#mark" />
       </svg>
       <span className="edition-name">
-        <span className="edition-wordmark">Срез проекта</span>
+        <span className="edition-wordmark">Новости</span>
         <span className="edition-imprint" lang="en">Technopark Engine</span>
       </span>
     </Link>
