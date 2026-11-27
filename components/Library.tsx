@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Search, SlidersHorizontal, Bookmark } from 'lucide-react'
 import { Article, roles, topics } from '../lib/model'
+import { publicationStage } from '../lib/stage'
 import { alter, usePrefs } from './Prefs'
 import { Card } from './Articles'
 export function Library({
@@ -33,7 +34,7 @@ export function Library({
     if (focus) input.current?.focus()
   }, [focus])
   useEffect(() => {
-    if (mode === 'personal') return
+    if (mode === 'personal' || publicationStage < 2) return
     const ac = new AbortController()
     Busy(true)
     Err('')
@@ -104,14 +105,15 @@ export function Library({
       a.priority
     )
   }
+  const pool = publicationStage < 2 && mode !== 'personal' ? initial : rows
   const listed =
     mode === 'personal'
       ? [...initial]
           .sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date))
           .slice(0, 12)
       : mode === 'saved'
-        ? rows.filter((a) => p.saved.includes(a.id))
-        : rows
+        ? pool.filter((a) => p.saved.includes(a.id))
+        : pool
   return (
     <>
       <h1>
@@ -175,7 +177,13 @@ export function Library({
           )}
         </div>
       )}
-      {mode === 'archive' && (
+      {mode === 'archive' && publicationStage < 2 && (
+        <p className="stage-inline">
+          Поиск по архиву и следующие страницы заработают на этапе 2. Ниже —
+          материалы стартового выпуска.
+        </p>
+      )}
+      {mode === 'archive' && publicationStage >= 2 && (
         <div className="filters">
           <label className="searchbox">
             <Search size={20} />
@@ -253,7 +261,7 @@ export function Library({
           )}
         </div>
       )}
-      {mode === 'archive' && more && !error && (
+      {mode === 'archive' && publicationStage >= 2 && more && !error && (
         <button
           className="button secondary more"
           disabled={busy}

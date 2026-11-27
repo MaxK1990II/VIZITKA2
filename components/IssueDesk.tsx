@@ -142,6 +142,10 @@ export function IssueDesk({ edition }: { edition: Edition }) {
             </Link>
           </div>
         </div>
+        <p className="desk-stage">
+          Стартовый выпуск. Ежедневный сбор и постоянная база заработают на
+          этапе 2.
+        </p>
         {lead && (
           <div
             className={

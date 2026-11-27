@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './style.css'
 import { Header, Footer } from '../components/Shell'
+import { StageNotice } from '../components/StageNotice'
 export const metadata: Metadata = {
   icons: { icon: '/icon.svg' },
   title: {
@@ -18,6 +19,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           К содержанию
         </a>
         <Header />
+        <StageNotice />
         {children}
         <Footer />
       </body>

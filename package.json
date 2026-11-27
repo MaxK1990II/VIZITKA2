@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build --webpack",
-    "start": "next start --hostname 127.0.0.1",
+    "start": "next start --hostname 0.0.0.0",
     "collect": "node worker/cli.mjs collect",
     "edition": "node worker/cli.mjs edition",
     "status": "node worker/cli.mjs status",
