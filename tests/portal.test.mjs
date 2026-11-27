@@ -30,13 +30,25 @@ test('стартовый выпуск, первоисточники, поиск 
   const d = db()
   initialize(d)
   const e = latestEdition(d)
-  assert.equal(e.articles.length, 4)
-  assert.equal(e.lesson.quiz.correct, 0)
+  const previous = d.prepare('SELECT * FROM editions WHERE day=?').get('2026-11-26')
+  assert.equal(JSON.parse(previous.ids).length, 4)
+  assert.equal(getArticle(d, previous.lesson).quiz.correct, 0)
+  assert.equal(e.day, '2026-11-27')
+  assert.deepEqual(
+    e.articles.map((a) => a.id),
+    [
+      'kranovye-puti-sp314',
+      'zso-vodnik-tonshaevo',
+      'kadastr-nn-2026',
+      'kleevye-soedineniya-gost',
+    ],
+  )
+  assert.equal(e.lesson, null)
   assert.equal(
     archive(d, { q: '60.13330.2020', topic: 'ОВиК' })[0].id,
     'ssylki-ovik',
   )
-  assert.equal(archive(d, { region: 'Нижегородская область' }).length, 1)
+  assert.equal(archive(d, { region: 'Нижегородская область' }).length, 10)
   assert.ok(e.articles.every((a) => a.url.startsWith('https://')))
 })
 test('повтор, ревизия и предыдущее содержание', async () => {
@@ -97,19 +109,37 @@ test('два автономных прохода и сбой источника 
     0,
   )
   assert.equal(d.prepare('SELECT success FROM runs').get().success, last)
-  assert.equal(latestEdition(d).day, '2026-11-26')
+  assert.equal(latestEdition(d).day, '2026-11-27')
+  assert.deepEqual(
+    latestEdition(d).articles.map((a) => a.id),
+    [
+      'kranovye-puti-sp314',
+      'zso-vodnik-tonshaevo',
+      'kadastr-nn-2026',
+      'kleevye-soedineniya-gost',
+    ],
+  )
 })
 test('день выпуска определяется Москвой, повтор не меняет состав', async () => {
   const d = db()
   await ingest(d, source, item, noAI)
-  issue(d, new Date('2026-11-27T05:29:00Z'))
-  assert.equal(latestEdition(d).day, '2026-11-26')
-  issue(d, new Date('2026-11-27T05:30:00Z'))
+  issue(d, new Date('2026-11-30T05:29:00Z'))
+  assert.equal(latestEdition(d).day, '2026-11-27')
+  assert.deepEqual(
+    latestEdition(d).articles.map((a) => a.id),
+    [
+      'kranovye-puti-sp314',
+      'zso-vodnik-tonshaevo',
+      'kadastr-nn-2026',
+      'kleevye-soedineniya-gost',
+    ],
+  )
+  issue(d, new Date('2026-11-30T05:30:00Z'))
   const e = latestEdition(d)
-  assert.equal(e.day, '2026-11-27')
-  assert.equal(e.articles.length, 1)
-  issue(d, new Date('2026-11-27T20:00:00Z'))
-  issue(d, new Date('2026-11-28T10:00:00Z'))
+  assert.equal(e.day, '2026-11-30')
+  assert.equal(e.articles.length, 5)
+  issue(d, new Date('2026-11-30T20:00:00Z'))
+  issue(d, new Date('2026-12-05T10:00:00Z'))
   assert.deepEqual(latestEdition(d), e)
 })
 test('региональный каталог и региональная дата остаются привязаны к одному PDF', async () => {

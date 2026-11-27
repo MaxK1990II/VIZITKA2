@@ -6,6 +6,7 @@ import { Article, roles, topics } from '../lib/model'
 import { publicationStage } from '../lib/stage'
 import { alter, usePrefs } from './Prefs'
 import { Card } from './Articles'
+import { TopicMark } from './TopicMark'
 export function Library({
   mode,
   title,
@@ -108,11 +109,19 @@ export function Library({
     )
   }
   const pool = publicationStage < 2 && mode !== 'personal' ? initial : rows
+  const chosen = Boolean(p.role || p.topics.length)
   const listed =
     mode === 'personal'
-      ? [...initial]
-          .sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date))
-          .slice(0, 12)
+      ? chosen
+        ? [...initial]
+            .filter((article) =>
+              p.topics.length
+                ? article.topics.some((topic) => p.topics.includes(topic))
+                : article.roles.includes(p.role),
+            )
+            .sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date))
+            .slice(0, 12)
+        : []
       : mode === 'saved'
         ? pool.filter((a) => p.saved.includes(a.id))
         : pool
@@ -168,6 +177,7 @@ export function Library({
                       toggle(t)
                     }}
                   >
+                    <TopicMark topic={t} />
                     {t}
                   </button>
                 ))}
@@ -182,7 +192,7 @@ export function Library({
       {mode === 'archive' && publicationStage < 2 && (
         <p className="stage-inline">
           Поиск по архиву и следующие страницы заработают на этапе 2. Ниже —
-          материалы стартового выпуска.
+          материалы, которые уже записаны в базу.
         </p>
       )}
       {mode === 'archive' && publicationStage >= 2 && (
@@ -243,18 +253,28 @@ export function Library({
           <Card key={a.id} a={a} />
         ))}
       </div>
-      {!busy && !listed.length && !error && (
+      {!busy && !listed.length && !error && mode === 'personal' && !chosen && (
+        <div className="empty">
+          <h2>Подборка ещё не собрана</h2>
+          <p>Отметьте роль и темы выше. Здесь останутся материалы этих тем.</p>
+        </div>
+      )}
+      {!busy && !listed.length && !error && !(mode === 'personal' && !chosen) && (
         <div className="empty">
           {mode === 'saved' && <Bookmark />}
           <h2>
             {mode === 'saved'
               ? 'Сохранённых материалов пока нет'
-              : 'Материалов по запросу пока нет'}
+              : mode === 'personal'
+                ? 'По этим темам материалов нет'
+                : 'Материалов по запросу пока нет'}
           </h2>
           <p>
             {mode === 'saved'
-              ? 'Нажмите на закладку рядом со статьёй. Она появится здесь.'
-              : 'Попробуйте другое слово или снимите фильтр.'}
+              ? 'Нажмите на закладку рядом со статьёй или в самой статье. Карточка появится здесь и снимется, если нажать закладку ещё раз.'
+              : mode === 'personal'
+                ? 'Снимите часть тем или выберите другую роль.'
+                : 'Попробуйте другое слово или снимите фильтр.'}
           </p>
           {mode === 'saved' && (
             <Link className="button blue" href="/#issue">

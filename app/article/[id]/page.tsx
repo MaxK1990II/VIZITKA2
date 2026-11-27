@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ExternalLink, Clock3 } from 'lucide-react'
 import { database, getArticle, history } from '../../../lib/db.mjs'
+import { knit } from '../../../lib/knit'
 import { Article, dateLabel } from '../../../lib/model'
 import { Art, Category } from '../../../components/Articles'
+import { VideoFrame } from '../../../components/VideoFrame'
 import { BookmarkButton } from '../../../components/Prefs'
 import { Reading } from '../../../components/Reading'
 export const dynamic = 'force-dynamic'
@@ -35,8 +37,8 @@ export default async function Story({ params }: Props) {
       <div className="storylayout">
         <article>
           <Category a={a} />
-          <h1>{a.title}</h1>
-          <p className="deck">{a.summary}</p>
+          <h1>{knit(a.title)}</h1>
+          <p className="deck">{knit(a.summary)}</p>
           <div className="storymeta">
             <span>{a.source}</span>
             <span>{dateLabel(a.date)}</span>
@@ -45,19 +47,21 @@ export default async function Story({ params }: Props) {
             </span>
           </div>
           <figure>
-            <Art a={a} hero />
-            <figcaption>
-              Тематическая иллюстрация редакции · создана с помощью ИИ
-            </figcaption>
+            {a.video ? <VideoFrame video={a.video} title={a.title} /> : <Art a={a} hero />}
+            {a.frame && !a.video ? (
+              <figcaption>
+                Тематическая иллюстрация редакции · создана с помощью ИИ
+              </figcaption>
+            ) : null}
           </figure>
           {a.paragraphs.map((p) => (
             <p className="bodytext" key={p}>
-              {p}
+              {knit(p)}
             </p>
           ))}
           <div className="takeaway">
             <h2>Что учесть в проекте</h2>
-            <p>{a.action}</p>
+            <p>{knit(a.action)}</p>
           </div>
           <Reading a={a} />
           {revisions.length > 0 && (

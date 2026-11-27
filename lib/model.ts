@@ -11,9 +11,13 @@ export type Article = {
   url: string
   date: string
   art: string
+  frame?: string
+  frameAlt?: string
   priority: number
   roles: string[]
   minutes: number
+  shelf?: boolean
+  video?: { provider: 'youtube' | 'vk' | 'tiktok' | 'instagram'; watchUrl: string; embedUrl: string }
   doc?: string
   approved?: string
   effective?: string
@@ -49,7 +53,7 @@ export const roles = [
 ]
 export const artNames: Record<string, string> = {
   air: 'Воздуховод на фасаде здания',
-  concrete: 'Бетонный каркас здания',
+  concrete: 'Жилой дом и линия границы участка',
   bim: 'Информационная модель здания',
   power: 'Оборудование электрического щита',
 }

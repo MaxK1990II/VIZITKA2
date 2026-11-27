@@ -1,21 +1,25 @@
 import Link from 'next/link'
-import { Clock3, Layers3, BookOpen, CalendarDays } from 'lucide-react'
+import { Clock3, Layers3, BookOpen, CalendarDays, Play } from 'lucide-react'
+import { knit } from '../lib/knit'
 import { Article, dateLabel, artNames } from '../lib/model'
 import { BookmarkButton } from './Prefs'
+import { TopicMark } from './TopicMark'
 export function Art({ a, hero = false }: { a: Article; hero?: boolean }) {
-  const art =
-    a.kind === 'Документ' && a.doc?.startsWith('СП') ? 'standard' : a.art
+  if (!a.frame) {
+    return (
+      <span className={hero ? 'plate plate-hero' : 'plate'}>
+        <TopicMark topic={a.topics[0]} size={hero ? 28 : 22} />
+        <span>{a.topics[0] || 'Материал'}</span>
+      </span>
+    )
+  }
   return (
     <img
       className="photo"
       width={hero ? 1400 : 640}
       height={hero ? 933 : 640}
-      src={'/media/' + art + '.webp'}
-      alt={
-        art === 'standard'
-          ? 'Проектный чертёж инженерных систем'
-          : artNames[art] || 'Редакционная иллюстрация'
-      }
+      src={'/media/' + a.frame + '.webp'}
+      alt={a.frameAlt || artNames[a.frame] || 'Редакционная иллюстрация'}
       loading={hero ? 'eager' : 'lazy'}
       fetchPriority={hero ? 'high' : 'auto'}
     />
@@ -24,7 +28,9 @@ export function Art({ a, hero = false }: { a: Article; hero?: boolean }) {
 export function Category({ a }: { a: Article }) {
   return (
     <span className="category">
+      <TopicMark topic={a.topics[0]} />
       {a.topics[0]} <i /> {a.kind}
+      {a.video ? <Play className="topic-mark" size={14} aria-hidden="true" /> : null}
     </span>
   )
 }
@@ -45,9 +51,9 @@ export function Card({ a }: { a: Article }) {
           <BookmarkButton id={a.id} />
         </div>
         <h3>
-          <Link href={'/article/' + a.id}>{a.title}</Link>
+          <Link href={'/article/' + a.id}>{knit(a.title)}</Link>
         </h3>
-        <p className="carddesc">{a.summary}</p>
+        <p className="carddesc">{knit(a.summary)}</p>
         <div className="meta cardmeta">
           <span>{a.source}</span>
           <span>

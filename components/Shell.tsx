@@ -6,10 +6,7 @@ import { useEffect, useState } from 'react'
 import { Bookmark, Search } from 'lucide-react'
 import './desk.css'
 
-const homeLinks = [
-  { id: 'construction', title: 'Стройка' },
-  { id: 'issue', title: 'Срез дня' },
-]
+const homeLinks = [{ id: 'issue', title: 'Срез дня' }]
 
 export function Brand() {
   return (
