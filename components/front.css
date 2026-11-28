@@ -506,7 +506,7 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
-  height: min(78dvh, 640px);
+  height: min(78svh, 640px);
   scrollbar-width: none;
 }
 
