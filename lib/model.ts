@@ -17,7 +17,11 @@ export type Article = {
   roles: string[]
   minutes: number
   shelf?: boolean
-  video?: { provider: 'youtube' | 'vk' | 'tiktok' | 'instagram'; watchUrl: string; embedUrl: string }
+  video?: {
+    provider: 'youtube' | 'vk' | 'rutube' | 'tiktok' | 'instagram'
+    watchUrl: string
+    embedUrl: string
+  }
   doc?: string
   approved?: string
   effective?: string

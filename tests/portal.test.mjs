@@ -54,7 +54,7 @@ test('стартовый выпуск, первоисточники, поиск 
   const launch = JSON.parse(
     readFileSync(new URL('../content/launch.json', import.meta.url), 'utf8'),
   )
-  assert.equal(launch.length, 17)
+  assert.equal(launch.length, 22)
   for (const row of launch) {
     assert.ok(row.counsel.check.length >= 1, row.id)
     assert.ok(row.counsel.change.length >= 1, row.id)

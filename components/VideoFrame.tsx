@@ -3,6 +3,7 @@ import type { Article } from '../lib/model'
 const allowed: Record<string, (url: string) => boolean> = {
   youtube: (url) => url.startsWith('https://www.youtube-nocookie.com/embed/'),
   vk: (url) => url.startsWith('https://vk.com/video_ext.php'),
+  rutube: (url) => url.startsWith('https://rutube.ru/play/embed/'),
   tiktok: (url) => url.startsWith('https://www.tiktok.com/embed/'),
   instagram: (url) => url.startsWith('https://www.instagram.com/'),
 }
