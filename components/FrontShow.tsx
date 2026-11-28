@@ -104,10 +104,14 @@ export function FrontShow({
               <TopicMark topic={active.topics[0]} />
               {active.topics[0]}
             </p>
-            <h1 id="lead-title" className="stage-title">
-              <Link href={active.href}>{knit(active.title)}</Link>
-            </h1>
-            <p className="stage-deck">{knit(active.summary)}</p>
+            <div className="stage-title-well">
+              <h1 id="lead-title" className="stage-title">
+                <Link href={active.href}>{knit(active.title)}</Link>
+              </h1>
+            </div>
+            <div className="stage-deck-well">
+              <p className="stage-deck">{knit(active.summary)}</p>
+            </div>
             <Link className="stage-read" href={active.href}>
               Читать материал <ArrowRight size={16} aria-hidden="true" />
             </Link>
