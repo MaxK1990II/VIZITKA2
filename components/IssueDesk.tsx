@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Play } from 'lucide-react'
 import { Article, Edition, artNames, dateLabel } from '../lib/model'
+import { dayBesideHero, editionArticles } from '../lib/day-strip.mjs'
 import { knit } from '../lib/knit'
 import { FrontItem, FrontShow } from './FrontShow'
 import './front.css'
@@ -50,15 +51,15 @@ function toItem(article: Article): FrontItem {
 
 export function IssueDesk({
   edition,
+  earlier = null,
   shelf = [],
 }: {
   edition: Edition
+  earlier?: Edition | null
   shelf?: Article[]
 }) {
-  const items = [
-    ...edition.articles,
-    ...(edition.lesson ? [edition.lesson] : []),
-  ].map(toItem)
+  const items = editionArticles(edition).map(toItem)
+  const dayItems = dayBesideHero(edition, earlier).map(toItem)
   if (!items.length) {
     return (
       <p id="issue" className="front-empty">
@@ -68,7 +69,12 @@ export function IssueDesk({
   }
   return (
     <>
-      <FrontShow items={items} day={edition.day} dayLabel={dateLabel(edition.day)} />
+      <FrontShow
+        items={items}
+        dayItems={dayItems}
+        day={earlier?.day || edition.day}
+        dayLabel={dateLabel(earlier?.day || edition.day)}
+      />
       {shelf.length > 0 && (
         <section className="band shelf" aria-labelledby="shelf-title">
           <div className="band-head">

@@ -77,10 +77,12 @@ function Stamp({
 
 export function FrontShow({
   items,
+  dayItems,
   day,
   dayLabel,
 }: {
   items: FrontItem[]
+  dayItems: FrontItem[]
   day: string
   dayLabel: string
 }) {
@@ -95,8 +97,10 @@ export function FrontShow({
   const origin = useRef<'timer' | 'user' | 'button'>('button')
   const elapsed = useRef(0)
   const active = items[index] ?? items[0]
-  const lead = items[0]
-  const topicItem = items[topicIndex] ?? lead
+  const heroIds = new Set(items.map((item) => item.id))
+  const strip = dayItems.filter((item) => !heroIds.has(item.id))
+  const lead = strip[0]
+  const topicItem = items[topicIndex] ?? items[0]
   const tabs = useUnderline(String(index))
   const themes = useUnderline(String(topicIndex))
 
@@ -168,7 +172,7 @@ export function FrontShow({
     root.scrollTo({ left: card.offsetLeft, behavior: 'auto' })
   }, [index, narrow])
 
-  if (!active || !lead) return null
+  if (!active) return null
 
   function step(delta: number) {
     origin.current = 'button'
@@ -335,41 +339,45 @@ export function FrontShow({
         </div>
       </section>
 
-      <section className="band" aria-labelledby="day-title">
-        <div className="band-head">
-          <h2 id="day-title">Срез дня</h2>
-          <time dateTime={day}>{dayLabel}</time>
-          <Link href="/archive">Весь архив</Link>
-        </div>
-        <div className="reel">
-          <article className="reel-check">
-            <p>Совет от ИИ-помощника</p>
-            <h3>
-              <Link href={lead.href}>{knit(lead.title)}</Link>
-            </h3>
-            <p>{knit(lead.action)}</p>
-          </article>
-          {items.slice(1).map((item) => (
-            <article key={item.id} className="shot">
-              <Link href={item.href}>
-                <img src={item.image} alt="" width={1600} height={900} />
-                <span className="shot-shade" />
-                <span className="shot-meta">
-                  <time dateTime={item.date}>{item.dateLabel}</time>
-                </span>
-                <h3>
-                  <span>
-                    <TopicMark topic={item.topics[0]} />
-                    {item.topics[0]}
-                  </span>
-                  {knit(item.title)}
-                </h3>
-              </Link>
-              <BookmarkButton id={item.id} />
+      {lead && (
+        <section className="band" aria-labelledby="day-title">
+          <div className="band-head">
+            <h2 id="day-title">Срез дня</h2>
+            <time dateTime={day}>{dayLabel}</time>
+            <Link href="/archive">Весь архив</Link>
+          </div>
+          <div className="reel">
+            <article className="reel-check">
+              <p>Совет от ИИ-помощника</p>
+              <h3>
+                <Link href={lead.href}>{knit(lead.title)}</Link>
+              </h3>
+              <p>{knit(lead.action)}</p>
             </article>
-          ))}
-        </div>
-      </section>
+            {strip.slice(1).map((item) => (
+              <article key={item.id} className="shot">
+                <Link href={item.href}>
+                  {item.image ? (
+                    <img src={item.image} alt="" width={1600} height={900} />
+                  ) : null}
+                  <span className="shot-shade" />
+                  <span className="shot-meta">
+                    <time dateTime={item.date}>{item.dateLabel}</time>
+                  </span>
+                  <h3>
+                    <span>
+                      <TopicMark topic={item.topics[0]} />
+                      {item.topics[0]}
+                    </span>
+                    {knit(item.title)}
+                  </h3>
+                </Link>
+                <BookmarkButton id={item.id} />
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {topicItem && (
         <section className="band themes" aria-labelledby="theme-title">

@@ -6,6 +6,7 @@ import {
   initialize,
   getArticle,
   archive,
+  earlierEdition,
   latestEdition,
   history,
   saveArticle,
@@ -15,6 +16,7 @@ import { ingest, collectSource } from '../worker/collect.mjs'
 import { isoDate, discover, readItem } from '../worker/read.mjs'
 import { sources } from '../sources/registry.mjs'
 import { issue } from '../worker/edition.mjs'
+import { dayBesideHero } from '../lib/day-strip.mjs'
 const source = sources[0]
 const db = () => initialize(openStore(':memory:'))
 const item = {
@@ -45,6 +47,34 @@ test('стартовый выпуск, первоисточники, поиск 
     ],
   )
   assert.equal(e.lesson, null)
+  const earlier = earlierEdition(d)
+  assert.equal(earlier.day, '2026-11-26')
+  assert.deepEqual(
+    earlier.articles.map((a) => a.id),
+    [
+      'ventilyaciya-vysotok',
+      'granicy-zhelnino',
+      'ssylki-ovik',
+      'ispytaniya-elektriki',
+    ],
+  )
+  assert.equal(earlier.lesson.id, 'ids-proverka-modeli')
+  const heroIds = new Set(e.articles.map((a) => a.id))
+  for (const article of [...earlier.articles, earlier.lesson]) {
+    assert.equal(heroIds.has(article.id), false)
+  }
+  const beside = dayBesideHero(e, earlier).map((article) => article.id)
+  assert.equal(beside.some((id) => heroIds.has(id)), false)
+  assert.equal(beside.length, 5)
+  const shared = { id: 'kranovye-puti-sp314' }
+  const kept = dayBesideHero(
+    { articles: [shared], lesson: null },
+    { articles: [shared, { id: 'ventilyaciya-vysotok' }], lesson: null },
+  )
+  assert.deepEqual(
+    kept.map((article) => article.id),
+    ['ventilyaciya-vysotok'],
+  )
   assert.equal(
     archive(d, { q: '60.13330.2020', topic: 'ОВиК' })[0].id,
     'ssylki-ovik',
