@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { knit } from '../lib/knit'
 import { BookmarkButton } from './Prefs'
 import { TopicMark } from './TopicMark'
@@ -14,6 +14,10 @@ export type FrontItem = {
   action: string
   topics: string[]
   caption: string
+  doc: string
+  mark: string
+  check: string
+  hasVideo: boolean
   href: string
   source: string
   sourceUrl: string
@@ -24,6 +28,8 @@ export type FrontItem = {
   image: string
   alt: string
 }
+
+const STEP = 7000
 
 function useUnderline(key: string) {
   const root = useRef<HTMLDivElement>(null)
@@ -46,6 +52,29 @@ function useUnderline(key: string) {
   return { root, bar }
 }
 
+function Stamp({
+  item,
+  sheet,
+  total,
+}: {
+  item: FrontItem
+  sheet: number
+  total: number
+}) {
+  return (
+    <div className="stage-stamp">
+      <p>{item.doc || item.mark}</p>
+      <p>
+        <time dateTime={item.date}>{item.dateLabel}</time>
+      </p>
+      <p className="stage-stamp-sheet">
+        лист {sheet} из {total}
+      </p>
+      <p className="stage-stamp-check">{knit(item.check)}</p>
+    </div>
+  )
+}
+
 export function FrontShow({
   items,
   day,
@@ -57,7 +86,14 @@ export function FrontShow({
 }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [held, setHeld] = useState(false)
+  const [narrow, setNarrow] = useState(false)
+  const [reelSeen, setReelSeen] = useState(true)
+  const [progress, setProgress] = useState(0)
   const [topicIndex, setTopicIndex] = useState(0)
+  const reelRef = useRef<HTMLDivElement>(null)
+  const origin = useRef<'timer' | 'user' | 'button'>('button')
+  const elapsed = useRef(0)
   const active = items[index] ?? items[0]
   const lead = items[0]
   const topicItem = items[topicIndex] ?? lead
@@ -65,19 +101,96 @@ export function FrontShow({
   const themes = useUnderline(String(topicIndex))
 
   useEffect(() => {
-    if (paused || items.length < 2) return
+    const query = window.matchMedia('(max-width: 800px)')
+    const apply = () => setNarrow(query.matches)
+    apply()
+    query.addEventListener('change', apply)
+    return () => query.removeEventListener('change', apply)
+  }, [])
+
+  useEffect(() => {
+    if (narrow || paused || items.length < 2) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(
-      () => setIndex((current) => (current + 1) % items.length),
-      7000,
-    )
+    const timer = window.setInterval(() => {
+      origin.current = 'timer'
+      setIndex((current) => (current + 1) % items.length)
+    }, STEP)
     return () => window.clearInterval(timer)
-  }, [paused, items.length])
+  }, [narrow, paused, items.length])
+
+  useEffect(() => {
+    const root = reelRef.current
+    if (!root) return
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setReelSeen(entry.isIntersecting && entry.intersectionRatio >= 0.6),
+      { threshold: [0, 0.6, 1] },
+    )
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [narrow])
+
+  useEffect(() => {
+    elapsed.current = 0
+    setProgress(0)
+  }, [index])
+
+  useEffect(() => {
+    if (!narrow || held || !reelSeen || items.length < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    const started = performance.now() - elapsed.current
+    const tick = (now: number) => {
+      elapsed.current = now - started
+      const next = Math.min(1, elapsed.current / STEP)
+      setProgress(next)
+      if (next >= 1) {
+        elapsed.current = 0
+        origin.current = 'timer'
+        setIndex((current) => (current + 1) % items.length)
+        return
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [narrow, held, reelSeen, index, items.length])
+
+  useEffect(() => {
+    if (!narrow) return
+    if (origin.current === 'user') {
+      origin.current = 'button'
+      return
+    }
+    const card = reelRef.current?.querySelector<HTMLElement>(
+      `[data-story="${index}"]`,
+    )
+    card?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'auto' })
+  }, [index, narrow])
 
   if (!active || !lead) return null
 
   function step(delta: number) {
+    origin.current = 'button'
     setIndex((current) => (current + delta + items.length) % items.length)
+  }
+
+  function onReelScroll() {
+    const root = reelRef.current?.querySelector<HTMLElement>('.story-track')
+    if (!root) return
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-story]')]
+    let best = 0
+    let bestDist = Infinity
+    cards.forEach((card, i) => {
+      const dist = Math.abs(card.offsetLeft - root.scrollLeft)
+      if (dist < bestDist) {
+        bestDist = dist
+        best = i
+      }
+    })
+    if (best === index) return
+    origin.current = 'user'
+    setIndex(best)
   }
 
   return (
@@ -104,6 +217,7 @@ export function FrontShow({
               <TopicMark topic={active.topics[0]} />
               {active.topics[0]}
             </p>
+            <p className="stage-mark">{active.mark}</p>
             <div className="stage-title-well">
               <h1 id="lead-title" className="stage-title">
                 <Link href={active.href}>{knit(active.title)}</Link>
@@ -160,6 +274,63 @@ export function FrontShow({
                 ) : null}
               </div>
             ))}
+            <Stamp item={active} sheet={index + 1} total={items.length} />
+          </div>
+        </div>
+
+        <div
+          className={
+            'story-reel' + (held || !reelSeen ? ' is-held' : '')
+          }
+          ref={reelRef}
+        >
+          <div className="story-bars" aria-hidden="true">
+            {items.map((item, i) => (
+              <span key={item.id}>
+                <i
+                  style={{
+                    width:
+                      i < index ? '100%' : i === index ? `${progress * 100}%` : '0',
+                  }}
+                />
+              </span>
+            ))}
+          </div>
+          <div className="story-track" onScroll={onReelScroll}>
+            {items.map((item, i) => (
+              <article
+                key={item.id}
+                data-story={i}
+                className="story-card"
+                onPointerDown={() => setHeld(true)}
+                onPointerUp={() => setHeld(false)}
+                onPointerCancel={() => setHeld(false)}
+              >
+                {item.image ? (
+                  <img src={item.image} alt={item.alt} width={1600} height={900} />
+                ) : null}
+                <Stamp item={item} sheet={i + 1} total={items.length} />
+                <div className="story-copy">
+                  <p className="stage-mark">{item.mark}</p>
+                  <h2>
+                    <Link href={item.href}>{knit(item.title)}</Link>
+                  </h2>
+                  <p>{knit(item.check)}</p>
+                  <Link className="stage-read" href={item.href}>
+                    Читать материал <ArrowRight size={16} aria-hidden="true" />
+                    {item.hasVideo ? <Play size={16} aria-hidden="true" /> : null}
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="story-nav">
+            <button type="button" aria-label="Предыдущий материал" onClick={() => step(-1)}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Следующий материал" onClick={() => step(1)}>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>
@@ -191,7 +362,7 @@ export function FrontShow({
                     <TopicMark topic={item.topics[0]} />
                     {item.topics[0]}
                   </span>
-                    {knit(item.title)}
+                  {knit(item.title)}
                 </h3>
               </Link>
               <BookmarkButton id={item.id} />
@@ -226,41 +397,17 @@ export function FrontShow({
               }}
             />
           </div>
-          <div className="theme-split" key={topicItem.id}>
-            <div className="theme-photo">
-              {topicItem.image ? (
-                <img
-                  src={topicItem.image}
-                  alt={topicItem.alt}
-                  width={1600}
-                  height={900}
-                />
-              ) : null}
-            </div>
-            <div className="theme-copy">
-              <p className="front-rubric">
-                <TopicMark topic={topicItem.topics[0]} />
-                {topicItem.topics[0]}
-              </p>
-              <h3>
-                <Link href={topicItem.href}>{knit(topicItem.title)}</Link>
-              </h3>
-              <p>{knit(topicItem.summary)}</p>
-              <p className="theme-action">
-                <span>Совет помощника. </span>
-                {knit(topicItem.action)}
-              </p>
-              <p className="theme-source">
-                <a href={topicItem.sourceUrl} target="_blank" rel="noreferrer">
-                  {topicItem.source}
-                </a>
-                <time dateTime={topicItem.date}>{topicItem.dateLabel}</time>
-                {topicItem.roles && <span>{topicItem.roles}</span>}
-              </p>
-              <Link className="theme-read" href={topicItem.href}>
-                Читать материал <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
+          <div className="theme-line">
+            <p className="front-rubric">
+              <TopicMark topic={topicItem.topics[0]} />
+              {topicItem.topics[0]}
+            </p>
+            <h3>
+              <Link href={topicItem.href}>{knit(topicItem.title)}</Link>
+            </h3>
+            <Link className="theme-read" href={topicItem.href}>
+              Читать материал <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
         </section>
       )}

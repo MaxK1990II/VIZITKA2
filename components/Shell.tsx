@@ -8,7 +8,13 @@ import './desk.css'
 
 const homeLinks = [{ id: 'issue', title: 'Срез дня' }]
 
-export function Brand() {
+export function Brand({
+  issueDay,
+  issueLabel,
+}: {
+  issueDay?: string
+  issueLabel?: string
+}) {
   return (
     <Link href="/" className="edition-brand" aria-label="Новости · TECHNOPARK ENGINE, главная">
       <svg className="edition-logo" viewBox="0 0 155 164" aria-hidden="true">
@@ -16,13 +22,28 @@ export function Brand() {
       </svg>
       <span className="edition-name">
         <span className="edition-wordmark">Новости</span>
-        <span className="edition-imprint" lang="en">Technopark Engine</span>
+        {issueLabel ? (
+          <time className="edition-issue" dateTime={issueDay}>
+            <span className="edition-issue-label">Выпуск</span>
+            {issueLabel}
+          </time>
+        ) : (
+          <span className="edition-imprint" lang="en">
+            Technopark Engine
+          </span>
+        )}
       </span>
     </Link>
   )
 }
 
-export function Header() {
+export function Header({
+  issueDay,
+  issueLabel,
+}: {
+  issueDay: string
+  issueLabel: string
+}) {
   const path = usePathname()
   const [section, setSection] = useState('')
 
@@ -57,7 +78,7 @@ export function Header() {
   return (
     <header className="edition-head">
       <div className="edition-bar">
-        <Brand />
+        <Brand issueDay={issueDay} issueLabel={issueLabel} />
         <nav className="edition-nav" aria-label="Основные разделы">
           {homeLinks.map(({ id, title }) => (
             <Link

@@ -1,5 +1,7 @@
+import Link from 'next/link'
+import { Play } from 'lucide-react'
 import { Article, Edition, artNames, dateLabel } from '../lib/model'
-import { Card } from './Articles'
+import { knit } from '../lib/knit'
 import { FrontItem, FrontShow } from './FrontShow'
 import './front.css'
 
@@ -31,6 +33,10 @@ function toItem(article: Article): FrontItem {
     action: article.action,
     topics: article.topics,
     caption: captions[article.id] || article.topics[0] || article.kind,
+    doc: article.doc || '',
+    mark: captions[article.id] || article.topics[0] || article.kind,
+    check: article.counsel?.check[0] || article.action,
+    hasVideo: Boolean(article.video),
     href: '/article/' + article.id,
     source: article.source,
     sourceUrl: article.url,
@@ -68,11 +74,23 @@ export function IssueDesk({
           <div className="band-head">
             <h2 id="shelf-title">Ещё в базе</h2>
           </div>
-          <div className="grid">
+          <ul className="shelf-register">
             {shelf.map((article) => (
-              <Card key={article.id} a={article} />
+              <li key={article.id}>
+                <Link href={'/article/' + article.id}>{knit(article.title)}</Link>
+                <span>{article.doc || article.kind}</span>
+                <time dateTime={article.date}>{dateLabel(article.date)}</time>
+                <span className="shelf-check">
+                  {knit(article.counsel?.check[0] || article.action)}
+                </span>
+                {article.video ? (
+                  <Play size={16} aria-hidden="true" />
+                ) : (
+                  <span className="shelf-play" />
+                )}
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
     </>

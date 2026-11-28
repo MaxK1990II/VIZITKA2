@@ -634,12 +634,30 @@ footer {
   width: 100%;
   margin-top: 8px;
 }
+@media (min-width: 900px) {
+  .facts {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+@media (min-width: 1100px) {
+  .story-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 230px);
+    gap: 22px 28px;
+    align-items: start;
+  }
+  .story-body .counsel {
+    margin-top: 0;
+  }
+}
 .counsel {
   margin: 28px 0 8px;
-  padding: 22px 24px 16px;
-  background: var(--navy);
-  color: var(--paper);
-  border-radius: 2px;
+  padding: 4px 0 4px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border-left: 3px solid var(--orange);
+  border-radius: 0;
 }
 .counsel-kicker {
   margin: 0;
@@ -656,7 +674,7 @@ footer {
 }
 .counsel h2 {
   margin: 0 0 10px;
-  color: #9ed9d4;
+  color: var(--ink);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -683,7 +701,7 @@ footer {
 }
 .counsel-note {
   margin: 6px 0 0;
-  color: color-mix(in srgb, var(--paper) 62%, transparent);
+  color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.4;
 }

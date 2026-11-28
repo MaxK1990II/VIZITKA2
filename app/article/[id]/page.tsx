@@ -55,12 +55,16 @@ export default async function Story({ params }: Props) {
               </figcaption>
             ) : null}
           </figure>
-          {a.paragraphs.map((p) => (
-            <p className="bodytext" key={p}>
-              {knit(p)}
-            </p>
-          ))}
-          <Counsel a={a} />
+          <div className="story-body">
+            <div>
+              {a.paragraphs.map((p) => (
+                <p className="bodytext" key={p}>
+                  {knit(p)}
+                </p>
+              ))}
+            </div>
+            <Counsel a={a} />
+          </div>
           <Reading a={a} />
           {revisions.length > 0 && (
             <details>

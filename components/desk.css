@@ -47,6 +47,24 @@
   font: 600 1.15rem/1 var(--font);
   letter-spacing: -0.024em;
 }
+.edition-name:has(.edition-issue) .edition-wordmark {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.edition-issue {
+  position: relative;
+  font: 600 1.45rem/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.edition-issue-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
 .edition-imprint {
   color: color-mix(in srgb, var(--paper) 72%, var(--navy));
   font: 600 0.62rem/1.1 var(--font);
