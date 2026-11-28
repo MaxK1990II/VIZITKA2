@@ -8,6 +8,7 @@ import { Art, Category } from '../../../components/Articles'
 import { VideoFrame } from '../../../components/VideoFrame'
 import { BookmarkButton } from '../../../components/Prefs'
 import { Reading } from '../../../components/Reading'
+import { Counsel } from '../../../components/Counsel'
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ id: string }> }
 export function generateStaticParams() {
@@ -59,10 +60,7 @@ export default async function Story({ params }: Props) {
               {knit(p)}
             </p>
           ))}
-          <div className="takeaway">
-            <h2>Что учесть в проекте</h2>
-            <p>{knit(a.action)}</p>
-          </div>
+          <Counsel a={a} />
           <Reading a={a} />
           {revisions.length > 0 && (
             <details>

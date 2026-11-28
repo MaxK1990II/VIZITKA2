@@ -25,6 +25,7 @@ export type Article = {
   revised?: string
   steps?: string[]
   quiz?: { question: string; answers: string[]; correct: number; why: string }
+  counsel?: { check: string[]; change: string[] }
 }
 export type Edition = {
   day: string

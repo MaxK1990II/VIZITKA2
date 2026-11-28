@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   openStore,
   initialize,
@@ -50,6 +51,24 @@ test('стартовый выпуск, первоисточники, поиск 
   )
   assert.equal(archive(d, { region: 'Нижегородская область' }).length, 10)
   assert.ok(e.articles.every((a) => a.url.startsWith('https://')))
+  const launch = JSON.parse(
+    readFileSync(new URL('../content/launch.json', import.meta.url), 'utf8'),
+  )
+  assert.equal(launch.length, 17)
+  for (const row of launch) {
+    assert.ok(row.counsel.check.length >= 1, row.id)
+    assert.ok(row.counsel.change.length >= 1, row.id)
+    assert.ok(row.counsel.check.every((line) => line.length > 12), row.id)
+    assert.ok(row.counsel.change.every((line) => line.length > 12), row.id)
+  }
+  const cadastral = getArticle(d, 'kadastr-nn-2026')
+  assert.ok(cadastral.counsel.check.length)
+  const stripped = { ...cadastral }
+  delete stripped.counsel
+  delete stripped.revised
+  saveArticle(d, stripped)
+  initialize(d)
+  assert.ok(getArticle(d, 'kadastr-nn-2026').counsel.change.length)
 })
 test('повтор, ревизия и предыдущее содержание', async () => {
   const d = db()

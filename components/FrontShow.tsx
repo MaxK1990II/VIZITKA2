@@ -172,7 +172,7 @@ export function FrontShow({
         </div>
         <div className="reel">
           <article className="reel-check">
-            <p>Что проверить</p>
+            <p>Совет от ИИ-помощника</p>
             <h3>
               <Link href={lead.href}>{knit(lead.title)}</Link>
             </h3>
@@ -247,7 +247,7 @@ export function FrontShow({
               </h3>
               <p>{knit(topicItem.summary)}</p>
               <p className="theme-action">
-                <span>Что проверить. </span>
+                <span>Совет помощника. </span>
                 {knit(topicItem.action)}
               </p>
               <p className="theme-source">

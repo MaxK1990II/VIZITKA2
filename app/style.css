@@ -634,6 +634,59 @@ footer {
   width: 100%;
   margin-top: 8px;
 }
+.counsel {
+  margin: 28px 0 8px;
+  padding: 22px 24px 16px;
+  background: var(--navy);
+  color: var(--paper);
+  border-radius: 2px;
+}
+.counsel-kicker {
+  margin: 0;
+  color: var(--orange);
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+}
+.counsel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 36px;
+  margin-top: 16px;
+}
+.counsel h2 {
+  margin: 0 0 10px;
+  color: #9ed9d4;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.counsel ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: counsel;
+}
+.counsel li {
+  counter-increment: counsel;
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+.counsel li::before {
+  content: counter(counsel);
+  color: var(--orange);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.counsel-note {
+  margin: 6px 0 0;
+  color: color-mix(in srgb, var(--paper) 62%, transparent);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
 .takeaway,
 .quiz,
 .preferences,
@@ -942,6 +995,13 @@ footer {
   }
   .steps li {
     min-width: 95px;
+  }
+  .counsel-grid {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .counsel {
+    padding: 18px 16px 14px;
   }
   .filters .searchbox {
     flex-basis: 100%;
