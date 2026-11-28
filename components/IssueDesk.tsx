@@ -78,7 +78,7 @@ export function IssueDesk({
             {shelf.map((article) => (
               <li key={article.id}>
                 <Link href={'/article/' + article.id}>{knit(article.title)}</Link>
-                <span>{article.doc || article.kind}</span>
+                <span className="shelf-doc">{article.doc || article.kind}</span>
                 <time dateTime={article.date}>{dateLabel(article.date)}</time>
                 <span className="shelf-check">
                   {knit(article.counsel?.check[0] || article.action)}

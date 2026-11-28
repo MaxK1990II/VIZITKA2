@@ -4,7 +4,7 @@ import { ExternalLink, Clock3 } from 'lucide-react'
 import { database, getArticle, history } from '../../../lib/db.mjs'
 import { knit } from '../../../lib/knit'
 import { Article, dateLabel } from '../../../lib/model'
-import { Art, Category } from '../../../components/Articles'
+import { Art, Category, Sheet } from '../../../components/Articles'
 import { VideoFrame } from '../../../components/VideoFrame'
 import { BookmarkButton } from '../../../components/Prefs'
 import { Reading } from '../../../components/Reading'
@@ -48,7 +48,13 @@ export default async function Story({ params }: Props) {
             </span>
           </div>
           <figure>
-            {a.video ? <VideoFrame video={a.video} title={a.title} /> : <Art a={a} hero />}
+            {a.video ? (
+              <VideoFrame video={a.video} title={a.title} />
+            ) : a.frame ? (
+              <Art a={a} hero />
+            ) : (
+              <Sheet a={a} compact />
+            )}
             {a.frame && !a.video ? (
               <figcaption>
                 Тематическая иллюстрация редакции · создана с помощью ИИ

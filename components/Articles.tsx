@@ -4,15 +4,50 @@ import { knit } from '../lib/knit'
 import { Article, dateLabel, artNames } from '../lib/model'
 import { BookmarkButton } from './Prefs'
 import { TopicMark } from './TopicMark'
-export function Art({ a, hero = false }: { a: Article; hero?: boolean }) {
-  if (!a.frame) {
-    return (
-      <span className={hero ? 'plate plate-hero' : 'plate'}>
-        <TopicMark topic={a.topics[0]} size={hero ? 28 : 22} />
-        <span>{a.topics[0] || 'Материал'}</span>
-      </span>
-    )
+
+export function sheetMark(a: Article) {
+  const doc = a.doc || ''
+  const gost = doc.match(/ГОСТ(?:\s+Р)?\s+\d+(?:\.\d+)*/)
+  if (gost) return gost[0].replace(/\s+/g, '\u00a0')
+  const sp = doc.match(/СП\s+\d+(?:\.\d+)*/)
+  if (sp) return 'СП\u00a0' + sp[0].split(/\s+/)[1].split('.')[0]
+  const order = doc.match(/№\s*([0-9][0-9./-]+)/)
+  if (order) {
+    const num = order[1]
+    if (/^\d{2}-\d{2}-\d{2}\/\d+/.test(num)) {
+      const [head, tail] = num.split('/')
+      return head + '/' + tail.replace(/\D.*$/, '')
+    }
+    const pair = num.match(/^(\d+-\d+)/)
+    if (pair) return pair[1]
+    return num.split('/')[0]
   }
+  const version = a.title.match(/\d+\.\d+/)
+  if (version) return version[0]
+  if (/Service Pack\s+3/i.test(a.title)) return 'SP\u00a03'
+  if (/(?:^|\s)26(?:\s|$)/.test(a.title)) return '26'
+  const [, month, day] = a.date.split('-')
+  return Number(day) + '.' + month
+}
+
+export function Sheet({ a, compact = false }: { a: Article; compact?: boolean }) {
+  return (
+    <div className={compact ? 'sheet sheet-compact' : 'sheet'}>
+      <p className="sheet-mark">{sheetMark(a)}</p>
+      <p className="sheet-meta">
+        <span>{a.kind}</span>
+        <span>{a.status || a.source}</span>
+        <time className="sheet-date" dateTime={a.date}>
+          {dateLabel(a.date)}
+        </time>
+      </p>
+      {a.video ? <Play className="sheet-play" size={18} aria-hidden="true" /> : null}
+    </div>
+  )
+}
+
+export function Art({ a, hero = false }: { a: Article; hero?: boolean }) {
+  if (!a.frame) return <Sheet a={a} />
   return (
     <img
       className="photo"

@@ -108,7 +108,7 @@
 }
 
 .stage-title-well {
-  height: calc(3 * 1.05em);
+  height: calc(4 * 1.05em);
   margin-top: 14px;
   font: 600 clamp(2rem, 3.5vw, 3rem) / 1.05 var(--font);
   letter-spacing: -0.03em;
@@ -121,8 +121,8 @@
   letter-spacing: inherit;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   overflow: hidden;
   text-wrap: pretty;
 }
@@ -306,6 +306,20 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding-bottom: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--navy) transparent;
+}
+
+.reel::-webkit-scrollbar {
+  height: 8px;
+}
+
+.reel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.reel::-webkit-scrollbar-thumb {
+  background: var(--navy);
 }
 
 .reel-check,
@@ -493,6 +507,11 @@
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   height: min(78dvh, 640px);
+  scrollbar-width: none;
+}
+
+.story-track::-webkit-scrollbar {
+  display: none;
 }
 
 .story-card {
@@ -575,11 +594,16 @@
 
 .shelf-register li {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(8rem, 0.9fr) 9.5rem minmax(0, 1.4fr) 1.25rem;
+  grid-template-columns: minmax(0, 1.4fr) max-content 9.5rem minmax(0, 1.2fr) 1.25rem;
   gap: 12px 18px;
   align-items: baseline;
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.shelf-doc,
+.shelf-register time {
+  white-space: nowrap;
 }
 
 .shelf-register a {

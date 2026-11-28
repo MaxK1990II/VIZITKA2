@@ -162,10 +162,10 @@ export function FrontShow({
       origin.current = 'button'
       return
     }
-    const card = reelRef.current?.querySelector<HTMLElement>(
-      `[data-story="${index}"]`,
-    )
-    card?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'auto' })
+    const root = reelRef.current?.querySelector<HTMLElement>('.story-track')
+    const card = root?.querySelector<HTMLElement>(`[data-story="${index}"]`)
+    if (!root || !card) return
+    root.scrollTo({ left: card.offsetLeft, behavior: 'auto' })
   }, [index, narrow])
 
   if (!active || !lead) return null
