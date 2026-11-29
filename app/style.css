@@ -716,9 +716,9 @@ main.story.is-leaving-prev .storylayout {
 }
 .storylayout {
   display: grid;
-  grid-template-columns: minmax(0, 760px) minmax(225px, 310px);
-  justify-content: space-between;
-  gap: 6%;
+  grid-template-columns: minmax(0, 760px);
+  justify-content: start;
+  gap: 28px;
   margin-top: 26px;
 }
 .story h1,
@@ -851,12 +851,6 @@ main.story.is-leaving-prev .storylayout {
 .facts .button {
   width: 100%;
   margin-top: 8px;
-}
-@media (min-width: 900px) {
-  .facts {
-    position: sticky;
-    top: 5.5rem;
-  }
 }
 .story-body {
   max-width: 68ch;
