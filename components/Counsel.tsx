@@ -10,28 +10,13 @@ export function Counsel({ a }: { a: Article }) {
       </div>
     )
   }
-  const columns = [
-    ['Проверить', a.counsel.check],
-    ['Поменять в работе', a.counsel.change],
-  ] as const
   return (
     <aside className="counsel" aria-labelledby="counsel-title">
       <p className="counsel-kicker" id="counsel-title">
-        Совет от ИИ-помощника
+        Суть
       </p>
-      <div className="counsel-grid">
-        {columns.map(([title, lines]) => (
-          <section key={title}>
-            <h2>{title}</h2>
-            <ol>
-              {lines.map((line) => (
-                <li key={line}>{knit(line)}</li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-      <p className="counsel-note">По тексту этого материала. Это не цитата документа.</p>
+      <p>{knit(a.counsel.gist)}</p>
+      <p className="counsel-note">По тексту первоисточника. Это не цитата документа.</p>
     </aside>
   )
 }

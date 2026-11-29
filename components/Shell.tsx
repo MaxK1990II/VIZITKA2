@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Bookmark, Search } from 'lucide-react'
+import { Bookmark, Newspaper, UserRound } from 'lucide-react'
 import './desk.css'
 
 const homeLinks = [{ id: 'issue', title: 'Срез дня' }]
@@ -106,13 +106,6 @@ export function Header({
         </nav>
         <div className="edition-tools">
           <Link
-            href="/archive?search=1"
-            aria-label="Поиск по архиву"
-            title="Поиск по архиву"
-          >
-            <Search size={19} />
-          </Link>
-          <Link
             href="/saved"
             aria-current={path === '/saved' ? 'page' : undefined}
             aria-label="Сохранённые статьи"
@@ -123,6 +116,29 @@ export function Header({
         </div>
       </div>
     </header>
+  )
+}
+
+export function Dock() {
+  const path = usePathname()
+  const news = path === '/' || path.startsWith('/article')
+  const mine = path.startsWith('/personal')
+  const saved = path.startsWith('/saved')
+  return (
+    <nav className="dock" aria-label="Разделы">
+      <Link href="/" aria-current={news ? 'page' : undefined}>
+        <Newspaper size={18} aria-hidden="true" />
+        Новости
+      </Link>
+      <Link href="/personal" aria-current={mine ? 'page' : undefined}>
+        <UserRound size={18} aria-hidden="true" />
+        Для меня
+      </Link>
+      <Link href="/saved" aria-current={saved ? 'page' : undefined}>
+        <Bookmark size={18} aria-hidden="true" />
+        Сохранено
+      </Link>
+    </nav>
   )
 }
 

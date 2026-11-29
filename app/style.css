@@ -589,6 +589,131 @@ footer {
   min-height: 65vh;
   padding-block: 40px 65px;
 }
+.story-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.story-back {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.feed-return {
+  display: none;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 580;
+}
+@media (max-width: 800px) {
+  .feed-return {
+    display: inline;
+  }
+}
+.story-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.story-turn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+.storylayout + .story-turn {
+  margin-top: 28px;
+}
+.turn-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--navy);
+  background: transparent;
+}
+a.turn-icon:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+a.turn-icon:active,
+a.turn-icon.is-going {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: var(--datum-soft);
+}
+a.turn-icon,
+.turn-next svg,
+main.story .storylayout {
+  transition:
+    transform 200ms var(--ease),
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease),
+    color 200ms var(--ease),
+    opacity 200ms var(--ease);
+}
+a.turn-icon:active,
+a.turn-icon.is-going {
+  transform: translateX(-6px);
+}
+.turn-next {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  max-width: min(460px, calc(100% - 52px));
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.turn-next span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.turn-next svg {
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--navy);
+}
+a.turn-next:hover {
+  color: var(--muted);
+}
+a.turn-next:hover svg {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+a.turn-next:active svg,
+a.turn-next.is-going svg {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: var(--datum-soft);
+}
+a.turn-next:active svg,
+a.turn-next.is-going svg {
+  transform: translateX(6px);
+}
+main.story.is-leaving-next .storylayout {
+  transform: translateX(-18px);
+  opacity: 0.62;
+}
+main.story.is-leaving-prev .storylayout {
+  transform: translateX(18px);
+  opacity: 0.62;
+}
 .storylayout {
   display: grid;
   grid-template-columns: minmax(0, 760px) minmax(225px, 310px);
@@ -619,9 +744,41 @@ footer {
 }
 .story figure > img,
 .story figure > .plate {
-  max-height: 370px;
+  max-height: 240px;
   aspect-ratio: 2/1;
   border-radius: 4px;
+  object-fit: cover;
+}
+.editorial {
+  margin: 8px 0 18px;
+  padding: 14px 16px;
+  background: var(--stake-soft);
+  border-left: 3px solid var(--orange);
+}
+.editorial p:first-child {
+  margin: 0 0 6px;
+  color: var(--copper);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.editorial p:last-child {
+  margin: 0;
+  line-height: 1.5;
+}
+.story-source {
+  width: 100%;
+  margin-bottom: 8px;
+}
+@media (min-width: 900px) {
+  .story figure > img,
+  .story figure > .plate {
+    max-height: 320px;
+  }
+  .story-source {
+    width: auto;
+  }
 }
 .video-frame {
   position: relative;
@@ -701,20 +858,8 @@ footer {
     top: 5.5rem;
   }
 }
-@media (min-width: 1100px) {
-  .story-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(190px, 230px);
-    gap: 22px 28px;
-    align-items: start;
-  }
-  .story-body .counsel {
-    margin-top: 0;
-    min-width: 0;
-  }
-  .story-body .counsel-grid {
-    grid-template-columns: 1fr;
-  }
+.story-body {
+  max-width: 68ch;
 }
 .counsel {
   margin: 28px 0 8px;
@@ -766,10 +911,29 @@ footer {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.counsel > p:not(.counsel-kicker):not(.counsel-note) {
+  margin: 10px 0 0;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
 .counsel-note {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 0.78rem;
+  line-height: 1.4;
+}
+.exhibit {
+  margin: 18px 0 0;
+}
+.exhibit img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.exhibit figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
   line-height: 1.4;
 }
 .takeaway,
@@ -1082,6 +1246,9 @@ footer {
   }
   .story h1 {
     font-size: 36px;
+  }
+  .feed-return {
+    display: inline;
   }
   .storymeta {
     gap: 10px;

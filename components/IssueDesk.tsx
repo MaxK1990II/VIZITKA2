@@ -1,8 +1,5 @@
-import Link from 'next/link'
-import { Play } from 'lucide-react'
 import { Article, Edition, artNames, dateLabel } from '../lib/model'
-import { dayBesideHero, editionArticles } from '../lib/day-strip.mjs'
-import { knit } from '../lib/knit'
+import { dayBesideHero } from '../lib/day-strip.mjs'
 import { FrontItem, FrontShow } from './FrontShow'
 import './front.css'
 
@@ -36,7 +33,7 @@ function toItem(article: Article): FrontItem {
     caption: captions[article.id] || article.topics[0] || article.kind,
     doc: article.doc || '',
     mark: captions[article.id] || article.topics[0] || article.kind,
-    check: article.counsel?.check[0] || article.action,
+    check: article.counsel?.gist || article.counsel?.check[0] || article.action,
     hasVideo: Boolean(article.video),
     href: '/article/' + article.id,
     source: article.source,
@@ -45,6 +42,7 @@ function toItem(article: Article): FrontItem {
     dateLabel: dateLabel(article.date),
     roles: article.roles.join(', '),
     minutes: article.minutes,
+    region: article.region,
     ...picture(article),
   }
 }
@@ -58,8 +56,21 @@ export function IssueDesk({
   earlier?: Edition | null
   shelf?: Article[]
 }) {
-  const items = editionArticles(edition).map(toItem)
-  const dayItems = dayBesideHero(edition, earlier).map(toItem)
+  const items = edition.articles.map(toItem)
+  const seen = new Set(items.map((item) => item.id))
+  const later = [...dayBesideHero(edition, earlier), ...shelf]
+    .map(toItem)
+    .filter((item) => {
+      if (seen.has(item.id)) return false
+      seen.add(item.id)
+      return true
+    })
+  const feedItems = [...items, ...later]
+  const review = edition.lesson || earlier?.lesson || null
+  const lesson =
+    review && review.kind === 'Разбор' && !items.some((item) => item.id === review.id)
+      ? toItem(review)
+      : null
   if (!items.length) {
     return (
       <p id="issue" className="front-empty">
@@ -68,37 +79,12 @@ export function IssueDesk({
     )
   }
   return (
-    <>
-      <FrontShow
-        items={items}
-        dayItems={dayItems}
-        day={earlier?.day || edition.day}
-        dayLabel={dateLabel(earlier?.day || edition.day)}
-      />
-      {shelf.length > 0 && (
-        <section className="band shelf" aria-labelledby="shelf-title">
-          <div className="band-head">
-            <h2 id="shelf-title">Ещё в базе</h2>
-          </div>
-          <ul className="shelf-register">
-            {shelf.map((article) => (
-              <li key={article.id}>
-                <Link href={'/article/' + article.id}>{knit(article.title)}</Link>
-                <span className="shelf-doc">{article.doc || article.kind}</span>
-                <time dateTime={article.date}>{dateLabel(article.date)}</time>
-                <span className="shelf-check">
-                  {knit(article.counsel?.check[0] || article.action)}
-                </span>
-                {article.video ? (
-                  <Play size={16} aria-hidden="true" />
-                ) : (
-                  <span className="shelf-play" />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </>
+    <FrontShow
+      items={items}
+      lesson={lesson}
+      feedItems={feedItems}
+      day={edition.day}
+      dayLabel={dateLabel(edition.day)}
+    />
   )
 }

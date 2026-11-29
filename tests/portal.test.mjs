@@ -10,13 +10,14 @@ import {
   latestEdition,
   history,
   saveArticle,
+  shelfArticles,
 } from '../lib/db.mjs'
 import { reserve, summarize } from '../worker/ai.mjs'
 import { ingest, collectSource } from '../worker/collect.mjs'
 import { isoDate, discover, readItem } from '../worker/read.mjs'
 import { sources } from '../sources/registry.mjs'
 import { issue } from '../worker/edition.mjs'
-import { dayBesideHero } from '../lib/day-strip.mjs'
+import { articleNeighbors, dayBesideHero, readingOrder } from '../lib/day-strip.mjs'
 const source = sources[0]
 const db = () => initialize(openStore(':memory:'))
 const item = {
@@ -75,6 +76,32 @@ test('стартовый выпуск, первоисточники, поиск 
     kept.map((article) => article.id),
     ['ventilyaciya-vysotok'],
   )
+  const order = readingOrder(e, earlier, shelfArticles(d))
+  assert.equal(order.length, 22)
+  assert.equal(order[0].id, 'kranovye-puti-sp314')
+  assert.equal(order[3].id, 'kleevye-soedineniya-gost')
+  assert.equal(order[4].id, 'ventilyaciya-vysotok')
+  assert.equal(order[8].id, 'ids-proverka-modeli')
+  const first = articleNeighbors(order, 'kranovye-puti-sp314')
+  assert.equal(first.previous, null)
+  assert.equal(first.next.id, 'zso-vodnik-tonshaevo')
+  assert.equal(first.index, 0)
+  const bridge = articleNeighbors(order, 'kleevye-soedineniya-gost')
+  assert.equal(bridge.next.id, 'ventilyaciya-vysotok')
+  assert.equal(bridge.previous.id, 'kadastr-nn-2026')
+  const last = articleNeighbors(order, order.at(-1).id)
+  assert.equal(last.next, null)
+  assert.equal(last.previous.id, order.at(-2).id)
+  assert.equal(articleNeighbors(order, 'not-a-card').index, -1)
+  const doubled = readingOrder(
+    { articles: [{ id: 'a' }], lesson: null },
+    { articles: [{ id: 'b' }], lesson: { id: 'c' } },
+    [{ id: 'b' }, { id: 'd' }],
+  )
+  assert.deepEqual(
+    doubled.map((article) => article.id),
+    ['a', 'b', 'c', 'd'],
+  )
   assert.equal(
     archive(d, { q: '60.13330.2020', topic: 'ОВиК' })[0].id,
     'ssylki-ovik',
@@ -86,13 +113,15 @@ test('стартовый выпуск, первоисточники, поиск 
   )
   assert.equal(launch.length, 22)
   for (const row of launch) {
+    assert.ok(row.counsel.gist.length > 40, row.id)
     assert.ok(row.counsel.check.length >= 1, row.id)
     assert.ok(row.counsel.change.length >= 1, row.id)
     assert.ok(row.counsel.check.every((line) => line.length > 12), row.id)
     assert.ok(row.counsel.change.every((line) => line.length > 12), row.id)
   }
   const cadastral = getArticle(d, 'kadastr-nn-2026')
-  assert.ok(cadastral.counsel.check.length)
+  assert.match(cadastral.counsel.gist, /1 января 2027/)
+  assert.equal(getArticle(d, 'zso-kazakovo').counsel.exhibit.src, '/media/from/zso-kazakovo.webp')
   const stripped = { ...cadastral }
   delete stripped.counsel
   delete stripped.revised

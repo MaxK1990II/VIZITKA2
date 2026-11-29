@@ -29,7 +29,12 @@ export type Article = {
   revised?: string
   steps?: string[]
   quiz?: { question: string; answers: string[]; correct: number; why: string }
-  counsel?: { check: string[]; change: string[] }
+  counsel?: {
+    gist: string
+    exhibit?: { src: string; alt: string; caption: string }
+    check: string[]
+    change: string[]
+  }
 }
 export type Edition = {
   day: string

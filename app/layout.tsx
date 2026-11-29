@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 import './style.css'
 import { database, latestEdition } from '../lib/db.mjs'
 import { dateLabel } from '../lib/model'
-import { Header, Footer } from '../components/Shell'
-import { StageNotice } from '../components/StageNotice'
+import { Header, Footer, Dock } from '../components/Shell'
 export const metadata: Metadata = {
   icons: { icon: '/icon.svg' },
   title: {
@@ -22,9 +21,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           К содержанию
         </a>
         <Header issueDay={edition.day} issueLabel={dateLabel(edition.day)} />
-        <StageNotice />
         {children}
         <Footer />
+        <Dock />
       </body>
     </html>
   )
