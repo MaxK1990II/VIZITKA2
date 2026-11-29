@@ -716,8 +716,7 @@ main.story.is-leaving-prev .storylayout {
 }
 .storylayout {
   display: grid;
-  grid-template-columns: minmax(0, 760px);
-  justify-content: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   margin-top: 26px;
 }
@@ -774,10 +773,7 @@ main.story.is-leaving-prev .storylayout {
 @media (min-width: 900px) {
   .story figure > img,
   .story figure > .plate {
-    max-height: 320px;
-  }
-  .story-source {
-    width: auto;
+    max-height: 420px;
   }
 }
 .video-frame {
@@ -853,7 +849,7 @@ main.story.is-leaving-prev .storylayout {
   margin-top: 8px;
 }
 .story-body {
-  max-width: 68ch;
+  max-width: none;
 }
 .counsel {
   margin: 28px 0 8px;

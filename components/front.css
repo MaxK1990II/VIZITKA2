@@ -894,7 +894,7 @@
 }
 
 .issue {
-  width: min(1120px, calc(100% - clamp(32px, 8vw, 144px)));
+  width: min(1440px, calc(100% - clamp(40px, 8vw, 144px)));
   margin: 0 auto;
   padding: 28px 0 12px;
 }
@@ -1112,23 +1112,8 @@
 }
 
 @media (min-width: 1024px) {
-  .lead-card {
-    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr) 44px;
-    align-items: start;
-  }
-
-  .lead-card .issue-photo {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .lead-card .bookmark {
-    grid-column: 3;
-    grid-row: 1;
-  }
-
   .lead-card .issue-photo img {
-    height: 280px;
+    height: min(42vw, 420px);
   }
 }
 
