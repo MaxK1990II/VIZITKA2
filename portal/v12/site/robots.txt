@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /saved/
+Disallow: /for-you/
+Disallow: /review.html
+Sitemap: https://technoparken.ru/sitemap.xml

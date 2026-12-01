@@ -1,0 +1,31 @@
+{
+  "status": "static-build-ready",
+  "version": "12.0",
+  "practiceVersion": "5.0",
+  "buildId": "portal-v12-practice-v5-2026-12-02",
+  "contentMode": "editorial-catalog",
+  "articles": 24,
+  "news": 22,
+  "catalogSha256": "b2c82eac68b1b86d9a86aa14e3594f78c5c292893507329bd0a481a8156e14af",
+  "issue": {
+    "id": "2026-11-30",
+    "date": "30 ноября 2026",
+    "dateISO": "2026-11-30",
+    "title": "Выбор редакции",
+    "label": "Выбор редакции · 30 ноября 2026",
+    "subtitle": "Пять материалов для проектной команды. Даты первоисточников указаны в карточках.",
+    "articleIds": [
+      "nanocad-ii-obekty",
+      "kranovye-puti-sp314",
+      "nanocad-bim-26",
+      "zso-vodnik-tonshaevo",
+      "buildingsmart-immersed-tunnels"
+    ],
+    "leadId": "nanocad-ii-obekty",
+    "readingMinutes": 5,
+    "type": "editorial-selection"
+  },
+  "serverCollector": false,
+  "authentication": false,
+  "personalData": "browser-local"
+}

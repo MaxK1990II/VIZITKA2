@@ -1,0 +1,48 @@
+/* V5 electrical illustration — isolated from the other engineering scenes. */
+.electrical-board{font-family:inherit;overflow:visible;color:#13313e;shape-rendering:geometricPrecision}
+.electrical-board text{fill:currentColor;font-family:inherit;pointer-events:none;font-variant-numeric:tabular-nums}
+.electrical-board .el-input-label{font-size:23px;font-weight:500;letter-spacing:.1px}
+.electrical-board .el-live-indicator circle{fill:#b97948}
+.electrical-board .el-live-indicator text{font-size:18px;fill:#78898f;letter-spacing:.1px}
+.electrical-board .el-input-terminal text{font-size:20px;font-weight:600}
+.electrical-board .el-device-name{font-size:24px;font-weight:600;letter-spacing:.4px}
+.electrical-board .el-device-small{font-size:23px;fill:#637780;text-anchor:middle}
+.electrical-board .el-nominal{font-size:31px;font-weight:600;text-anchor:middle;letter-spacing:-1px}
+.electrical-board .el-capacity{font-size:25px;font-weight:600;text-anchor:middle;letter-spacing:-.7px}
+.electrical-board .el-switch-code{font-size:17px;font-weight:600;text-anchor:middle;fill:#718790}
+.electrical-board .el-main-state{font-size:23px;font-weight:600;text-anchor:middle;letter-spacing:.7px;fill:#7b8e95}
+.electrical-board[data-mains=true] .el-main-state{fill:#08796f}
+.electrical-board .el-breaker-code{font-size:15px;font-weight:600;text-anchor:middle;fill:#c4d3da;letter-spacing:1px}
+.electrical-board .el-cable-caption{font-size:23px;fill:#657c87}
+.electrical-board .el-load-caption{font-size:23px;font-weight:500;text-anchor:middle}
+.electrical-board .el-action{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.electrical-board .el-focus-outline{fill:none;stroke:#178aa8;stroke-width:3;opacity:0;pointer-events:none}
+.electrical-board .el-action:focus-visible .el-focus-outline{opacity:1}
+@media(hover:hover){.electrical-board .el-marking:hover>rect:first-child{fill:#e8f2f1;fill-opacity:.9}.electrical-board .el-action:hover .el-main-handle{filter:brightness(1.08)}.electrical-board .el-action:hover .el-breaker-handle{filter:brightness(1.15)}}
+.electrical-board .el-main-handle{transition:transform .26s cubic-bezier(.22,.8,.32,1)}
+.electrical-board .el-breaker-handle{transition:transform .19s cubic-bezier(.2,.75,.25,1)}
+.electrical-board .wire-shadow{fill:none;stroke:#f0f3f3;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.electrical-board .wire-core{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.electrical-board .wire-brown{stroke:#896042}.electrical-board .wire-blue{stroke:#4288b3}
+.electrical-board .wire-shine{fill:none;stroke:#fff;stroke-opacity:.22;stroke-width:2;stroke-linecap:round;transform:translate(-1px,-1px)}
+.electrical-board .electrical-flow{fill:none;stroke:#fff3c6;stroke-width:3;stroke-linecap:round;stroke-dasharray:3 21;opacity:0;animation:el-flow 1.7s linear infinite;animation-play-state:paused;pointer-events:none}
+.electrical-board .electrical-flow.flow-return{stroke:#d8f1ff;animation-direction:reverse}
+.electrical-board[data-flow=true] .electrical-flow{opacity:.95;animation-play-state:running}
+.electrical-board .el-cable-heat{fill:none;stroke:#df8148;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.electrical-board .el-breaker-heat{fill:none;stroke:#d9894a;stroke-width:5;opacity:0;transition:opacity .45s ease;pointer-events:none}
+.electrical-board .el-load-warmth{opacity:0;transition:opacity .4s ease}
+.electrical-board .el-heater-coil{fill:none;stroke:#657b86;stroke-width:3.5;transition:stroke .35s ease}
+.electrical-board[data-flow=true][data-fault=false] .el-load-warmth{opacity:1}
+.electrical-board[data-flow=true][data-fault=false] .el-heater-coil{stroke:#e7ac5f}
+.electrical-board .el-fault-branch{opacity:0;pointer-events:none}
+.electrical-board[data-fault=true] .el-fault-branch{opacity:1}
+.electrical-board .el-fault-wire{fill:none;stroke:#b75a43;stroke-width:3.5;stroke-dasharray:6 5;stroke-linejoin:round}
+.electrical-board .flow-fault{stroke:#ffd898;stroke-width:3.8}
+.electrical-board[data-short=true] .electrical-flow{animation-duration:.72s}
+.electrical-board .el-sparks{opacity:0;pointer-events:none}
+.electrical-board[data-spark=true] .el-sparks{opacity:1;animation:el-spark .9s ease-out both}
+.electrical-board[data-phase=tripped] .el-load-caption{fill:#946039}
+.electrical-board[data-phase=unrated] .el-load-caption{fill:#a64837}
+@keyframes el-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-48}}
+@keyframes el-spark{0%{opacity:.15}22%{opacity:1}100%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.electrical-board .electrical-flow,.electrical-board .el-sparks{animation:none!important}.electrical-board .el-main-handle,.electrical-board .el-breaker-handle,.electrical-board .el-cable-heat,.electrical-board .el-breaker-heat,.electrical-board .el-load-warmth,.electrical-board .el-heater-coil{transition:none!important}.electrical-board[data-flow=true] .electrical-flow{opacity:.85}.electrical-board[data-spark=true] .el-sparks{opacity:.8}}

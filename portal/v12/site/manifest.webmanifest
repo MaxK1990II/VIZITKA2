@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "TECHNOPARK ENGINE — новости",
+  "short_name": "TE EN",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#0b1f33",
+  "icons": [
+    {
+      "src": "/assets/te-en.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

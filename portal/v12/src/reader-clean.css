@@ -1,0 +1,91 @@
+/* v11 — source attribution stays beside the reading flow, outside the image. */
+.reader-media-note {
+  position: static;
+  max-width: 100%;
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.reader-media-note a {
+  display: inline;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.reader-media-note .icon {
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  margin-inline-start: .2em;
+  vertical-align: -.12em;
+}
+
+/* Keep the established text/sidebar grid; use one gap after the lead. */
+.reader-lead { padding-bottom: 0; }
+.reader-details { padding-top: 0; margin-top: 32px; }
+
+.reader-body > .source-card {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  margin-top: 32px;
+  padding: 20px 0 0;
+}
+.reader-body > .source-card > .eyebrow {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.reader-body > .source-card :is(.source-link, .additional-sources a) {
+  display: inline;
+  max-width: 100%;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.reader-body > .source-card .additional-sources {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.reader-body > .source-card .icon {
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  margin-inline-start: .25em;
+  vertical-align: -.12em;
+}
+
+/* One unobtrusive media description next to the source, never over the image. */
+.feed-source .feed-media-kind {
+  min-width: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+.feed-source .feed-media-kind::before {
+  content: '\00b7';
+  margin-inline-end: .5em;
+}
+
+@media (max-width: 760px) {
+  .reader-details { margin-top: 26px; }
+  .reader-body > .source-card { margin-top: 28px; padding-top: 18px; }
+  .feed-source { font-size: .875rem; }
+}

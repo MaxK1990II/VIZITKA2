@@ -1,0 +1,70 @@
+/* Whole-card affordances preserve all existing layout and media proportions. */
+.media-article-link {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+  -webkit-user-drag: none;
+}
+.media.has-article-link > :is(.media-poster, .loop-video) { pointer-events: none; -webkit-user-drag: none; }
+[data-card-article] {
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  --card-wash: rgba(11, 107, 98, .055);
+  --card-edge: rgba(11, 107, 98, .2);
+  --card-title: var(--teal);
+  transition: transform 110ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-card-article]::before {
+  content: '';
+  position: absolute;
+  inset: -6px -9px;
+  z-index: -1;
+  border-radius: 4px;
+  pointer-events: none;
+  background: var(--card-wash);
+  box-shadow: inset 0 0 0 1px transparent;
+  opacity: 0;
+  transition: opacity 160ms ease-out, box-shadow 110ms ease-out;
+}
+[data-card-article] :is(.story-link, .reader-related-link) { transition: color 160ms ease-out; }
+[data-card-article] :is(input, textarea, select, [contenteditable="true"]) { cursor: text; }
+.feed-story[data-card-article], .lesson-card[data-card-article] {
+  --card-wash: rgba(178, 230, 216, .07);
+  --card-edge: rgba(178, 230, 216, .55);
+  --card-title: #c3e9df;
+}
+.feed-story[data-card-article]::before { inset: 0; z-index: 4; border-radius: 0; }
+.lesson-card[data-card-article]::before, .practice-feature[data-card-article]::before { inset: 0; }
+@media (hover: hover) and (pointer: fine) {
+  [data-card-article]:hover::before { opacity: 1; }
+  [data-card-article]:hover :is(.story-link, .reader-related-link) { color: var(--card-title); }
+}
+[data-card-article].is-card-pressed::before { opacity: 1; box-shadow: inset 0 0 0 1px var(--card-edge); }
+[data-card-article].is-card-pressed:not(.hero-card, .feed-story, .lesson-card, .practice-feature) { transform: scale(.996); }
+@supports selector(:has(*)) {
+  [data-card-article]:has(a[data-article]:focus-visible) { outline: 2px solid var(--teal); outline-offset: 5px; }
+  [data-card-article] a[data-article]:focus-visible { outline: none; }
+  .feed-story[data-card-article]:has(a[data-article]:focus-visible) { outline-color: #b2e6d8; outline-offset: -4px; }
+  .lesson-card[data-card-article]:has(a[data-article]:focus-visible) { outline-color: #b2e6d8; outline-offset: -4px; }
+}
+@keyframes card-return {
+  from { opacity: 1; box-shadow: inset 0 0 0 1px var(--card-edge); }
+  to { opacity: 0; box-shadow: inset 0 0 0 1px transparent; }
+}
+[data-card-article].is-card-returning::before { animation: card-return 700ms ease-out; }
+@media (max-width: 760px) {
+  [data-card-article]::before { inset: 0; }
+  [data-card-article]:has(a[data-article]:focus-visible) { outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-card-article], [data-card-article]::before, [data-card-article] a { transition: none !important; animation: none !important; }
+  [data-card-article].is-card-pressed { transform: none !important; }
+}
+@media print {
+  [data-card-article] { transform: none !important; outline: none !important; }
+  [data-card-article]::before { display: none; }
+}

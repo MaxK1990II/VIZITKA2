@@ -1,0 +1,213 @@
+/* TE EN · v10. Interaction motion only; load after the layout styles. */
+:root {
+  --motion-press: 90ms;
+  --motion-state: 150ms;
+  --motion-enter: 180ms;
+  --motion-panel: 170ms;
+  --motion-return: 520ms;
+  --motion-ease: cubic-bezier(.22, .8, .2, 1);
+  --motion-ease-soft: cubic-bezier(.2, 0, .2, 1);
+}
+
+/* Existing hover/selected colours remain authoritative. Focus outlines appear
+   immediately; the target itself never moves when keyboard focus arrives. */
+:is(.button, .text-button, .icon-button, .save-button, .agenda-button,
+    .media-control, .motion-toggle, .nav-button, .header-search,
+    .reading-menu-trigger, .reading-motion, .reading-interest, .reading-catalog),
+:is(.topic-tabs, .workspace-tabs, .focus-filters, .ws-filters,
+    .reading-layout-options, .role-options, .interest-options, .bottom-nav) button {
+  transition:
+    color var(--motion-state) var(--motion-ease-soft),
+    background-color var(--motion-state) var(--motion-ease-soft),
+    border-color var(--motion-state) var(--motion-ease-soft),
+    box-shadow var(--motion-state) var(--motion-ease-soft),
+    transform var(--motion-press) var(--motion-ease);
+}
+
+.role-options button strong,
+.ws-filters button > span {
+  transition:
+    color var(--motion-state) var(--motion-ease-soft),
+    background-color var(--motion-state) var(--motion-ease-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.role-options, .interest-options, .reading-layout-options, .ws-filters)
+  button:not([aria-pressed="true"]):not(:disabled):hover {
+    border-color: #85ad9a;
+  }
+}
+
+:is(.button, .text-button, .agenda-button):not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* Only the glyph compresses. All 44px control hit areas stay in place. */
+:is(.icon-button, .save-button, .media-control, .reading-menu-trigger,
+    .motion-toggle, .bottom-nav button) > .icon {
+  transform-origin: center;
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+:is(.icon-button, .save-button, .media-control, .reading-menu-trigger,
+    .motion-toggle, .bottom-nav button):not(:disabled):active > .icon {
+  transform: scale(.96);
+}
+
+/* Keep indicators mounted in both states so their existing marks can soften
+   into place, without a second navigation row or a moving background plate. */
+.desktop-nav .nav-button::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #df8651;
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleX(.65);
+  transform-origin: center;
+  transition:
+    opacity var(--motion-state) var(--motion-ease-soft),
+    transform var(--motion-enter) var(--motion-ease);
+}
+.desktop-nav .nav-button.is-active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+@media (max-width: 760px) {
+  .bottom-nav button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 11px);
+    width: 22px;
+    height: 2px;
+    border-radius: 1px;
+    background: #88cfc3;
+    pointer-events: none;
+    opacity: 0;
+    transform: scaleX(.65);
+    transform-origin: center;
+    transition:
+      opacity var(--motion-state) var(--motion-ease-soft),
+      transform var(--motion-enter) var(--motion-ease);
+  }
+  .bottom-nav button.is-active::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.reading-switch {
+  transition: background-color var(--motion-state) var(--motion-ease-soft);
+}
+.reading-switch::after {
+  transition: transform var(--motion-enter) var(--motion-ease);
+}
+.focus-chevron {
+  transition: transform var(--motion-enter) var(--motion-ease);
+}
+.ws-follow-through > details > summary::after {
+  transition:
+    transform var(--motion-enter) var(--motion-ease),
+    top var(--motion-enter) var(--motion-ease);
+}
+
+/* Cards respond through their existing wash and edge, never media zoom or
+   movement of a whole reading surface. */
+[data-card-article] {
+  transition: none;
+}
+[data-card-article].is-card-pressed:not(.hero-card, .feed-story, .lesson-card, .practice-feature) {
+  transform: none;
+}
+[data-card-article]::before {
+  transition:
+    opacity var(--motion-state) var(--motion-ease-soft),
+    box-shadow var(--motion-press) var(--motion-ease-soft);
+}
+[data-card-article] :is(.story-link, .reader-related-link) {
+  transition: color var(--motion-state) var(--motion-ease-soft);
+}
+[data-card-article].is-card-returning::before {
+  animation: card-return var(--motion-return) var(--motion-ease-soft);
+}
+@supports selector(:has(*)) {
+  @media (hover: hover) and (pointer: fine) {
+    [data-card-article]:hover:has(:is(button, input, textarea, select, summary,
+      [role="button"], a:not([data-article])):hover)::before {
+      opacity: 0;
+    }
+    [data-card-article]:hover:has(:is(button, input, textarea, select, summary,
+      [role="button"], a:not([data-article])):hover) :is(.story-link, .reader-related-link) {
+      color: inherit;
+    }
+  }
+}
+
+.action-check, .ws-step {
+  transition: background-color var(--motion-state) var(--motion-ease-soft);
+}
+.action-check span, .ws-step > span {
+  transition: color var(--motion-state) var(--motion-ease-soft);
+}
+.action-check.is-done {
+  background-image: none;
+  background-color: #edf5ef80;
+}
+
+/* Native dialogs close immediately. Entry does not participate in layout. */
+@keyframes teen-dialog-enter {
+  from { opacity: .6; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes teen-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+dialog[open] {
+  animation: teen-dialog-enter var(--motion-panel) var(--motion-ease);
+}
+dialog[open]::backdrop {
+  animation: teen-backdrop-enter var(--motion-state) var(--motion-ease-soft);
+}
+
+/* JS owns toast entry/exit and its final hidden state. No competing CSS fade. */
+.toast, .toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  :is(.button, .text-button, .agenda-button):not(:disabled):active,
+  :is(.icon-button, .save-button, .media-control, .reading-menu-trigger,
+      .motion-toggle, .bottom-nav button):not(:disabled):active > .icon,
+  .desktop-nav .nav-button::after,
+  .bottom-nav button::before {
+    transform: none !important;
+  }
+  /* The switch position and disclosure direction still express their state. */
+}
+
+@media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  :is(.button, .text-button, .agenda-button):not(:disabled):active,
+  :is(.icon-button, .save-button, .media-control, .reading-menu-trigger,
+      .motion-toggle, .bottom-nav button):not(:disabled):active > .icon,
+  .view, #article-content, .reader-lead, [data-card-article] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .toast { display: none !important; }
+}

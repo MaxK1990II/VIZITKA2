@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 155 164" color="#121418" aria-label="TE EN">
+  <g id="mark">
+    <path fill="currentColor" transform="translate(4 78) scale(0.092 -0.092)" d="M21 750H819V520H549V0H291V520H21Z"/>
+    <path fill="currentColor" transform="translate(74.28 78) scale(0.092 -0.092)" d="M729 464V286H326L313 204H766V0H40L95 375L40 750H761V546H313L326 464Z"/>
+    <path fill="#0C6E6A" transform="translate(4 158) scale(0.092 -0.092)" d="M729 464V286H326L313 204H766V0H40L95 375L40 750H761V546H313L326 464Z"/>
+    <path fill="#0C6E6A" transform="translate(71.704 158) scale(0.092 -0.092)" d="M612 0 310 469V0H60V750H393L685 297V750H935V0Z"/>
+  </g>
+</svg>

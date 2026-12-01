@@ -1,0 +1,31 @@
+/* TE EN V5 · two-branch fan network. Position changes follow the pointer directly. */
+.fan-network {font-family:inherit;color:#102b3b;}
+.fan-network text {fill:#173b4c;font-variant-numeric:tabular-nums;}
+.fan-network .fan-flow {fill:none;stroke:#258f86;stroke-width:4.5;stroke-dasharray:7 20;stroke-linecap:round;opacity:.72;pointer-events:none;}
+.fan-network .fan-flow-main {stroke:#548c98;}
+.fan-network .fan-name {font-size:20px;font-weight:600;letter-spacing:-.3px;}
+.fan-network .fan-branch-name {font-size:20px;font-weight:650;}
+.fan-network .fan-target {font-size:18px;fill:#627c86;}
+.fan-network .fan-flow-value {font-size:36px;font-weight:600;letter-spacing:-1.2px;}
+.fan-network .fan-flow-unit {font-size:20px;fill:#627c86;}
+.fan-network .fan-status-dot {fill:#b2c3c8;transition:fill 150ms ease;}
+.fan-network .fan-branch-heading[data-ok=true] .fan-status-dot {fill:#008176;}
+.fan-network .fan-branch-heading[data-ok=true] .fan-flow-value {fill:#006d65;}
+.fan-network .fan-speed-value {font-size:38px;font-weight:650;letter-spacing:-1px;}
+.fan-network .fan-speed-unit {font-size:23px;font-weight:500;}
+.fan-network .fan-control-label {font-size:18px;fill:#627c86;}
+.fan-network .fan-opening {font-size:20px;font-weight:650;fill:#006d65;}
+.fan-network .fan-scale {font-size:16px;fill:#6d8790;}
+.fan-network .fan-power-value {font-size:19px;font-weight:600;fill:#375e6c;}
+.fan-network .fan-power-value[data-ok=false] {fill:#a15934;}
+.fan-network .fan-resistance-label {font-size:17px;fill:#7f603f;font-weight:600;}
+.fan-network .fan-rail-track {fill:none;stroke:#d0e1df;stroke-width:7;stroke-linecap:round;}
+.fan-network .fan-rail-fill {fill:none;stroke:#63998e;stroke-width:7;stroke-linecap:round;}
+.fan-network .fan-damper-control {cursor:ew-resize;touch-action:none;outline:none;}
+.fan-network .fan-speed-control {cursor:grab;touch-action:none;outline:none;}
+.scene-host.dragging .fan-network .fan-speed-control {cursor:grabbing;}
+.fan-network .fan-damper-control:focus-visible .fan-rail-thumb circle:first-child,.fan-network .fan-speed-control:focus-visible .fan-speed-thumb circle:first-child {stroke:#187fba;stroke-width:4;}
+.fan-network .fan-rail-thumb,.fan-network .fan-speed-thumb,.fan-network .fan-damper-assembly [data-key^=blade-] {transition:none;}
+.fan-network .fan-rotor {transform-box:view-box;transform-origin:108px 190px;will-change:transform;}
+.fan-network .fan-extra-resistance {pointer-events:none;}
+@media(prefers-reduced-motion:reduce){.fan-network .fan-status-dot {transition:none;}}

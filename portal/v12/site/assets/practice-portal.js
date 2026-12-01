@@ -1,0 +1,107 @@
+/* TE EN V12. Practice catalog and isolated, disposable V5 workbench. */
+(function (root) {
+  'use strict';
+  const CHANNEL = 'teen-practice-v12';
+  const TASKS = Object.freeze([
+    { id: 'electrical', topic: 'Электрика', title: 'Щит под нагрузкой', text: 'Включите рубильник, подберите защиту и проверьте цепь при коротком замыкании.', action: 'Включить щит', details: 'Номинал · перегрузка · КЗ', related: 'ispytaniya-elektriki' },
+    { id: 'fan', topic: 'ОВиК', title: 'Воздух по двум веткам', text: 'Меняйте обороты и положение заслонок. Найдите нужный расход без лишней мощности.', action: 'Настроить вентиляцию', details: 'Два расхода · заслонки · мощность', related: 'ventilyaciya-vysotok' },
+    { id: 'foundation', topic: 'Конструкции', title: 'Нагрузка и пятно контакта', text: 'Сместите колонну к краю. Измените размеры подошвы и посмотрите, как распределится давление.', action: 'Сместить нагрузку', details: 'Две оси · давление · отрыв края' },
+    { id: 'crane', topic: 'Подъём груза', title: 'Поднимет ли кран?', text: 'Перемещайте груз и стрелу. Сравнивайте вылет и массу с заводской грузовой таблицей.', action: 'Подобрать вылет', details: '56 табличных значений · Liebherr', related: 'kranovye-puti-sp314' }
+  ]);
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const task = id => TASKS.find(item => item.id === id) || null;
+  function normalize(id, index) {
+    return task(id) ? { task: id, index: Math.max(0, Math.min(2, Number.isInteger(Number(index)) ? Number(index) : 0)) } : null;
+  }
+  function catalog(href) {
+    const data = root.TEEN_PRACTICE_DATA || {};
+    return TASKS.map(item => '<a class="lab-card" data-open-lab="' + item.id + '" href="' + esc(href(item.id, 0)) + '">' +
+      '<div class="lab-card-image"><img src="' + esc((data.previews || {})[item.id] || '') + '" alt="" width="1040" height="640" loading="lazy" decoding="async"></div>' +
+      '<div class="lab-card-copy"><div class="lab-card-meta"><span>' + item.topic + '</span><span>3 условия</span></div>' +
+      '<h2>' + item.title + '</h2><p>' + item.text + '</p><span class="lab-card-details">' + item.details + '</span>' +
+      '<span class="lab-card-action">' + item.action + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7V5Z"/></svg></span></div></a>').join('');
+  }
+  function related(articleId, href) {
+    const item = TASKS.find(value => value.related === articleId);
+    if (!item) return '';
+    return '<section class="reader-lab-link"><p class="eyebrow">Попробуйте на модели</p><h3>' + item.title + '</h3><p>' + item.text + '</p><a class="button button-outline" href="' + esc(href(item.id, 0)) + '" data-open-lab="' + item.id + '">' + item.action + '</a></section>';
+  }
+  function create(options) {
+    const host = options.host;
+    let frame = null, active = null, controller = null, generation = 0, cachedHTML = null;
+    function dispose() {
+      generation++;
+      if (controller) controller.abort();
+      controller = null;
+      if (frame) {
+        try { if (frame.contentWindow.TEEN_PRACTICE_HOST) frame.contentWindow.TEEN_PRACTICE_HOST.dispose(); } catch (_) { /* Detached documents cannot keep a live workbench. */ }
+        frame.remove();
+      }
+      frame = null; active = null;
+      host.replaceChildren();
+      host.classList.remove('is-ready');
+      host.removeAttribute('aria-busy');
+    }
+    function showError() {
+      host.removeAttribute('aria-busy');
+      host.innerHTML = '<div class="lab-loading lab-load-error"><h1>Не удалось открыть модель</h1><p>Вернитесь к практике и попробуйте ещё раз.</p><button class="button" type="button" data-close-lab>К практике</button></div>';
+      const button = host.querySelector('button');
+      if (button) button.focus({preventScroll:true});
+    }
+    async function open(id, index, returnLabel) {
+      const next = normalize(id, index);
+      if (!next) return;
+      if (active && active.task === next.task && active.index === next.index && frame) return;
+      dispose();
+      active = next;
+      const token = generation;
+      const definition = task(next.task);
+      host.setAttribute('aria-busy', 'true');
+      host.innerHTML = '<div class="lab-loading" role="status"><span class="lab-loading-mark" aria-hidden="true">TE<span>EN</span></span><p>Открываем модель</p><button class="text-button" type="button" data-close-lab>Вернуться</button></div>';
+      const data = root.TEEN_PRACTICE_DATA || {};
+      try {
+        let source = data.html || cachedHTML;
+        if (!source) {
+          controller = new AbortController();
+          const response = await fetch(data.url, { signal: controller.signal, credentials: 'same-origin' });
+          if (!response.ok) throw new Error('Practice HTTP ' + response.status);
+          source = await response.text();
+          if (!source.includes('practice-v5-interactive-2026-12-01')) throw new Error('Unexpected practice document');
+          cachedHTML = source;
+        }
+        if (token !== generation) return;
+        const config = { channel: CHANNEL, task: next.task, index: next.index, returnLabel: returnLabel || 'К практике' };
+        // JSON escaping prevents a source document from terminating the outer script.
+        const initializer = '<script>window.TEEN_PRACTICE_EMBED=' + JSON.stringify(config).replace(/</g, '\\u003c') + ';<\/script>';
+        source = source.replace('</head>', initializer + '</head>');
+        frame = document.createElement('iframe');
+        frame.className = 'lab-workbench-frame';
+        frame.title = definition.title + ' — интерактивная практика';
+        frame.setAttribute('allow', 'fullscreen');
+        frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.srcdoc = source;
+        host.appendChild(frame);
+      } catch (error) {
+        if (token === generation && error.name !== 'AbortError') showError();
+      }
+    }
+    function receive(event) {
+      if (!frame || event.source !== frame.contentWindow) return;
+      const message = event.data;
+      if (!message || typeof message !== 'object' || message.channel !== CHANNEL) return;
+      if (message.type === 'ready') {
+        host.classList.add('is-ready'); host.removeAttribute('aria-busy');
+        const loading = host.querySelector('.lab-loading'); if (loading) loading.remove();
+        frame.focus({ preventScroll: true });
+      } else if (message.type === 'close') {
+        options.onClose();
+      } else if (message.type === 'route') {
+        const next = normalize(message.task, message.index);
+        if (next) { active = next; options.onRoute(next); }
+      }
+    }
+    root.addEventListener('message', receive);
+    return Object.freeze({ open, dispose, current: () => active && { ...active } });
+  }
+  root.TEEN_PRACTICE_PORTAL = Object.freeze({ TASKS, task, normalize, catalog, related, create });
+})(window);

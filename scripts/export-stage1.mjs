@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -78,6 +78,9 @@ try {
     },
   )
   code = result.status === null ? 1 : result.status
+  if (code === 0) {
+    cpSync(join(root, 'portal', 'v12', 'site'), join(root, 'out'), { recursive: true, force: true })
+  }
 } finally {
   restore()
 }

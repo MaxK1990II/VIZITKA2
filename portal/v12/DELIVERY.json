@@ -1,0 +1,17 @@
+{
+  "buildId": "portal-v12-practice-v5-2026-12-02",
+  "version": "12.0",
+  "practiceVersion": "5.0",
+  "builtFor": "https://technoparken.ru",
+  "articles": 24,
+  "practiceModels": 4,
+  "practiceConditions": 12,
+  "standalone": {
+    "name": "TE_EN_Portal_V12_Complete.html",
+    "bytes": 9776351,
+    "sha256": "7386acb1d718b181255587c11d8e69dc14f7dc9f1229c40071433f282b5352e6"
+  },
+  "practiceSha256": "03609de795827224b19dd03aea103f6504b7f2ca028d41b98969c0f8940af9cc",
+  "assetRevision": "6406b9d0e836",
+  "serverCollector": false
+}

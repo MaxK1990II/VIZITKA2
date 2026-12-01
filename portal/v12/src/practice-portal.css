@@ -1,0 +1,56 @@
+/* Practice belongs to the portal; the live scene owns the whole viewport. */
+.practice-intro {align-items:flex-end; margin-bottom:2rem}
+.practice-intro h1 {max-width:24ch}
+.practice-intro p {max-width:55ch}
+.practice-count {color:#46606b; font-size:.875rem; white-space:nowrap; padding-bottom:.35rem}
+.lab-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; margin:0 0 3.5rem}
+.lab-card {display:flex; flex-direction:column; min-width:0; overflow:hidden; background:white; color:#102b3b; border:1px solid #d6e1df; border-radius:1.125rem; text-decoration:none; transition:border-color 160ms ease,box-shadow 160ms ease; -webkit-tap-highlight-color:transparent}
+.lab-card-image {aspect-ratio:1040/640; background:#edf3f1; border-bottom:1px solid #e4ebe8; padding:.6rem}
+.lab-card-image img {display:block; width:100%; height:100%; object-fit:contain; pointer-events:none}
+.lab-card-copy {display:flex; flex-direction:column; flex:1; padding:1.6rem 1.75rem 1.5rem}
+.lab-card-meta {display:flex; align-items:center; justify-content:space-between; gap:1rem; font-size:.8125rem; line-height:1.4; color:#47636c; margin-bottom:.75rem}
+.lab-card-meta>span:first-child {font-weight:600; color:#006e66}
+.lab-card h2 {font-size:clamp(1.5rem,2.2vw,2rem); line-height:1.13; letter-spacing:-.035em; margin:0 0 .65rem; text-wrap:balance}
+.lab-card p {font-size:1rem; line-height:1.55; color:#425762; max-width:48ch; margin:0 0 1rem; text-wrap:pretty}
+.lab-card-details {font-size:.8125rem; line-height:1.5; color:#546d76; margin-top:auto; padding-bottom:1.3rem}
+.lab-card-action {display:flex; align-items:center; justify-content:space-between; gap:1rem; border-top:1px solid #e1e8e5; padding-top:1rem; color:#006e66; font-size:.9375rem; font-weight:600}
+.lab-card-action svg {width:2rem; height:2rem; padding:.45rem; color:white; fill:currentColor; background:#006e66; border-radius:50%; flex:none}
+.lab-card:focus-visible {outline:3px solid #c77136; outline-offset:4px}
+.lab-card:active {border-color:#006e66; box-shadow:inset 0 0 0 1px #006e66}
+.practice-reading-heading {font-size:1.5rem; font-weight:500; margin:0 0 1.25rem; letter-spacing:-.025em}
+.reader-lab-link {padding:1.25rem; border:1px solid #c8dad5; border-radius:1rem; background:#edf5f1; margin-top:1.5rem}
+.reader-lab-link h3 {margin:0 0 .65rem; font-size:1.25rem; line-height:1.2; letter-spacing:-.025em}
+.reader-lab-link>p:not(.eyebrow) {font-size:.9375rem; line-height:1.55; color:#405962; margin-bottom:1rem}
+.reader-lab-link .button {font-size:.875rem; width:100%; justify-content:center; min-height:44px}
+.practice-teaser {display:flex; align-items:center; justify-content:space-between; gap:2rem; padding:1.5rem 1.75rem; margin:2rem 0; background:#102b3b; color:white; border-radius:1rem}
+.practice-teaser p {margin:.3rem 0 0; color:#c6dadb; font-size:.9375rem; line-height:1.5}
+.practice-teaser h2 {margin:0; font-size:1.375rem; font-weight:500; letter-spacing:-.02em}
+.practice-teaser .button {white-space:nowrap; min-height:46px; background:#e1eee7; color:#12443e; border-color:transparent}
+.portal-version {font-variant-numeric:tabular-nums; font-size:.75rem; opacity:.8}
+body[data-view="lab"] {overflow:hidden; height:100dvh; padding:0; background:#f4f7f5}
+body[data-view="lab"] .masthead,body[data-view="lab"] .site-header,body[data-view="lab"] .site-footer,body[data-view="lab"] .bottom-nav,body[data-view="lab"]>.skip-link {display:none!important}
+body[data-view="lab"] #main {padding:0; margin:0; max-width:none; height:100dvh; min-height:0}
+#view-lab {position:fixed; inset:0; z-index:120; margin:0; padding:0; width:100%; height:100dvh; min-height:0; background:#f4f7f5}
+#view-lab[hidden] {display:none}
+.lab-workbench-frame {position:absolute; inset:0; border:0; width:100%; height:100%; display:block; background:#f4f7f5; opacity:0}
+#view-lab.is-ready .lab-workbench-frame {opacity:1}
+.lab-loading {position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:1rem; padding:1.5rem; color:#102b3b}
+.lab-loading p {margin:0; font-size:1rem}
+.lab-loading-mark {font-size:2rem; font-weight:700; letter-spacing:-.08em}
+.lab-loading-mark>span {color:#007168; margin-left:.15rem}
+.lab-load-error h1 {font-size:1.8rem; line-height:1.2; max-width:20ch}
+@media (hover:hover) { .lab-card:hover {border-color:#8aada3; box-shadow:0 8px 26px #173d3610} }
+@media(max-width:767px) {
+ .practice-intro {display:block; margin-bottom:1.25rem}
+ .practice-intro h1 {font-size:2rem}
+ .practice-count {display:block; margin-top:.75rem}
+ .lab-grid {grid-template-columns:1fr; gap:1.1rem; margin-bottom:2rem}
+ .lab-card-copy {padding:1.25rem}
+ .lab-card h2 {font-size:1.65rem}
+ .lab-card-image {padding:.25rem}
+ .lab-card p {font-size:1rem; margin-bottom:.75rem}
+ .lab-card-details {padding-bottom:1rem}
+ .practice-teaser {display:none}
+ .practice-reading-heading {font-size:1.375rem}
+}
+@media(prefers-reduced-motion:reduce) { .lab-card {transition:none} }
