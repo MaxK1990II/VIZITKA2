@@ -9,7 +9,6 @@ const pages = [
   join(root, 'app', 'page.tsx'),
   join(root, 'app', 'article', '[id]', 'page.tsx'),
   join(root, 'app', '[section]', 'page.tsx'),
-  join(root, 'app', 'practice', 'page.tsx'),
 ]
 const dynamicRoutes = new Set(pages.slice(1, 3))
 const originals = new Map()

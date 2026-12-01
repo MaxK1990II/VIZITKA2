@@ -28,7 +28,7 @@ for (const [token, name] of tokens) {
   html = html.replaceAll(`@@${token}@@`, readFileSync(join(source, name), 'utf8'))
 }
 if (html.includes('@@')) throw new Error('В шаблоне практики остался незаменённый фрагмент')
-const target = join(root, 'public', 'practice', 'lab.html')
+const target = join(root, 'public', 'practice', 'index.html')
 mkdirSync(dirname(target), { recursive: true })
 writeFileSync(target, html)
 console.log(`practice ${Buffer.byteLength(html)} bytes`)

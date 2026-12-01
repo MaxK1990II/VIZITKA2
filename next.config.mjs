@@ -5,5 +5,8 @@ export default {
   serverExternalPackages: ['cheerio'],
   experimental: { cpus: 2 },
   devIndicators: false,
+  async rewrites() {
+    return [{ source: '/practice', destination: '/practice/index.html' }]
+  },
   ...(stage1 ? { output: 'export', trailingSlash: true } : {}),
 }
