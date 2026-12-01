@@ -1,0 +1,17 @@
+/* V5 footing: pressure under a translucent concrete body. */
+.foundation-board{font-family:inherit;color:#163540;overflow:visible;shape-rendering:geometricPrecision}
+.foundation-board text{fill:currentColor;font-family:inherit;pointer-events:none;font-variant-numeric:tabular-nums}
+.foundation-board .fd-force-label{font-size:26px;font-weight:600;fill:#087b78}
+.foundation-board .fd-dimension-label{font-size:22px;text-anchor:middle;font-weight:500}
+.foundation-board .fd-dimension-line{stroke:#72929b;stroke-width:1.3;fill:none}
+.foundation-board .fd-witness{stroke:#96acb1;stroke-width:1;fill:none;stroke-dasharray:2 3}
+.foundation-board .fd-readout-label{font-size:21px;fill:#6b8289}
+.foundation-board .fd-readout-value{font-size:27px;font-weight:500;letter-spacing:-.6px}
+.foundation-board .fd-handle,.foundation-board [data-drag="base-load"]{cursor:grab;outline:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.foundation-board .fd-handle:active,.foundation-board [data-drag="base-load"]:active{cursor:grabbing}
+.foundation-board .fd-focus{stroke:#218eae;stroke-width:2;fill:none;opacity:0;pointer-events:none}
+.foundation-board .fd-handle:focus-visible .fd-focus{opacity:1}
+@media(hover:hover){.foundation-board .fd-handle:hover .fd-focus{opacity:.5}}
+.foundation-board[data-valid=false] .fd-load-column{opacity:.55}
+.foundation-board[data-valid=false] .fd-readout-value{fill:#86959b}
+@media(prefers-reduced-motion:reduce){.foundation-board *{transition:none!important}}

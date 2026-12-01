@@ -1,0 +1,34 @@
+{
+  "version": "V5",
+  "build": "practice-v5-interactive-2026-12-01",
+  "html": "TE_EN_Practice_V5_Interactive.html",
+  "bytes": 814290,
+  "sha256": "86592bc533c55653b35c4f2fa7d2734fd78b410ede1f30ac6cd9950958be617a",
+  "defaultScene": "electrical",
+  "scenes": [
+    "electrical",
+    "fan",
+    "foundation",
+    "crane"
+  ],
+  "scenarios": 12,
+  "externalRuntimeDependencies": false,
+  "modelChecks": {
+    "electrical": 22,
+    "fan": 12,
+    "foundation": 20,
+    "crane": 17
+  },
+  "viewportChecks": [
+    "390x700",
+    "320x568",
+    "desktop 1363x944"
+  ],
+  "textScaling": "200% with vertical flow; no horizontal overflow in checked foundation view",
+  "sourceRegistry": [
+    "docs/ELECTRICAL_SOURCES.md",
+    "docs/FAN_SOURCES.md",
+    "docs/FOUNDATION_SOURCES.md",
+    "docs/CRANE_SOURCES.md"
+  ]
+}

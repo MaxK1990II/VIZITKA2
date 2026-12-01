@@ -9,8 +9,9 @@ const pages = [
   join(root, 'app', 'page.tsx'),
   join(root, 'app', 'article', '[id]', 'page.tsx'),
   join(root, 'app', '[section]', 'page.tsx'),
+  join(root, 'app', 'practice', 'page.tsx'),
 ]
-const dynamicRoutes = new Set(pages.slice(1))
+const dynamicRoutes = new Set(pages.slice(1, 3))
 const originals = new Map()
 const staticRoute = `export const dynamic = 'force-static'
 
@@ -33,6 +34,12 @@ function restore() {
   for (const [file, text] of originals) writeFileSync(file, text)
   originals.clear()
 }
+
+const practiceBuild = spawnSync(process.execPath, [join(root, 'scripts', 'build-practice.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+})
+if (practiceBuild.status !== 0) process.exit(practiceBuild.status === null ? 1 : practiceBuild.status)
 
 let code = 1
 try {

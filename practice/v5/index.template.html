@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b3b">
+<meta name="description" content="Практика TE EN: работающий электрический щит, вентиляционная сеть, давление под подошвой и грузовая диаграмма.">
+<meta name="teen-build" content="practice-v5-interactive-2026-12-01">
+<title>Живой щит · Практика V5 — TE EN</title>
+<style>@@FONTS@@
+@@STYLES@@
+@@ELECTRICAL_CSS@@
+@@FAN_CSS@@
+@@FOUNDATION_CSS@@</style>
+</head>
+<body>
+<header class="app-header">
+  <button class="brand" id="brand" aria-label="TE EN — выбрать инженерную задачу"><span class="brand-logo" aria-hidden="true">TE<span>EN</span></span><span class="brand-wordmark">TECHNOPARK ENGINE<span>Практика V5</span></span></button>
+  <a class="journal-link" href="/" target="_top" aria-label="К выпуску новостей">Выпуск</a>
+  <button class="catalog-button" id="catalog-button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/></svg><span>Задачи</span><span class="catalog-count">4</span></button>
+</header>
+<main class="workbench" id="app">
+  <section class="brief" aria-labelledby="task-title">
+    <div class="brief-eyebrow"><span id="topic-label">Электрика</span><button class="case-button" id="case-button" aria-label="Выбрать условие задачи">Условие 1 из 3 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button></div>
+    <h1 id="task-title">Щит под нагрузкой</h1>
+    <p id="task-goal">Включите рубильник и проверьте защиту.</p>
+  </section>
+  <section class="stage" id="stage" aria-label="Интерактивная модель">
+    <div class="stage-topbar">
+      <button class="table-button" id="table-button">Таблица</button>
+      <span class="stage-descriptor" id="stage-descriptor">Ввод · 230 В</span>
+      <button class="icon-button reset-button" id="reset-button" aria-label="Начать заново" title="Начать заново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+      <button class="icon-button" id="motion-button" aria-label="Остановить вращение вентилятора" title="Остановить вращение" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    </div>
+    <div class="scene-host" id="scene-host"></div>
+    <div class="crane-controls" id="crane-controls" role="group" aria-label="Длина стрелы"><span>Стрела</span><div id="boom-options"></div></div>
+    <div class="scene-hint" id="scene-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V5a2 2 0 0 1 4 0v6m0-3a2 2 0 0 1 4 0v3m0-1a2 2 0 0 1 4 0v5c0 4-2 6-6 6h-1c-3 0-4-2-6-4l-3-4a2 2 0 0 1 3-2l1 1Z"/></svg><span>Круг — стрела. Груз — вылет и высота.</span></div>
+  </section>
+  <section class="live-result" id="live-result" aria-labelledby="result-title" data-tone="neutral">
+    <div class="result-head"><span class="result-symbol" id="result-symbol" aria-hidden="true"></span><h2 id="result-title">Включите рубильник</h2><button class="why-button" id="why-button" aria-label="Объяснение текущего результата">Почему?</button></div>
+    <div class="result-metrics" id="result-metrics"></div>
+    <p class="result-note" id="result-note"></p>
+  </section>
+  <div class="work-actions">
+    <button class="button secondary" id="parameters-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6m4 0h6M4 17h10m4 0h2M10 4v6M14 14v6"/></svg><span>Параметры</span></button>
+    <button class="button primary" id="accept-button">Зафиксировать</button>
+    <button class="button context-button" id="conditions-button" aria-label="Условия и источники" title="Условия и источники"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 7v.2"/></svg><span>Условия</span></button>
+  </div>
+  <aside class="desktop-context" id="desktop-context"></aside>
+</main>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+ <div class="sheet-handle" aria-hidden="true"></div>
+ <header class="sheet-header"><h2 id="sheet-title"></h2><button class="icon-button" id="sheet-close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+ <div class="sheet-body" id="sheet-body"></div>
+ <div class="sheet-footer" id="sheet-footer" hidden></div>
+</dialog>
+<div class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></div>
+<noscript><p class="no-script">Для интерактивной сцены включите JavaScript в браузере.</p></noscript>
+<script>@@TYPOGRAPHY@@
+@@MODELS@@
+@@CRANE_MODEL@@
+@@ELECTRICAL_MODEL@@
+@@FAN_MODEL@@
+@@FOUNDATION_MODEL@@
+@@VISUALS@@
+@@CRANE_VISUALS@@
+@@ELECTRICAL_VISUALS@@
+@@FAN_VISUALS@@
+@@FOUNDATION_VISUALS@@
+@@APP@@</script>
+</body>
+</html>

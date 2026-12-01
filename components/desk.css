@@ -184,6 +184,11 @@ footer.edition-foot {
 .edition-foot-sources {
   font-size: 0.875rem;
 }
+.edition-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
 .edition-foot-sources {
   color: var(--teal);
   font-weight: 600;
@@ -812,7 +817,7 @@ body .skip:focus {
 
   .dock {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     position: fixed;
     right: 0;
     bottom: 0;
@@ -831,8 +836,9 @@ body .skip:focus {
     gap: 4px;
     min-height: 56px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 580;
+    white-space: nowrap;
   }
 
   .dock a[aria-current='page'] {
@@ -843,4 +849,27 @@ body .skip:focus {
   body {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
+}
+
+body:has(.practice-frame) .edition-head,
+body:has(.practice-frame) footer.edition-foot,
+body:has(.practice-frame) .dock,
+body:has(.practice-frame) .skip {
+  display: none;
+}
+
+body:has(.practice-frame) {
+  padding-bottom: 0;
+  overflow: hidden;
+  background: #f1f5f5;
+}
+
+.practice-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f1f5f5;
 }

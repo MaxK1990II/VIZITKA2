@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Bookmark, Newspaper, UserRound } from 'lucide-react'
+import { Bookmark, Newspaper, UserRound, Wrench } from 'lucide-react'
 import './desk.css'
 
 const homeLinks = [{ id: 'issue', title: 'Срез дня' }]
@@ -103,6 +103,12 @@ export function Header({
           >
             Архив
           </Link>
+          <Link
+            href="/practice"
+            aria-current={path.startsWith('/practice') ? 'page' : undefined}
+          >
+            Практика
+          </Link>
         </nav>
         <div className="edition-tools">
           <Link
@@ -124,6 +130,7 @@ export function Dock() {
   const news = path === '/' || path.startsWith('/article')
   const mine = path.startsWith('/personal')
   const saved = path.startsWith('/saved')
+  const practice = path.startsWith('/practice')
   return (
     <nav className="dock" aria-label="Разделы">
       <Link href="/" aria-current={news ? 'page' : undefined}>
@@ -138,6 +145,10 @@ export function Dock() {
         <Bookmark size={18} aria-hidden="true" />
         Сохранено
       </Link>
+      <Link href="/practice" aria-current={practice ? 'page' : undefined}>
+        <Wrench size={18} aria-hidden="true" />
+        Практика
+      </Link>
     </nav>
   )
 }
@@ -150,9 +161,14 @@ export function Footer() {
         <span className="edition-foot-note">
           Для проектной команды технопарка
         </span>
-        <Link className="edition-foot-sources" href="/sources">
-          Источники и редакция
-        </Link>
+        <span className="edition-foot-links">
+          <Link className="edition-foot-sources" href="/practice">
+            Практика
+          </Link>
+          <Link className="edition-foot-sources" href="/sources">
+            Источники и редакция
+          </Link>
+        </span>
       </div>
     </footer>
   )
