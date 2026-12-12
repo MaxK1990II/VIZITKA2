@@ -11,12 +11,21 @@ const site = join(portal, 'site')
 
 test('публичный портал V12 содержит подборку, четыре раздела и практику', () => {
   const home = readFileSync(join(site, 'index.html'), 'utf8')
-  assert.match(home, /portal-v12-practice-v5-2026-12-02/)
+  assert.match(home, /portal-v12-practice-v5-2026-12-12/)
   for (const label of ['Новости', 'Мой фокус', 'Практика', 'Моё']) {
     assert.match(home, new RegExp(label))
   }
   const articles = readdirSync(join(site, 'article'), { withFileTypes: true }).filter((entry) => entry.isDirectory())
-  assert.equal(articles.length, 24)
+  assert.equal(articles.length, 29)
+  const catalog = JSON.parse(readFileSync(join(site, 'catalog.json'), 'utf8'))
+  assert.deepEqual(articles.map(a => a.name).sort(), catalog.articles.map(a => a.id).sort())
+  assert.equal(new Set(catalog.issue.articleIds).size, 5)
+  for (const id of catalog.issue.articleIds) {
+    const article = catalog.articles.find(a => a.id === id)
+    assert.ok(article.inIssue && article.publishedAtISO <= catalog.issue.dateISO)
+    assert.ok(readFileSync(join(site, 'article', id, 'index.html'), 'utf8').includes(article.source.url))
+    assert.ok(home.includes(article.title))
+  }
   const practice = readFileSync(join(site, 'assets', 'practice-v5.html'), 'utf8')
   assert.match(practice, /TEEN_PRACTICE_EMBED/)
   assert.match(practice, /TEEN_PRACTICE_HOST/)

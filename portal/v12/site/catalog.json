@@ -1,21 +1,21 @@
 {
   "schemaVersion": 5,
-  "editorialDate": "2026-11-30",
+  "editorialDate": "2026-12-12",
   "issue": {
-    "id": "2026-11-30",
-    "date": "30 ноября 2026",
-    "dateISO": "2026-11-30",
+    "id": "2026-12-12",
+    "date": "12 декабря 2026",
+    "dateISO": "2026-12-12",
     "title": "Выбор редакции",
-    "label": "Выбор редакции · 30 ноября 2026",
+    "label": "Выбор редакции · 12 декабря 2026",
     "subtitle": "Пять материалов для проектной команды. Даты первоисточников указаны в карточках.",
     "articleIds": [
-      "nanocad-ii-obekty",
-      "kranovye-puti-sp314",
-      "nanocad-bim-26",
-      "zso-vodnik-tonshaevo",
-      "buildingsmart-immersed-tunnels"
+      "most-shov-6",
+      "minin-battery",
+      "peski-880",
+      "armatura-bim26",
+      "verhnevolzhskaya-4"
     ],
-    "leadId": "nanocad-ii-obekty",
+    "leadId": "most-shov-6",
     "readingMinutes": 5,
     "type": "editorial-selection"
   },
@@ -55,9 +55,369 @@
   ],
   "articles": [
     {
-      "id": "nanocad-ii-obekty",
+      "id": "most-shov-6",
       "kind": "news",
       "inIssue": true,
+      "title": "Один шов, четыре этапа. Как ремонтируют метромост без полной остановки движения",
+      "shortTitle": "Один шов, четыре этапа. Как ремонтируют метромост без полной остановки движения",
+      "feedTitle": "Один шов, четыре этапа. Как ремонтируют метромост без полной остановки движения",
+      "topic": "construction",
+      "category": "Мосты",
+      "region": "Нижегородская область",
+      "publishedAtISO": "2026-12-08",
+      "publishedLabel": "Опубликовано 8 декабря 2026",
+      "cardDateLabel": "Опубликовано 8 декабря",
+      "effectiveLabel": "",
+      "summary": "На нижегородском метромосту меняют деформационный шов у шестой опоры. 8 декабря дорожники перешли к последней полосе.",
+      "cardSummary": "На нижегородском метромосту меняют деформационный шов у шестой опоры. 8 декабря дорожники перешли к последней полосе.",
+      "feedSummary": "На нижегородском метромосту меняют деформационный шов у шестой опоры. 8 декабря дорожники перешли к последней полосе.",
+      "paragraphs": [
+        {
+          "heading": "Слева направо",
+          "text": "На третьем этапе бригада работала в левой полосе по направлению в нижнюю часть города. К 8 декабря этот участок закончили. Для четвёртого этапа дорожникам понадобилась крайняя правая полоса в том же направлении."
+        },
+        {
+          "heading": "Почему меняется схема движения",
+          "text": "Шов пересекает проезжую часть. Чтобы оставить машинам проезд, рабочую зону перемещают поперёк моста по одной полосе. Поэтому у одного узла четыре этапа ремонта и несколько схем движения. Дорожные службы рассчитывают завершить замену до конца декабря."
+        }
+      ],
+      "relevance": "Дорожные службы рассчитывают завершить замену до конца декабря.",
+      "cardRelevance": "Дорожные службы рассчитывают завершить замену до конца декабря.",
+      "question": "Слева направо",
+      "source": {
+        "name": "Нижегородская правда",
+        "url": "https://pravda-nn.ru/news/startuet-zavershayushhij-etap-zameny-deformatsionnogo-shva-na-metromostu/"
+      },
+      "mediaKey": "most-shov-6",
+      "roles": [
+        "pm",
+        "engineer"
+      ],
+      "documents": [],
+      "tags": [
+        "метромост",
+        "ремонт",
+        "деформационный шов"
+      ],
+      "comparison": [],
+      "highlights": [],
+      "actionLabel": "Читать",
+      "articleVersion": 1,
+      "editorialUpdatedAt": "2026-12-12",
+      "sourceCheckedAt": "2026-12-12",
+      "sourceNotes": "Источник — Нижегородская правда.",
+      "verificationLabel": "Сверено с публикацией",
+      "appliesTo": "Мосты",
+      "videoSource": null,
+      "additionalSources": [],
+      "editorialRank": 1,
+      "originalSiteUrl": "https://pravda-nn.ru/news/startuet-zavershayushhij-etap-zameny-deformatsionnogo-shva-na-metromostu/",
+      "verification": {
+        "level": "secondary-source",
+        "checkedAt": "2026-12-12",
+        "note": "Источник — Нижегородская правда."
+      },
+      "archiveOnly": false,
+      "readingMinutes": 1,
+      "savedNotePrompt": "Добавить заметку",
+      "highlightsLabel": "Детали",
+      "relatedIds": [
+        "minin-battery",
+        "peski-880"
+      ]
+    },
+    {
+      "id": "minin-battery",
+      "kind": "news",
+      "inIssue": true,
+      "title": "Где заканчиваются провода, троллейбус едет дальше",
+      "shortTitle": "Где заканчиваются провода, троллейбус едет дальше",
+      "feedTitle": "Где заканчиваются провода, троллейбус едет дальше",
+      "topic": "electrical",
+      "category": "Электротранспорт",
+      "region": "Нижегородская область",
+      "publishedAtISO": "2026-12-10",
+      "publishedLabel": "Опубликовано 10 декабря 2026",
+      "cardDateLabel": "Опубликовано 10 декабря",
+      "effectiveLabel": "",
+      "summary": "9 декабря в Нижний Новгород привезли первый «МиНиН» из новой партии. На участках без контактной сети машина может перейти на батареи.",
+      "cardSummary": "9 декабря в Нижний Новгород привезли первый «МиНиН» из новой партии. На участках без контактной сети машина может перейти на батареи.",
+      "feedSummary": "9 декабря в Нижний Новгород привезли первый «МиНиН» из новой партии. На участках без контактной сети машина может перейти на батареи.",
+      "paragraphs": [
+        {
+          "heading": "Что меняется для маршрута",
+          "text": "Троллейбус опускает токоприёмники и продолжает путь на аккумуляторах. Так можно продлить линию за пределы существующей сети. Как далеко машина сможет уехать без проводов, в сообщении не уточнили."
+        },
+        {
+          "heading": "До первого рейса",
+          "text": "После приёмки машину собираются обкатать на нескольких городских маршрутах. Первый рейс с пассажирами на момент публикации только планировали. У низкопольной машины есть аппарель, климат-контроль и система звуковых и визуальных объявлений."
+        }
+      ],
+      "relevance": "У низкопольной машины есть аппарель, климат-контроль и система звуковых и визуальных объявлений.",
+      "cardRelevance": "У низкопольной машины есть аппарель, климат-контроль и система звуковых и визуальных объявлений.",
+      "question": "Что меняется для маршрута",
+      "source": {
+        "name": "Нижегородская правда",
+        "url": "https://pravda-nn.ru/news/novyj-trollejbus-minin-postupil-v-nizhnij-novgorod/"
+      },
+      "mediaKey": "minin-battery",
+      "roles": [
+        "pm",
+        "engineer"
+      ],
+      "documents": [],
+      "tags": [
+        "троллейбус",
+        "контактная сеть",
+        "аккумуляторы"
+      ],
+      "comparison": [],
+      "highlights": [],
+      "actionLabel": "Читать",
+      "articleVersion": 1,
+      "editorialUpdatedAt": "2026-12-12",
+      "sourceCheckedAt": "2026-12-12",
+      "sourceNotes": "Источник — Нижегородская правда.",
+      "verificationLabel": "Сверено с публикацией",
+      "appliesTo": "Электротранспорт",
+      "videoSource": null,
+      "additionalSources": [],
+      "editorialRank": 2,
+      "originalSiteUrl": "https://pravda-nn.ru/news/novyj-trollejbus-minin-postupil-v-nizhnij-novgorod/",
+      "verification": {
+        "level": "secondary-source",
+        "checkedAt": "2026-12-12",
+        "note": "Источник — Нижегородская правда."
+      },
+      "archiveOnly": false,
+      "readingMinutes": 1,
+      "savedNotePrompt": "Добавить заметку",
+      "highlightsLabel": "Детали",
+      "relatedIds": [
+        "peski-880",
+        "armatura-bim26"
+      ]
+    },
+    {
+      "id": "peski-880",
+      "kind": "news",
+      "inIssue": true,
+      "title": "880 номеров на полуострове. С чего начнут Печерские Пески",
+      "shortTitle": "880 номеров на полуострове. С чего начнут Печерские Пески",
+      "feedTitle": "880 номеров на полуострове. С чего начнут Печерские Пески",
+      "topic": "region",
+      "category": "Планировка",
+      "region": "Нижегородская область",
+      "publishedAtISO": "2026-12-03",
+      "publishedLabel": "Опубликовано 3 декабря 2026",
+      "cardDateLabel": "Опубликовано 3 декабря",
+      "effectiveLabel": "",
+      "summary": "Областной Минград утвердил планировку 87,6 га в Нижнем Новгороде. В первую очередь вместе с тремя гостиницами включили котельную, подстанции и дорогу.",
+      "cardSummary": "Областной Минград утвердил планировку 87,6 га в Нижнем Новгороде. В первую очередь вместе с тремя гостиницами включили котельную, подстанции и дорогу.",
+      "feedSummary": "Областной Минград утвердил планировку 87,6 га в Нижнем Новгороде. В первую очередь вместе с тремя гостиницами включили котельную, подстанции и дорогу.",
+      "paragraphs": [
+        {
+          "heading": "Как устроены двадцать гостиниц",
+          "text": "Четырнадцать гостиниц запроектировали в один этаж, пять — в три этажа. Ещё одну разместят внутри спортивного центра. Вместе они рассчитаны на 880 номеров."
+        },
+        {
+          "heading": "Что появится первым",
+          "text": "Освоение полуострова разделили на пять очередей. До конца 2033 года планируют подготовить площадку, проложить коммуникации и построить подъездную дорогу. В эту же очередь попали источники тепла и электроснабжения. Глэмпинг и концертный зал тоже есть в плане. Утверждение планировки ещё не означает, что стройка началась."
+        }
+      ],
+      "relevance": "Глэмпинг и концертный зал тоже есть в плане. Утверждение планировки ещё не означает, что стройка началась.",
+      "cardRelevance": "Глэмпинг и концертный зал тоже есть в плане. Утверждение планировки ещё не означает, что стройка началась.",
+      "question": "Как устроены двадцать гостиниц",
+      "source": {
+        "name": "Нижегородская правда",
+        "url": "https://pravda-nn.ru/news/gostinitsy-sporttsentr-i-glemping-planiruyut-postroit-na-pecherskih-peskah/"
+      },
+      "mediaKey": "peski-880",
+      "roles": [
+        "pm",
+        "engineer"
+      ],
+      "documents": [],
+      "tags": [
+        "гостиницы",
+        "генплан",
+        "Печерские Пески"
+      ],
+      "comparison": [],
+      "highlights": [],
+      "actionLabel": "Читать",
+      "articleVersion": 1,
+      "editorialUpdatedAt": "2026-12-12",
+      "sourceCheckedAt": "2026-12-12",
+      "sourceNotes": "Источник — Нижегородская правда.",
+      "verificationLabel": "Сверено с публикацией",
+      "appliesTo": "Планировка",
+      "videoSource": null,
+      "additionalSources": [],
+      "editorialRank": 3,
+      "originalSiteUrl": "https://pravda-nn.ru/news/gostinitsy-sporttsentr-i-glemping-planiruyut-postroit-na-pecherskih-peskah/",
+      "verification": {
+        "level": "secondary-source",
+        "checkedAt": "2026-12-12",
+        "note": "Источник — Нижегородская правда."
+      },
+      "archiveOnly": false,
+      "readingMinutes": 1,
+      "savedNotePrompt": "Добавить заметку",
+      "highlightsLabel": "Детали",
+      "relatedIds": [
+        "armatura-bim26",
+        "verhnevolzhskaya-4"
+      ]
+    },
+    {
+      "id": "armatura-bim26",
+      "kind": "news",
+      "inIssue": true,
+      "title": "По площади или по траектории. Арматура в nanoCAD BIM 26",
+      "shortTitle": "По площади или по траектории. Арматура в nanoCAD BIM 26",
+      "feedTitle": "По площади или по траектории. Арматура в nanoCAD BIM 26",
+      "topic": "software",
+      "category": "BIM",
+      "region": "Россия",
+      "publishedAtISO": "2026-12-02",
+      "publishedLabel": "Опубликовано 2 декабря 2026",
+      "cardDateLabel": "Опубликовано 2 декабря",
+      "effectiveLabel": "",
+      "summary": "В программе декабрьского вебинара БилдСофт три инструмента для конструктора. Один задаёт плоскость армирования, два других отвечают за раскладку стержней.",
+      "cardSummary": "В программе декабрьского вебинара БилдСофт три инструмента для конструктора. Один задаёт плоскость армирования, два других отвечают за раскладку стержней.",
+      "feedSummary": "В программе декабрьского вебинара БилдСофт три инструмента для конструктора. Один задаёт плоскость армирования, два других отвечают за раскладку стержней.",
+      "paragraphs": [
+        {
+          "heading": "Две разные задачи",
+          "text": "Если нужно заполнить участок плиты, исходной геометрией служит площадь. Если ряд стержней должен повторить контур, удобнее описать путь. Именно эти два способа раскладки организатор выделил в программе вместе с выбором плоскости."
+        },
+        {
+          "heading": "Что ещё вошло в обзор",
+          "text": "Вторая часть программы охватывает уровни и оси, кровлю, многослойные конструкции и помещения. Отдельно упомянуты библиотека и менеджер компонентов. Программа опубликована 2 декабря в сообществе nanoCAD."
+        }
+      ],
+      "relevance": "Программа опубликована 2 декабря в сообществе nanoCAD.",
+      "cardRelevance": "Программа опубликована 2 декабря в сообществе nanoCAD.",
+      "question": "Две разные задачи",
+      "source": {
+        "name": "Сообщество nanoCAD",
+        "url": "https://forum.nanocad.ru/t/vebinar-pryamoj-efir-novye-vozmozhnosti-nanocad-bim-stroitelstvo-26/2835"
+      },
+      "mediaKey": "armatura-bim26",
+      "roles": [
+        "pm",
+        "engineer"
+      ],
+      "documents": [],
+      "tags": [
+        "nanoCAD",
+        "BIM",
+        "армирование"
+      ],
+      "comparison": [],
+      "highlights": [],
+      "actionLabel": "Читать",
+      "articleVersion": 1,
+      "editorialUpdatedAt": "2026-12-12",
+      "sourceCheckedAt": "2026-12-12",
+      "sourceNotes": "Источник — Сообщество nanoCAD.",
+      "verificationLabel": "Сверено с публикацией",
+      "appliesTo": "BIM",
+      "videoSource": null,
+      "additionalSources": [],
+      "editorialRank": 4,
+      "originalSiteUrl": "https://forum.nanocad.ru/t/vebinar-pryamoj-efir-novye-vozmozhnosti-nanocad-bim-stroitelstvo-26/2835",
+      "verification": {
+        "level": "primary-source",
+        "checkedAt": "2026-12-12",
+        "note": "Источник — Сообщество nanoCAD."
+      },
+      "archiveOnly": false,
+      "readingMinutes": 1,
+      "savedNotePrompt": "Добавить заметку",
+      "highlightsLabel": "Детали",
+      "relatedIds": [
+        "verhnevolzhskaya-4",
+        "most-shov-6"
+      ]
+    },
+    {
+      "id": "verhnevolzhskaya-4",
+      "kind": "news",
+      "inIssue": true,
+      "title": "Дом купца Миловидова на Верхневолжской прошёл экспертизу",
+      "shortTitle": "Дом купца Миловидова на Верхневолжской прошёл экспертизу",
+      "feedTitle": "Дом купца Миловидова на Верхневолжской прошёл экспертизу",
+      "topic": "region",
+      "category": "Реконструкция",
+      "region": "Нижегородская область",
+      "publishedAtISO": "2026-12-10",
+      "publishedLabel": "Опубликовано 10 декабря 2026",
+      "cardDateLabel": "Опубликовано 10 декабря",
+      "effectiveLabel": "",
+      "summary": "9 декабря проект реконструкции дома № 4 в Нижнем Новгороде получил положительное заключение. Об этом сообщила «Нижегородская правда» со ссылкой на ГИС ЕГРЗ.",
+      "cardSummary": "9 декабря проект реконструкции дома № 4 в Нижнем Новгороде получил положительное заключение. Об этом сообщила «Нижегородская правда» со ссылкой на ГИС ЕГРЗ.",
+      "feedSummary": "9 декабря проект реконструкции дома № 4 в Нижнем Новгороде получил положительное заключение. Об этом сообщила «Нижегородская правда» со ссылкой на ГИС ЕГРЗ.",
+      "paragraphs": [
+        {
+          "heading": "Какой именно дом",
+          "text": "Историческую часть особняка построили в конце XIX века. Она принадлежала купцу Миловидову. Ориентир на набережной — соседний дом Сироткина, памятник федерального значения."
+        },
+        {
+          "heading": "Кто подготовил проект",
+          "text": "Над документацией работали «Велес НН», творческая мастерская архитектора С. Л. Туманина, «Смарт Инжиниринг» и «Проектриск». Экспертизу провела московская компания «Проммаш Тест Экспертиза». Реконструкцией займётся «Меркурий». Дата начала работ в публикации не указана."
+        }
+      ],
+      "relevance": "Реконструкцией займётся «Меркурий». Дата начала работ в публикации не указана.",
+      "cardRelevance": "Реконструкцией займётся «Меркурий». Дата начала работ в публикации не указана.",
+      "question": "Какой именно дом",
+      "source": {
+        "name": "Нижегородская правда",
+        "url": "https://pravda-nn.ru/news/rekonstruktsiyu-osobnyaka-na-verhnevolzhskoj-naberezhnoj-odobrila-ekspertiza/"
+      },
+      "mediaKey": "verhnevolzhskaya-4",
+      "roles": [
+        "pm",
+        "engineer"
+      ],
+      "documents": [],
+      "tags": [
+        "экспертиза",
+        "реконструкция",
+        "Верхневолжская"
+      ],
+      "comparison": [],
+      "highlights": [],
+      "actionLabel": "Читать",
+      "articleVersion": 1,
+      "editorialUpdatedAt": "2026-12-12",
+      "sourceCheckedAt": "2026-12-12",
+      "sourceNotes": "Источник — Нижегородская правда.",
+      "verificationLabel": "Сверено с публикацией",
+      "appliesTo": "Реконструкция",
+      "videoSource": null,
+      "additionalSources": [],
+      "editorialRank": 5,
+      "originalSiteUrl": "https://pravda-nn.ru/news/rekonstruktsiyu-osobnyaka-na-verhnevolzhskoj-naberezhnoj-odobrila-ekspertiza/",
+      "verification": {
+        "level": "secondary-source",
+        "checkedAt": "2026-12-12",
+        "note": "Источник — Нижегородская правда."
+      },
+      "archiveOnly": false,
+      "readingMinutes": 1,
+      "savedNotePrompt": "Добавить заметку",
+      "highlightsLabel": "Детали",
+      "relatedIds": [
+        "most-shov-6",
+        "minin-battery"
+      ]
+    },
+    {
+      "id": "nanocad-ii-obekty",
+      "kind": "news",
+      "inIssue": false,
       "title": "ИИ + nanoCAD: от запроса к параметрическому объекту",
       "shortTitle": "От запроса — к BIM-объекту",
       "feedTitle": "BIM-объект из текстового запроса",
@@ -122,7 +482,7 @@
           "url": "https://webinar.blog/events/generatsiya-parametricheskikh-obektov-nanocad-bim-stroitelstvo-v-svyazke-s-ii/"
         }
       ],
-      "editorialRank": 1,
+      "editorialRank": 6,
       "originalSiteUrl": "https://technoparken.ru/article/nanocad-ii-obekty/",
       "verification": {
         "level": "announcement",
@@ -142,7 +502,7 @@
     {
       "id": "kranovye-puti-sp314",
       "kind": "news",
-      "inIssue": true,
+      "inIssue": false,
       "title": "Крановые пути: новые ссылки в СП 314",
       "shortTitle": "Крановые пути: новые ссылки в СП 314",
       "category": "Строительство",
@@ -225,7 +585,7 @@
       "sourceCheckedAt": "2026-11-30",
       "articleVersion": 4,
       "highlightsLabel": null,
-      "editorialRank": 2,
+      "editorialRank": 7,
       "originalSiteUrl": "https://technoparken.ru/article/kranovye-puti-sp314/",
       "verification": {
         "level": "primary-source",
@@ -242,7 +602,7 @@
     {
       "id": "nanocad-bim-26",
       "kind": "news",
-      "inIssue": true,
+      "inIssue": false,
       "title": "nanoCAD BIM Строительство 26 доступен для Linux",
       "shortTitle": "nanoCAD BIM Строительство 26 для Linux",
       "category": "Технологии",
@@ -302,7 +662,7 @@
       "articleVersion": 3,
       "highlightsLabel": null,
       "cardDateLabel": "26 ноября",
-      "editorialRank": 3,
+      "editorialRank": 8,
       "originalSiteUrl": "https://technoparken.ru/article/nanocad-bim-26/",
       "verification": {
         "level": "primary-source",
@@ -321,7 +681,7 @@
     {
       "id": "zso-vodnik-tonshaevo",
       "kind": "news",
-      "inIssue": true,
+      "inIssue": false,
       "title": "Тоншаевский округ: зоны охраны водозаборов",
       "shortTitle": "Тоншаевский округ: зоны охраны водозаборов",
       "category": "Водоснабжение",
@@ -396,7 +756,7 @@
       "sourceCheckedAt": "2026-11-30",
       "articleVersion": 3,
       "highlightsLabel": "Затронутые территории",
-      "editorialRank": 4,
+      "editorialRank": 9,
       "originalSiteUrl": "https://technoparken.ru/article/zso-vodnik-tonshaevo/",
       "verification": {
         "level": "primary-source",
@@ -413,7 +773,7 @@
     {
       "id": "buildingsmart-immersed-tunnels",
       "kind": "news",
-      "inIssue": true,
+      "inIssue": false,
       "title": "buildingSMART одобрила разработку openBIM для погружных тоннелей",
       "shortTitle": "openBIM для погружных тоннелей",
       "feedTitle": "openBIM для погружных тоннелей",
@@ -472,7 +832,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Изучены официальные результаты голосования от 26 ноября и описание плана от 4 сентября на странице Domain News. План развития не является опубликованным стандартом.",
       "verificationLabel": "Сверены голосование и план проекта",
-      "editorialRank": 5,
+      "editorialRank": 10,
       "originalSiteUrl": null,
       "appliesTo": "Команды, проектирующие погружные тоннели и связанную с ними морскую инфраструктуру.",
       "verification": {
@@ -568,7 +928,7 @@
           "url": "https://minimu.nobl.ru/activity/50846/"
         }
       ],
-      "editorialRank": 6,
+      "editorialRank": 11,
       "originalSiteUrl": "https://technoparken.ru/article/kadastr-nn-2026/",
       "verification": {
         "level": "primary-source",
@@ -649,7 +1009,7 @@
       "articleVersion": 3,
       "highlightsLabel": null,
       "cardDateLabel": "24 ноября",
-      "editorialRank": 7,
+      "editorialRank": 12,
       "originalSiteUrl": "https://technoparken.ru/article/model-studio-sp3/",
       "verification": {
         "level": "primary-source",
@@ -721,7 +1081,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Изучен открытый анонс номера. Полные журнальные статьи не получены. Из анонса не выводятся расчётные требования или обязательные технические решения.",
       "verificationLabel": "Изучен анонс номера",
-      "editorialRank": 8,
+      "editorialRank": 13,
       "originalSiteUrl": "https://technoparken.ru/article/ventilyaciya-vysotok/",
       "appliesTo": "Инженеры ОВиК, архитекторы и специалисты по пожарной безопасности, согласующие общие решения.",
       "verification": {
@@ -799,7 +1159,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Изучены приказ, положения и таблица нагрузок в PDF на 11 страницах. Даты сверены по официальному каталогу. Значения из планировки не заменяют технические условия на подключение.",
       "verificationLabel": "Изучены приказ и параметры планировки",
-      "editorialRank": 9,
+      "editorialRank": 14,
       "originalSiteUrl": "https://technoparken.ru/article/planirovka-lenina/",
       "appliesTo": "Проекты, затрагивающие территорию у пересечения проспекта Ленина и Заречного бульвара.",
       "verification": {
@@ -881,7 +1241,7 @@
       "articleVersion": 3,
       "highlightsLabel": null,
       "cardDateLabel": "30 октября",
-      "editorialRank": 10,
+      "editorialRank": 15,
       "originalSiteUrl": "https://technoparken.ru/article/renga-9-4/",
       "verification": {
         "level": "primary-source",
@@ -956,7 +1316,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Изучен официальный каталог сборок, версии и дата. Сборка не названа стабильным релизом: такого статуса каталог не устанавливает. Бинарные файлы редакция не запускала.",
       "verificationLabel": "Сверены каталог и дата сборки",
-      "editorialRank": 11,
+      "editorialRank": 16,
       "originalSiteUrl": null,
       "appliesTo": "Команды, использующие IfcOpenShell для конвертации и проверки моделей.",
       "verification": {
@@ -1036,7 +1396,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Изучены титульная страница, приложение с размерами трёх поясов и координатные таблицы в PDF на пяти страницах. Даты сверены по официальному каталогу.",
       "verificationLabel": "Изучены приказ и границы трёх поясов",
-      "editorialRank": 12,
+      "editorialRank": 17,
       "originalSiteUrl": "https://technoparken.ru/article/zso-kazakovo/",
       "appliesTo": "Площадки рядом со скважиной № 1 АМКУ «Стройгород» в селе Казаково.",
       "verification": {
@@ -1114,7 +1474,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Сверены приказ, таблица образуемого участка, координаты и наличие чертежей в шестистраничном PDF. Даты проверены по официальному каталогу.",
       "verificationLabel": "Изучены приказ и проект межевания",
-      "editorialRank": 13,
+      "editorialRank": 18,
       "originalSiteUrl": "https://technoparken.ru/article/mezhevanie-yamskaya/",
       "appliesTo": "Проекты рядом с Воскресенской церковью на 3-й Ямской, затрагивающие указанную территорию межевания.",
       "verification": {
@@ -1192,7 +1552,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Изучены приказ и приложение на 14 страницах. Дата публикации сверена с официальным каталогом. Принадлежность конкретного участка к зоне не устанавливалась.",
       "verificationLabel": "Изучены приказ и таблица зон",
-      "editorialRank": 14,
+      "editorialRank": 19,
       "originalSiteUrl": "https://technoparken.ru/article/genplan-ardatov/",
       "appliesTo": "Проекты с участками в Ардатовском округе, для которых используются сведения генплана.",
       "verification": {
@@ -1268,7 +1628,7 @@
       "cardDateLabel": "26 ноября",
       "sourceNotes": "Изучены титульная страница, распорядительная часть и выбранные записи приложения к PDF на 31 страницах. Даты проверены по официальному каталогу. Пересечение с конкретным участком не вычислялось.",
       "verificationLabel": "Изучены приказ и координатное приложение",
-      "editorialRank": 15,
+      "editorialRank": 20,
       "originalSiteUrl": "https://technoparken.ru/article/gaz-ardatov/",
       "appliesTo": "Площадки и новые трассы рядом с газопроводами из приложения к приказу по Ардатовскому округу.",
       "verification": {
@@ -1343,7 +1703,7 @@
       "cardDateLabel": "26 ноября",
       "sourceNotes": "Изучены титульная страница, распорядительная часть и выбранные записи приложения к PDF на 18 страницах. Даты проверены по официальному каталогу. Пересечение с конкретным участком не вычислялось.",
       "verificationLabel": "Изучены приказ и координатное приложение",
-      "editorialRank": 16,
+      "editorialRank": 21,
       "originalSiteUrl": "https://technoparken.ru/article/gaz-kovernino/",
       "appliesTo": "Площадки и новые трассы рядом с газопроводами Ковернина, перечисленными в приказе.",
       "verification": {
@@ -1418,7 +1778,7 @@
       "cardDateLabel": "26 ноября",
       "sourceNotes": "Изучены титульная страница, распорядительная часть и выбранные записи приложения к PDF на 52 страницах. Даты проверены по официальному каталогу. Пересечение с конкретным участком не вычислялось.",
       "verificationLabel": "Изучены приказ и координатное приложение",
-      "editorialRank": 17,
+      "editorialRank": 22,
       "originalSiteUrl": "https://technoparken.ru/article/gaz-nizhniy/",
       "appliesTo": "Площадки и новые трассы рядом с газопроводами, перечисленными в приказе по Нижнему Новгороду.",
       "verification": {
@@ -1495,7 +1855,7 @@
       "sourceCheckedAt": "2026-11-30",
       "sourceNotes": "Визуально прочитаны титульная страница, схема и режим использования в сканированном PDF. Дата публикации сверена по официальному каталогу. Перечень условий в новости сокращён; применяйте полный текст режима.",
       "verificationLabel": "Изучены схема и режим территории",
-      "editorialRank": 18,
+      "editorialRank": 23,
       "originalSiteUrl": "https://technoparken.ru/article/granicy-zhelnino/",
       "appliesTo": "Площадки и инженерные коммуникации, затрагивающие территорию памятника на улице Чкалова, 9 в Желнине.",
       "verification": {
@@ -1578,7 +1938,7 @@
       "sourceCheckedAt": "2026-11-30",
       "articleVersion": 4,
       "highlightsLabel": null,
-      "editorialRank": 19,
+      "editorialRank": 24,
       "originalSiteUrl": "https://technoparken.ru/article/kleevye-soedineniya-gost/",
       "verification": {
         "level": "source-metadata",
@@ -1650,7 +2010,7 @@
       "cardDateLabel": "ИУС № 11 / 2026",
       "sourceNotes": "Изучена официальная карточка. Текст поправки не получен. Точная календарная дата публикации не установлена.",
       "verificationLabel": "Изучена карточка; текст не получен",
-      "editorialRank": 20,
+      "editorialRank": 25,
       "originalSiteUrl": "https://technoparken.ru/article/yashchiki-gost-16511/",
       "appliesTo": "Команды, у которых ГОСТ 16511-2026 указан в требованиях к упаковке или поставке оборудования.",
       "verification": {
@@ -1743,7 +2103,7 @@
       "cardDateLabel": "7 июля · архив",
       "sourceNotes": "Сверены официальная карточка, даты и перечень замен. Таблица — выборка из трёх строк; полный текст изменения не разобран исчерпывающе. 26 мая — дата утверждения, а не публикации.",
       "verificationLabel": "Изучены карточка и перечень замен",
-      "editorialRank": 21,
+      "editorialRank": 26,
       "originalSiteUrl": "https://technoparken.ru/article/ssylki-ovik/",
       "appliesTo": "Проекты, в которых СП 60.13330.2020 используется при подготовке или проверке раздела ОВ.",
       "verification": {
@@ -1814,7 +2174,7 @@
       "cardDateLabel": "18 июня · архив",
       "sourceNotes": "Изучен отчёт компании — участника встречи. Это не официальный протокол и не нормативный акт. Рекомендации редакции по оценке пилота не являются предписаниями ведомства.",
       "verificationLabel": "Изучен отчёт участника встречи",
-      "editorialRank": 22,
+      "editorialRank": 27,
       "originalSiteUrl": "https://technoparken.ru/article/ii-sovet-federatsii-2026/",
       "appliesTo": "Проектные команды, выбирающие задачу и критерии для пилотного применения ИИ.",
       "verification": {
@@ -1999,7 +2359,7 @@
       },
       "highlightsLabel": null,
       "cardDateLabel": "Практика · 3 минуты",
-      "editorialRank": 23,
+      "editorialRank": 28,
       "originalSiteUrl": "https://technoparken.ru/article/ids-proverka-modeli/",
       "verification": {
         "level": "primary-source",
@@ -2077,7 +2437,7 @@
       "sourceNotes": "Изучена официальная карточка старого ГОСТ и ссылка на заменивший документ. 27 декабря 2007 года — дата утверждения старого стандарта, не дата этой публикации. Порядок проверки шаблона — предложение редакции.",
       "verificationLabel": "Проверен статус старого документа",
       "practiceLabel": "Проверка шаблона",
-      "editorialRank": 24,
+      "editorialRank": 29,
       "originalSiteUrl": "https://technoparken.ru/article/ispytaniya-elektriki/",
       "appliesTo": "Команды, чьи шаблоны ЭОМ или технические требования содержат ссылку на ГОСТ Р 50571.16-2007.",
       "verification": {

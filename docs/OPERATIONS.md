@@ -67,3 +67,4 @@ SQLite использует WAL. Команда `node worker/backup.mjs var/back
 ## Приёмка
 
 Отдельно подтвердите сбор официальных документов с целевой площадки, два прохода без дубликатов, открытие оригинала, выдачу подборок по ролям, запуск в 08:30 МСК и работу HTTPS у обоих сайтов. Результаты и дату внесите в паспорт. Для еженедельной карточки проверьте источник, практический шаг и ответ самопроверки.
+Для выпуска V12 синхронизируйте portal/v12/site/catalog.json, assets/data.js, content-index.json, health.json, RSS, sitemap и HTML без JavaScript. Проверьте npm test и npm run build:stage1. После ручной публикации ветки technoparken сверьте issue.leadId в /health.json с главной.
