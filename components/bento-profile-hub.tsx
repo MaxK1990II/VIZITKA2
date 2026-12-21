@@ -1,292 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import heroImage from "@/lib/hero-image.json";
-import {
-  ArrowLeft,
-  BarChart3,
-  Contact,
-  Download,
-  Globe,
-  MapPin,
-  User,
-} from "lucide-react";
-import { PROFILE, type BentoDomainCard } from "@/lib/site-content";
+import { useState } from "react";
+import { ArrowUp, Contact, Download, Orbit } from "lucide-react";
+import { PROFILE } from "@/lib/site-content";
 import { downloadVCard, saveContact } from "@/lib/vcard";
-import { DomainIcon } from "@/components/domain-card-icons";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { ConnectQr } from "@/components/connect-qr";
 import { SharePageButton } from "@/components/share-page-button";
 import { DemoShowcase } from "@/components/demo-showcase";
 import { COBOT_DEMO } from "@/lib/cobot-demo";
 import { useLocale } from "@/lib/i18n/locale-provider";
+import { LEAD } from "@/lib/i18n/lead";
+import { CAREER } from "@/lib/i18n/career";
+import { LeadHero } from "@/components/lead-hero";
 import { CatCaseStudy } from "@/components/cat-case-study";
 import { PressHighlights } from "@/components/press-highlights";
-import { ProjectList } from "@/components/project-list";
-import { PortfolioNavigation } from "@/components/portfolio-navigation";
-import { PortfolioAnalytics } from "@/components/portfolio-analytics";
-import { profileAnchor } from "@/lib/portfolio-navigation";
+import { ProjectList, Expertise } from "@/components/project-list";
 import contactStyles from "./contact-card.module.css";
-
-type BentoProfileHubProps = {
-  isMobile: boolean;
-  onReturn: () => void;
-};
-
-const tileVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.07,
-      duration: 0.5,
-      ease: [0.33, 1, 0.68, 1],
-    },
-  }),
-};
-
-const domainAreas: Record<string, string> = {
-  "industrial-ai": "bento-area-ai",
-  robotics: "bento-area-rob",
-  additive: "bento-area-add",
-  expertise: "bento-area-exp",
-};
-
-function WireframeGraphic() {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      className="bento-wireframe"
-      src="/icons/domain/lattice.png?v=10"
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-    />
-  );
-}
-
-function BentoDisplayName({ name }: { name: string }) {
-  if (!name.includes("·")) {
-    return name;
-  }
-
-  const [given, ...surnameParts] = name.split("·").map((part) => part.trim());
-  const surname = surnameParts.join("·");
-
-  return (
-    <>
-      <span className="bento-name-part">{given}·</span>
-      <span className="bento-name-part">{surname}</span>
-    </>
-  );
-}
-
-function BentoHeroTile({
-  isMobile,
-  index,
-  onReturn,
-}: {
-  isMobile: boolean;
-  index: number;
-  onReturn: () => void;
-}) {
-  const { copy } = useLocale();
-  const backButton = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    backButton.current?.focus({ preventScroll: true });
-  }, []);
-
-  const handleSave = async () => {
-    try {
-      await saveContact();
-    } catch {
-      downloadVCard();
-    }
-  };
-
-  return (
-    <motion.article
-      className="bento-tile bento-tile-hero"
-      custom={index}
-      initial="hidden"
-      animate="visible"
-      variants={tileVariants}
-    >
-      {/* Static hosting uses prebuilt responsive assets rather than /_next/image. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={PROFILE.bentoHeroSrc}
-        srcSet={heroImage.variants.map(({ src, width }) => `${src} ${width}w`).join(", ")}
-        alt={copy.photoAlt}
-        width={heroImage.width}
-        height={heroImage.height}
-        sizes="(max-width: 1024px) calc(100vw - 32px), 780px"
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-        className="bento-hero-image"
-      />
-      <div className="bento-hero-overlay" aria-hidden="true" />
-      <div className="bento-hero-content">
-        <div className="bento-hero-toolbar">
-          <button
-            ref={backButton}
-            type="button"
-            className="bento-back-btn"
-            data-hover
-            onClick={onReturn}
-          >
-            <ArrowLeft size={14} strokeWidth={1.75} />
-            <span>{copy.backLabel}</span>
-          </button>
-          <LanguageSwitcher />
-        </div>
-        <h1 className="bento-hero-name">
-          <BentoDisplayName name={copy.bentoDisplayName} />
-        </h1>
-        <p className="bento-hero-headline">{copy.heroHeadline}</p>
-        <p className="bento-hero-tagline">{copy.heroTagline}</p>
-        <button
-          type="button"
-          className="bento-cta"
-          data-analytics-event="contact_save"
-          data-hover
-          onClick={handleSave}
-        >
-          {isMobile ? <Contact size={16} /> : <Download size={16} />}
-          {copy.bentoSaveContact}
-        </button>
-      </div>
-    </motion.article>
-  );
-}
-
-function BentoDomainTile({
-  card,
-  index,
-}: {
-  card: BentoDomainCard;
-  index: number;
-}) {
-  const areaClass = domainAreas[card.id] ?? "";
-
-  return (
-    <motion.article
-      className={`bento-tile bento-tile-domain ${areaClass}`}
-      custom={index}
-      initial="hidden"
-      animate="visible"
-      variants={tileVariants}
-    >
-      <div className="bento-domain-body">
-        <div className="bento-tile-head">
-          <span className="bento-tile-icon">
-            <DomainIcon icon={card.icon} />
-          </span>
-          <h2 className="bento-tile-title">{card.title}</h2>
-        </div>
-
-        {card.description ? (
-          <p className="bento-tile-desc">{card.description}</p>
-        ) : null}
-
-        {card.bullets ? (
-          <ul className="bento-tile-bullets">
-            {card.bullets.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-
-      {card.metrics ? (
-        <div className="bento-domain-footer">
-          <div className="bento-tile-metrics">
-            {card.metrics.map((metric) => (
-              <div key={metric.label} className="bento-metric">
-                <span
-                  className={`bento-metric-value${
-                    metric.value.length > 8 ? " is-compact" : ""
-                  }`}
-                >
-                  {metric.value}
-                </span>
-                <span className="bento-metric-label">{metric.label}</span>
-              </div>
-            ))}
-          </div>
-          {card.showWireframe ? <WireframeGraphic /> : null}
-        </div>
-      ) : null}
-    </motion.article>
-  );
-}
-
-function BentoAboutTile({ index }: { index: number }) {
-  const { copy } = useLocale();
-
-  return (
-    <motion.article
-      className="bento-tile bento-tile-about"
-      id="about"
-      tabIndex={-1}
-      custom={index}
-      initial="hidden"
-      animate="visible"
-      variants={tileVariants}
-    >
-      <div className="bento-tile-head">
-        <span className="bento-tile-icon">
-          <User size={18} strokeWidth={1.35} />
-        </span>
-        <h2 className="bento-tile-title">{copy.bentoAboutTitle}</h2>
-      </div>
-      <p className="bento-tile-desc">{copy.aboutShort}</p>
-      <div className="bento-about-meta">
-        <span>
-          <MapPin size={14} />
-          {copy.aboutMetaLocation}
-        </span>
-        <span>
-          <Globe size={14} />
-          {copy.aboutMetaAvailability}
-        </span>
-      </div>
-    </motion.article>
-  );
-}
-
-function BentoImpactTile({ index }: { index: number }) {
-  const { copy } = useLocale();
-
-  return (
-    <motion.article
-      className="bento-tile bento-tile-impact"
-      custom={index}
-      initial="hidden"
-      animate="visible"
-      variants={tileVariants}
-    >
-      <div className="bento-tile-head">
-        <span className="bento-tile-icon">
-          <BarChart3 size={18} strokeWidth={1.35} />
-        </span>
-        <h2 className="bento-tile-title">{copy.bentoImpactTitle}</h2>
-      </div>
-      <div className="bento-impact-grid">
-        {copy.impactMetrics.map((metric) => (
-          <div key={metric.label} className="bento-impact-item">
-            <span className="bento-impact-value">{metric.value}</span>
-            <span className="bento-impact-label">{metric.label}</span>
-          </div>
-        ))}
-      </div>
-    </motion.article>
-  );
-}
+import styles from "./portfolio.module.css";
 
 function ConnectChannelIcon({
   id,
@@ -402,7 +132,7 @@ async function openWeChatContact() {
   window.location.href = PROFILE.wechatDeepLink;
 }
 
-function BentoConnectTile({ index }: { index: number }) {
+function BentoConnectTile() {
   const { copy } = useLocale();
   const [wechatHint, setWechatHint] = useState(false);
 
@@ -434,14 +164,8 @@ function BentoConnectTile({ index }: { index: number }) {
   };
 
   return (
-    <motion.article
+    <article
       className={`bento-tile bento-tile-connect ${contactStyles.card}`}
-      id="contact"
-      tabIndex={-1}
-      custom={index}
-      initial="hidden"
-      animate="visible"
-      variants={tileVariants}
     >
       <div className={contactStyles.body}>
         <div className={contactStyles.main}>
@@ -464,7 +188,12 @@ function BentoConnectTile({ index }: { index: number }) {
               <span className={contactStyles.note}>{copy.details.contact.pdfNote}</span>
             </span>
           </a>
-          <SharePageButton />
+          <div className={styles.saveRow}>
+            <button type="button" data-analytics-event="contact_save" onClick={() => saveContact().catch(() => downloadVCard())}>
+              <Contact size={18} />{copy.bentoSaveContact}
+            </button>
+            <SharePageButton />
+          </div>
         </div>
         <figure className={contactStyles.qr}>
           <figcaption>{copy.bentoSaveContact}</figcaption>
@@ -515,63 +244,64 @@ function BentoConnectTile({ index }: { index: number }) {
           </p>
         ) : null}
       </footer>
-    </motion.article>
+    </article>
   );
 }
 
-export function BentoProfileHub({ isMobile, onReturn }: BentoProfileHubProps) {
+function Career() {
   const { copy, locale } = useLocale();
-  let tileIndex = 1;
-
-  useEffect(() => {
-    const focusSection = () => {
-      const id = profileAnchor(window.location.hash);
-      if (!id || id === "profile") return;
-      const section = document.getElementById(id);
-      section?.scrollIntoView({ block: "start" });
-      (id === "cobot-demo" ? section?.querySelector("button") : section)?.focus({ preventScroll: true });
-    };
-    focusSection();
-    window.addEventListener("hashchange", focusSection);
-    return () => window.removeEventListener("hashchange", focusSection);
-  }, []);
-
-  return (
-    <motion.main
-      id="profile"
-      className="bento-stage"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1, transition: { duration: 0.45, delay: 0.08 } }}
-      exit={{ opacity: 0 }}
-    >
-      <div className="bento-hub">
-      <div className="bento-grid">
-        <BentoHeroTile
-          isMobile={isMobile}
-          index={tileIndex++}
-          onReturn={onReturn}
-        />
-        {copy.bentoDomains.map((card) => (
-          <BentoDomainTile key={card.id} card={card} index={tileIndex++} />
-        ))}
-        <div className="bento-summary">
-          <div className="bento-summary-main">
-            <BentoAboutTile index={tileIndex++} />
-            <BentoImpactTile index={tileIndex++} />
-          </div>
-          <BentoConnectTile index={tileIndex++} />
+  const t = LEAD[locale];
+  const { notes, awards } = CAREER[locale];
+  const mentoring = copy.projects.find(p => p.id === "judging");
+  return <section id="about" className={styles.career} aria-labelledby="career-title">
+    <header className={styles.careerIntro}>
+      <h2 id="career-title" className={styles.heading}>{t.career}</h2>
+      <p>{t.team}</p>
+      {mentoring && <p>{mentoring.summary}</p>}
+    </header>
+    <ol className={styles.timeline}>
+      {t.path.map((item, i) => <li key={item}>
+        <time>{[2013, 2017, 2024, 2026][i]}</time>
+        <div>
+          <h3>{item}</h3>
+          <p>{notes[i]}</p>
         </div>
-      </div>
+      </li>)}
+    </ol>
+    <ul className={styles.awards}>
+      {awards.map(({ place, project }, i) => <li key={place}>
+        <div className={styles.placing}><strong>{place}</strong><time>{[2022, 2026][i]}</time></div>
+        <p>{project}</p>
+      </li>)}
+    </ul>
+  </section>;
+}
 
+export function BentoProfileHub() {
+  const { copy, locale } = useLocale();
+  const t = LEAD[locale];
+  return <main className={styles.page}>
+    <LeadHero />
+    <div className={styles.content}>
+      <section id="projects" aria-labelledby="projects-title" className={styles.projects}>
+        <Expertise copy={copy} locale={locale} />
+        <CatCaseStudy copy={copy.details.caseStudy} locale={locale} />
+        <ProjectList copy={copy} locale={locale} />
+      </section>
       <DemoShowcase copy={copy.demo} source={COBOT_DEMO.source} poster={COBOT_DEMO.poster} />
-
-      <CatCaseStudy copy={copy.details.caseStudy} />
-
-      <ProjectList copy={copy} />
-      <PressHighlights copy={copy.details.press} />
+      <Career />
+      <PressHighlights copy={copy.details.press} locale={locale} />
+      <div className={styles.contacts} id="contact">
+        <div className={styles.invite}>
+          <h2 className={styles.heading}>{locale === "ru" ? "Обсудим сотрудничество" : t.connect}</h2>
+          <p>{locale === "ru" ? "Живу в Нижнем Новгороде. Готов к командировкам и гибридной работе с регулярными выездами в московский офис." : t.location}</p>
+        </div>
+        <BentoConnectTile />
       </div>
-      <PortfolioNavigation copy={copy.details.nav} />
-      <PortfolioAnalytics locale={locale} />
-    </motion.main>
-  );
+      <footer className={styles.footer}>
+        <a href="#profile">{copy.name} <ArrowUp size={16} /></a>
+        <a href="#intro"><Orbit size={17} />{t.intro}</a>
+      </footer>
+    </div>
+  </main>;
 }

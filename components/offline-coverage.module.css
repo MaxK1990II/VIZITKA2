@@ -1,0 +1,43 @@
+.example {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  border: 1px solid var(--rule);
+  align-items: center;
+  background: #101012;
+  border-radius: 16px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+.diagram { width: 100%; height: auto; display: block; }
+.caption {
+  padding: clamp(22px, 2.7vw, 42px);
+  padding-inline-start: clamp(24px, 4vw, 55px);
+}
+.label { color: var(--signal); font: 500 13px/1.5 var(--font-sans); }
+.caption p { font-size: clamp(17px,1.42vw,22px); line-height: 1.42; margin-block: 12px 22px; min-height: 2.84em; text-wrap: pretty; }
+.switcher {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 4px;
+  border-radius: 12px; background: #1b1b1f; border: 1px solid var(--rule); gap: 3px;
+}
+.switcher button {
+  font-size: 14px; line-height: 1.35; font-weight: 500; border-radius: 8px;
+  cursor: pointer; min-height: 44px; padding: 8px; color: #dcd8d3;
+}
+.switcher button:hover { background: #312b26; }
+.switcher button[aria-pressed=true] { color: #191614; background: var(--signal); }
+.switcher button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (scripting: none) { .switcher { display: none; } }
+@media (max-width: 960px) {
+  .example { grid-template-columns: minmax(0, 1fr); }
+  .diagram { max-height: 290px; }
+  .caption { padding: 16px 22px 22px; }
+  .caption p { min-height: 0; margin-block: 8px 18px; }
+}
+@media (max-width: 540px) {
+  .caption { padding: 14px; }
+  .caption p { font-size: 16px; }
+  .switcher button { padding: 7px 5px; font-size: 13px; }
+}
+@media (max-width: 415px) {
+  .switcher { grid-template-columns: minmax(0,1fr); }
+}

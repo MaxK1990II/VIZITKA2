@@ -1,33 +1,115 @@
+import { ArrowDownRight, ArrowUpRight, Plus } from "lucide-react";
 import type { SiteCopy } from "@/lib/i18n/content";
+import type { Locale } from "@/lib/i18n/locale";
+import { CASEBOOK } from "@/lib/i18n/casebook";
+import { ENGINEERING } from "@/lib/i18n/engineering";
+import { TASK_LINKS } from "@/lib/i18n/task-links";
+import { pressItem } from "@/lib/press";
+import { OFFLINE } from "@/lib/i18n/offline";
+import { OfflineCoverage } from "./offline-coverage";
+import { PaintCell } from "./paint-cell";
+import { MesWalkthrough } from "./mes-walkthrough";
 import styles from "./project-list.module.css";
 
-export function ProjectList({ copy }: { copy: SiteCopy }) {
-  const labels = copy.details.projectLabels;
-  return <section id="projects" className={styles.projects} tabIndex={-1} aria-labelledby="projects-title">
-    <h2 id="projects-title" className={styles.heading}>{copy.bentoProjectsTitle}</h2>
-    <div className={styles.list}>
-      {copy.projects.map(project => {
-        const evidence = copy.details.projectEvidence[project.id as keyof typeof copy.details.projectEvidence];
-        return <article key={project.id} className={styles.project}>
-          <header>
-            <p className={styles.category}>{project.category}</p>
-            <h3>{project.title}</h3>
-            <ul className={styles.technologies} aria-label={project.category}>
-              {project.technologies.map(technology => <li key={technology}>{technology}</li>)}
-            </ul>
-          </header>
-          <div className={styles.description}>
-            <p>{project.summary}</p>
-            <p className={styles.result}>{project.result}</p>
-            {evidence.sourceUrl ? <a href={evidence.sourceUrl} target="_blank" rel="noopener noreferrer" data-analytics-event="project_source">{evidence.sourceLabel || labels.evidence} ↗</a> : null}
-          </div>
-          <dl className={styles.facts}>
-            <div><dt>{labels.status}</dt><dd>{evidence.status}</dd></div>
-            <div><dt>{labels.role}</dt><dd>{evidence.role}</dd></div>
-            {evidence.period ? <div><dt>{labels.period}</dt><dd>{evidence.period}</dd></div> : null}
-          </dl>
-        </article>;
-      })}
+type ProjectProps = { copy: SiteCopy; locale: Locale };
+const destinations = ["cat-case", "project-paint", "project-local", "project-offline", "project-mes", "project-dashboard"];
+
+export function Expertise({ copy, locale }: ProjectProps) {
+  const t = CASEBOOK[locale];
+  const [cat, painting, local, orders, voice] = TASK_LINKS[locale];
+  const links = [cat, painting, local, OFFLINE[locale].taskLink, orders, voice];
+  return <header className={styles.expertise}>
+    <div className={styles.statement}>
+      <p className={styles.kicker}>{copy.bentoProjectsTitle}</p>
+      <h2 id="projects-title">{t.expertise}</h2>
+      <p className={styles.lead}>{t.expertiseLead}</p>
     </div>
-  </section>;
+    <nav aria-labelledby="projects-title">
+      {links.map((task, i) =>
+        <a key={destinations[i]} href={"#" + destinations[i]} data-analytics-event="navigation_click"
+          onClick={event => {
+            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            const target = document.getElementById(destinations[i]);
+            if (target instanceof HTMLDetailsElement) target.open = true;
+          }}>
+          <span>{task}</span><ArrowDownRight size={19} strokeWidth={1.6} aria-hidden="true" />
+        </a>)}
+    </nav>
+  </header>;
+}
+
+type CaseId = keyof typeof CASEBOOK.ru.cases | "offline";
+
+function CaseFields({ id, locale }: { id: CaseId; locale: Locale }) {
+  const brief = CASEBOOK[locale];
+  const [task, role] = id === "offline" ? [OFFLINE[locale].task, OFFLINE[locale].role] : brief.cases[id];
+  return <dl className={styles.fields}>
+    {[task, role].map((value, index) => <div key={brief.fields[index]}>
+      <dt>{brief.fields[index]}</dt>
+      <dd><p>{value}</p></dd>
+    </div>)}
+  </dl>;
+}
+
+function PaintProject({ locale }: { locale: Locale }) {
+  const [paint] = ENGINEERING[locale];
+  const text = CASEBOOK[locale];
+  return <details id="project-paint" className={styles.paint} open>
+    <summary>
+      <span className={styles.overview}>
+        <span className={styles.kicker}>02 / {paint.status}</span>
+        <span className={styles.paintTitle}>{paint.title}</span>
+        <span className={styles.outcome}>{paint.body}</span>
+        <span className={styles.openLabel}>{text.paintDetails}<Plus size={18} aria-hidden="true"/></span>
+      </span>
+      <span className={styles.figure}>
+        <PaintCell />
+        <span>{text.paintCaption}</span>
+      </span>
+    </summary>
+    <div className={styles.expanded}>
+      <ol className={styles.milestones}>
+        {text.paintStages.map((stage,i) => <li key={stage}><span aria-hidden="true">0{i+1}</span>{stage}</li>)}
+      </ol>
+      <CaseFields id="paint" locale={locale} />
+    </div>
+  </details>;
+}
+
+export function ProjectList({ copy, locale }: ProjectProps) {
+  const [, local, mes, inspection, techpark] = ENGINEERING[locale];
+  const existing = (id: "cobots" | "dashboard") => {
+    const project = copy.projects.find(p => p.id === id)!;
+    return { id, title: project.title, status: copy.details.projectEvidence[id].status };
+  };
+  const offline = OFFLINE[locale];
+  const cases = [local, { id: "offline" as const, title: offline.title, status: offline.status }, mes, existing("cobots"), existing("dashboard"), inspection, techpark];
+  const t = CASEBOOK[locale];
+  return <div className={styles.list}>
+    <PaintProject locale={locale} />
+    {cases.map(({ id, title, status }, i) => {
+      const source = id === "cobots" ? copy.details.projectEvidence.cobots.sourceUrl :
+        id === "local" ? pressItem("pravda-nn").href : undefined;
+      return <details id={"project-" + id} key={id} className={styles.item} open={id === "mes" || id === "offline"}>
+        <summary>
+          <span className={styles.num} aria-hidden="true">0{i + 3}</span>
+          <span className={styles.summary}>
+            <span className={styles.title}>{title}</span>
+            <span className={styles.outcome}>{id === "offline" ? offline.summary : t.cases[id][2]}</span>
+          </span>
+          <span className={styles.status} data-stage={id}>{status}</span>
+          <span className={styles.toggle}><Plus size={21} strokeWidth={1.6} aria-hidden="true" /></span>
+        </summary>
+        <div className={styles.expanded}>
+          <CaseFields id={id} locale={locale} />
+          {id === "offline" && <OfflineCoverage copy={offline} />}
+          {id === "mes" && <MesWalkthrough locale={locale} />}
+          {source && <a href={source} target="_blank" rel="noopener noreferrer" data-analytics-event="project_source">
+            {id === "local" ? copy.details.press.readArticle : copy.details.projectEvidence.cobots.sourceLabel}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>}
+        </div>
+      </details>;
+    })}
+  </div>;
 }

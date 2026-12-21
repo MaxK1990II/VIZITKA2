@@ -18,8 +18,8 @@ export function ConnectQr() {
           level="M"
           marginSize={4}
           role="img"
-          bgColor="#f3f1ec"
-          fgColor="#141210"
+          bgColor="#edf6fa"
+          fgColor="#080f17"
           title={copy.qrContactHint}
         />
       </div>

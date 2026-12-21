@@ -4,6 +4,7 @@ import {
   type ImpactMetric,
 } from "@/lib/site-content";
 import type { DemoShowcaseCopy } from "@/lib/cobot-demo";
+import { CASEBOOK } from "@/lib/i18n/casebook";
 import { COBOT_DEMO_COPY } from "@/lib/i18n/demo";
 import { PROFILE_FACTS } from "@/lib/profile-facts";
 import type { Locale } from "@/lib/i18n/locale";
@@ -233,7 +234,7 @@ const en: SiteCopy = {
       id: "expertise",
       title: "Expertise",
       description:
-        "Strategy, technical audits, and mentorship — from the shop floor to international contests.",
+        "Strategy, technical audits, and mentorship.",
       icon: "shield",
       bullets: [
         "Industrial strategy",
@@ -248,22 +249,18 @@ const en: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "Intelligent monitoring & control system",
+      title: "GAZON · Paint shop dashboard and voice assistant",
       category: "Industrial AI",
-      summary:
-        "Real-time paint-shop dashboard with a voice Edge-AI assistant running fully on-prem.",
-      result:
-        "Hands-free control and live visibility of critical parameters — even in industrial noise.",
+      summary: CASEBOOK.en.cases.dashboard[1],
+      result: CASEBOOK.en.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "Collaborative robot automation",
+      title: "Cobot sealant application",
       category: "Robotics",
-      summary:
-        "JAKA cobot cell design and sealant path programming for vehicle bodies.",
-      result:
-        "The team developed tooling and software; a pilot batch of vehicles passed the quality audit.",
+      summary: CASEBOOK.en.cases.cobots[1],
+      result: CASEBOOK.en.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -280,8 +277,7 @@ const en: SiteCopy = {
       id: "judging",
       title: "Expert review & mentorship",
       category: "Expertise",
-      summary:
-        "Judging international engineering contests; technical audits across robotics, AI, and industrial design.",
+      summary: "I served as an expert at the regional TechnoFest and mentored engineering projects at Quantorium and Technospace.",
       result:
         "Building the talent pipeline and stress-testing early-stage innovation.",
       ...sharedProjectMeta.judging,
@@ -399,7 +395,7 @@ const zh: SiteCopy = {
       id: "expertise",
       title: "专业能力",
       description:
-        "战略、技术审计与辅导——从车间一线到国际工程竞赛。",
+        "战略、技术审计与辅导。",
       icon: "shield",
       bullets: [
         "工业战略",
@@ -414,20 +410,18 @@ const zh: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "智能监控与管理系统",
+      title: "GAZON · 涂装车间看板与语音助手",
       category: "工业人工智能",
-      summary:
-        "喷涂车间实时看板，搭配完全本地部署的语音边缘人工智能助手。",
-      result: "在工业噪声环境下实现关键参数可视化与非接触操控。",
+      summary: CASEBOOK.zh.cases.dashboard[1],
+      result: CASEBOOK.zh.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "协作机器人自动化",
+      title: "协作机器人涂胶",
       category: "机器人技术",
-      summary: "JAKA 协作机器人单元设计，以及车身涂胶轨迹编程与调试。",
-      result:
-        "团队自主开发工装与软件；试制车辆通过了质量审核。",
+      summary: CASEBOOK.zh.cases.cobots[1],
+      result: CASEBOOK.zh.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -443,8 +437,7 @@ const zh: SiteCopy = {
       id: "judging",
       title: "专家评审与辅导",
       category: "专业能力",
-      summary:
-        "担任国际工程竞赛评委；对机器人、人工智能与工业设计项目进行技术审计。",
+      summary: "曾担任地区技术节 TechnoFest 的评审专家，并指导 Quantorium 和 Technospace 的青少年工程项目。",
       result: "建设人才储备，并在早期阶段评估创新方案的可行性。",
       ...sharedProjectMeta.judging,
     },
@@ -561,7 +554,7 @@ const ko: SiteCopy = {
     {
       id: "expertise",
       title: "전문성",
-      description: "전략, 기술 감사, 멘토링 — 현장부터 국제 대회까지.",
+      description: "전략, 기술 감사, 멘토링.",
       icon: "shield",
       bullets: [
         "산업 전략",
@@ -576,22 +569,18 @@ const ko: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "지능형 모니터링·제어 시스템",
+      title: "GAZON · 도장 공장 대시보드와 음성 비서",
       category: "산업 AI",
-      summary:
-        "도장공장 실시간 대시보드와 완전 온프레미스 음성 Edge-AI 어시스턴트.",
-      result:
-        "산업 소음 환경에서도 핵심 파라미터를 실시간으로 보고, 비접촉으로 제어합니다.",
+      summary: CASEBOOK.ko.cases.dashboard[1],
+      result: CASEBOOK.ko.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "협동로봇 자동화",
+      title: "협동로봇을 활용한 실란트 도포",
       category: "로봇 자동화",
-      summary:
-        "JAKA 협동로봇 셀 설계와 차체 실러 도포 경로 프로그래밍.",
-      result:
-        "팀이 치공구와 소프트웨어를 개발했으며 시범 생산 차량이 품질 감사를 통과했습니다.",
+      summary: CASEBOOK.ko.cases.cobots[1],
+      result: CASEBOOK.ko.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -607,8 +596,7 @@ const ko: SiteCopy = {
       id: "judging",
       title: "전문가 심사·멘토링",
       category: "전문성",
-      summary:
-        "국제 엔지니어링 대회 심사; 로봇·AI·산업디자인 프로젝트 기술 감사.",
+      summary: "지역 행사인 TechnoFest에 전문가로 참여하고 Quantorium과 Technospace의 청소년 공학 프로젝트를 지도했습니다.",
       result:
         "인재 파이프라인을 만들고, 초기 혁신의 실현 가능성을 검증합니다.",
       ...sharedProjectMeta.judging,
@@ -730,7 +718,7 @@ const de: SiteCopy = {
       id: "expertise",
       title: "Expertise",
       description:
-        "Strategie, technische Audits und Mentoring — von der Halle bis zu internationalen Wettbewerben.",
+        "Strategie, technische Audits und Mentoring.",
       icon: "shield",
       bullets: [
         "Industriestrategie",
@@ -745,22 +733,18 @@ const de: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "Intelligentes Monitoring- und Steuerungssystem",
+      title: "GAZON · Dashboard und Sprachassistent für die Lackiererei",
       category: "Industrielle KI",
-      summary:
-        "Echtzeit-Dashboard für die Lackiererei mit sprachgesteuertem Edge-KI-Assistenten — vollständig On-Premises.",
-      result:
-        "Berührungslose Steuerung und Live-Übersicht kritischer Parameter — auch bei Industrielärm.",
+      summary: CASEBOOK.de.cases.dashboard[1],
+      result: CASEBOOK.de.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "Automatisierung mit kollaborativen Robotern",
+      title: "Dichtstoffauftrag mit einem Cobot",
       category: "Robotik",
-      summary:
-        "Auslegung von JAKA-Cobot-Zellen und Bahnprogrammierung für Dichtstoffauftrag auf Karosserien.",
-      result:
-        "Das Team entwickelte Vorrichtungen und Software; eine Pilotserie von Fahrzeugen bestand das Qualitätsaudit.",
+      summary: CASEBOOK.de.cases.cobots[1],
+      result: CASEBOOK.de.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -777,8 +761,7 @@ const de: SiteCopy = {
       id: "judging",
       title: "Expertentätigkeit und Mentoring",
       category: "Expertise",
-      summary:
-        "Jury bei internationalen Ingenieurwettbewerben; technische Audits in Robotik, KI und Industriedesign.",
+      summary: "Ich war als Experte beim regionalen TechnoFest tätig und betreute Projekte junger Talente bei Quantorium und Technospace.",
       result:
         "Aufbau von Fachkräftenachwuchs und Belastungsprobe früher Innovationsideen.",
       ...sharedProjectMeta.judging,
@@ -900,7 +883,7 @@ const fr: SiteCopy = {
       id: "expertise",
       title: "Expertise",
       description:
-        "Stratégie, audits techniques et mentorat — de l'atelier aux concours internationaux.",
+        "Stratégie, audits techniques et mentorat.",
       icon: "shield",
       bullets: [
         "Stratégie industrielle",
@@ -915,22 +898,18 @@ const fr: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "Système intelligent de supervision et de pilotage",
+      title: "GAZON · Tableau de bord et assistant vocal de l’atelier peinture",
       category: "IA industrielle",
-      summary:
-        "Tableau de bord temps réel pour l'atelier de peinture, avec assistant vocal Edge-AI entièrement on-premise.",
-      result:
-        "Pilotage mains libres et visibilité en direct des paramètres critiques — même en environnement bruyant.",
+      summary: CASEBOOK.fr.cases.dashboard[1],
+      result: CASEBOOK.fr.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "Automatisation par robots collaboratifs",
+      title: "Application de mastic par un cobot",
       category: "Robotique",
-      summary:
-        "Conception de cellules cobots JAKA et programmation des trajectoires de dépôt de mastic sur carrosseries.",
-      result:
-        "L’équipe a développé les outillages et le logiciel ; une série pilote de véhicules a réussi l’audit qualité.",
+      summary: CASEBOOK.fr.cases.cobots[1],
+      result: CASEBOOK.fr.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -947,8 +926,7 @@ const fr: SiteCopy = {
       id: "judging",
       title: "Expertise et mentorat",
       category: "Expertise",
-      summary:
-        "Jury de concours d'ingénierie internationaux ; audits techniques en robotique, IA et design industriel.",
+      summary: "J’ai participé en tant qu’expert au festival régional TechnoFest et encadré des projets de jeunes à Quantorium et Technospace.",
       result:
         "Constitution d'une filière de talents et mise à l'épreuve des innovations en amont.",
       ...sharedProjectMeta.judging,
@@ -1070,7 +1048,7 @@ const hi: SiteCopy = {
       id: "expertise",
       title: "विशेषज्ञता",
       description:
-        "रणनीति, तकनीकी ऑडिट और मेंटरशिप — शॉप फ़्लोर से अंतरराष्ट्रीय प्रतियोगिताओं तक।",
+        "रणनीति, तकनीकी ऑडिट और मेंटरशिप।",
       icon: "shield",
       bullets: [
         "औद्योगिक रणनीति",
@@ -1085,22 +1063,18 @@ const hi: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "इंटेलिजेंट मॉनिटरिंग और कंट्रोल सिस्टम",
+      title: "GAZON · पेंट शॉप डैशबोर्ड और वॉइस असिस्टेंट",
       category: "औद्योगिक AI",
-      summary:
-        "पेंट शॉप के लिए रियल-टाइम डैशबोर्ड, पूरी तरह on-prem वॉइस Edge-AI असिस्टेंट के साथ।",
-      result:
-        "हाथ छुए बिना कंट्रोल और क्रिटिकल पैरामीटर की लाइव विज़िबिलिटी — औद्योगिक शोर में भी।",
+      summary: CASEBOOK.hi.cases.dashboard[1],
+      result: CASEBOOK.hi.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "कोलैबोरेटिव रोबोट ऑटोमेशन",
+      title: "कोबोट से सीलेंट लगाना",
       category: "रोबोटिक्स",
-      summary:
-        "JAKA कोबोट सेल डिज़ाइन और वाहन बॉडी पर सीलेंट पथ प्रोग्रामिंग।",
-      result:
-        "टीम ने टूलिंग और सॉफ्टवेयर विकसित किए; वाहनों के पायलट बैच ने गुणवत्ता ऑडिट पास किया।",
+      summary: CASEBOOK.hi.cases.cobots[1],
+      result: CASEBOOK.hi.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -1117,8 +1091,7 @@ const hi: SiteCopy = {
       id: "judging",
       title: "विशेषज्ञ समीक्षा और मेंटरशिप",
       category: "विशेषज्ञता",
-      summary:
-        "अंतरराष्ट्रीय इंजीनियरिंग प्रतियोगिताओं में जजिंग; रोबोटिक्स, AI और इंडस्ट्रियल डिज़ाइन में तकनीकी ऑडिट।",
+      summary: "मैंने क्षेत्रीय TechnoFest में विशेषज्ञ के रूप में भाग लिया और Quantorium व Technospace में युवा इंजीनियरों की परियोजनाओं का मार्गदर्शन किया।",
       result:
         "टैलेंट पाइपलाइन बनाना और शुरुआती नवाचार की व्यवहार्यता परख।",
       ...sharedProjectMeta.judging,
@@ -1238,7 +1211,7 @@ const ja: SiteCopy = {
       id: "expertise",
       title: "専門性",
       description:
-        "戦略、技術監査、メンタリング——現場から国際コンテストまで。",
+        "戦略、技術監査、メンタリング。",
       icon: "shield",
       bullets: [
         "産業戦略",
@@ -1253,22 +1226,18 @@ const ja: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "インテリジェント監視・制御システム",
+      title: "GAZON · 塗装工場のダッシュボードと音声アシスタント",
       category: "産業AI",
-      summary:
-        "塗装工場向けリアルタイムダッシュボードと、完全オンプレミスの音声エッジAIアシスタント。",
-      result:
-        "産業騒音下でも、重要パラメータの可視化と非接触操作を実現します。",
+      summary: CASEBOOK.ja.cases.dashboard[1],
+      result: CASEBOOK.ja.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "協働ロボットによる自動化",
+      title: "協働ロボットによるシーリング材の塗布",
       category: "ロボティクス",
-      summary:
-        "JAKA協働ロボットセルの設計と、車体へのシーラー塗布軌道のプログラミング。",
-      result:
-        "チームが治具とソフトウェアを開発し、試験生産車が品質監査に合格しました。",
+      summary: CASEBOOK.ja.cases.cobots[1],
+      result: CASEBOOK.ja.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -1285,8 +1254,7 @@ const ja: SiteCopy = {
       id: "judging",
       title: "専門審査とメンタリング",
       category: "専門性",
-      summary:
-        "国際エンジニアリングコンテストの審査；ロボット・AI・インダストリアルデザイン領域の技術監査。",
+      summary: "地域の技術祭 TechnoFest に専門家として参加し、Quantorium と Technospace で若い世代の技術プロジェクトを指導しました。",
       result:
         "人材パイプラインを育て、初期段階のイノベーションの実現性を見極めます。",
       ...sharedProjectMeta.judging,
@@ -1408,7 +1376,7 @@ const es: SiteCopy = {
       id: "expertise",
       title: "Expertise",
       description:
-        "Estrategia, auditorías técnicas y mentoría — de la planta a los concursos internacionales.",
+        "Estrategia, auditorías técnicas y mentoría.",
       icon: "shield",
       bullets: [
         "Estrategia industrial",
@@ -1423,22 +1391,18 @@ const es: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "Sistema inteligente de supervisión y control",
+      title: "GAZON · Panel y asistente de voz del taller de pintura",
       category: "IA industrial",
-      summary:
-        "Panel en tiempo real para el taller de pintura con asistente de voz Edge-AI totalmente on-prem.",
-      result:
-        "Control manos libres y visibilidad en vivo de parámetros críticos, incluso con ruido industrial.",
+      summary: CASEBOOK.es.cases.dashboard[1],
+      result: CASEBOOK.es.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "Automatización con robots colaborativos",
+      title: "Aplicación de sellador con cobot",
       category: "Robótica",
-      summary:
-        "Diseño de células con cobots JAKA y programación de trayectorias de sellador sobre carrocerías.",
-      result:
-        "El equipo desarrolló los utillajes y el software; un lote piloto de vehículos superó la auditoría de calidad.",
+      summary: CASEBOOK.es.cases.cobots[1],
+      result: CASEBOOK.es.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -1455,8 +1419,7 @@ const es: SiteCopy = {
       id: "judging",
       title: "Actividad experta y mentoría",
       category: "Expertise",
-      summary:
-        "Jurado en concursos internacionales de ingeniería; auditorías técnicas en robótica, IA y diseño industrial.",
+      summary: "Participé como experto en el festival regional TechnoFest y orienté a jóvenes en proyectos de ingeniería de Quantorium y Technospace.",
       result:
         "Formación de cantera de talento y validación de innovaciones en etapa temprana.",
       ...sharedProjectMeta.judging,
@@ -1578,7 +1541,7 @@ const pt: SiteCopy = {
       id: "expertise",
       title: "Expertise",
       description:
-        "Estratégia, auditorias técnicas e mentoria — do chão de fábrica aos concursos internacionais.",
+        "Estratégia, auditorias técnicas e mentoria.",
       icon: "shield",
       bullets: [
         "Estratégia industrial",
@@ -1593,22 +1556,18 @@ const pt: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "Sistema inteligente de monitoramento e controle",
+      title: "GAZON · Painel e assistente de voz da área de pintura",
       category: "IA industrial",
-      summary:
-        "Dashboard em tempo real para o setor de pintura com assistente de voz Edge-AI totalmente on-prem.",
-      result:
-        "Controle mãos livres e visualização ao vivo dos parâmetros críticos — mesmo com ruído industrial.",
+      summary: CASEBOOK.pt.cases.dashboard[1],
+      result: CASEBOOK.pt.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "Automação com robôs colaborativos",
+      title: "Aplicação de selante com cobot",
       category: "Robótica",
-      summary:
-        "Projeto de células com cobots JAKA e programação de trajetórias de selante em carrocerias.",
-      result:
-        "A equipe desenvolveu os dispositivos e o software; um lote piloto de veículos passou pela auditoria de qualidade.",
+      summary: CASEBOOK.pt.cases.cobots[1],
+      result: CASEBOOK.pt.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -1625,8 +1584,7 @@ const pt: SiteCopy = {
       id: "judging",
       title: "Atividade de especialista e mentoria",
       category: "Expertise",
-      summary:
-        "Jurado em concursos internacionais de engenharia; auditorias técnicas em robótica, IA e design industrial.",
+      summary: "Atuei como especialista no festival regional TechnoFest e orientei jovens em projetos de engenharia no Quantorium e no Technospace.",
       result:
         "Formação de talentos e validação de inovações em estágio inicial.",
       ...sharedProjectMeta.judging,
@@ -1751,7 +1709,7 @@ const it: SiteCopy = {
       id: "expertise",
       title: "Expertise",
       description:
-        "Strategia, audit tecnici e mentorship — dal reparto ai concorsi internazionali.",
+        "Strategia, audit tecnici e mentorship.",
       icon: "shield",
       bullets: [
         "Strategia industriale",
@@ -1766,22 +1724,18 @@ const it: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "Sistema intelligente di monitoraggio e controllo",
+      title: "GAZON · Pannello e assistente vocale del reparto verniciatura",
       category: "IA industriale",
-      summary:
-        "Dashboard in tempo reale per il reparto verniciatura con assistente vocale Edge-AI interamente on-prem.",
-      result:
-        "Controllo senza contatto e visibilità in tempo reale dei parametri critici — anche in ambiente rumoroso.",
+      summary: CASEBOOK.it.cases.dashboard[1],
+      result: CASEBOOK.it.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "Automazione con robot collaborativi",
+      title: "Applicazione di sigillante con cobot",
       category: "Robotica",
-      summary:
-        "Progettazione di celle con cobot JAKA e programmazione delle traiettorie di stesura mastice su scocche.",
-      result:
-        "Il team ha sviluppato attrezzature e software; un lotto pilota di veicoli ha superato l’audit di qualità.",
+      summary: CASEBOOK.it.cases.cobots[1],
+      result: CASEBOOK.it.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -1798,8 +1752,7 @@ const it: SiteCopy = {
       id: "judging",
       title: "Attività di esperto e mentorship",
       category: "Expertise",
-      summary:
-        "Giuria in concorsi internazionali di ingegneria; audit tecnici in robotica, IA e design industriale.",
+      summary: "Ho partecipato come esperto al festival regionale TechnoFest e seguito progetti di giovani ingegneri presso Quantorium e Technospace.",
       result:
         "Costruzione di una filiera di talenti e verifica delle innovazioni in fase iniziale.",
       ...sharedProjectMeta.judging,
@@ -1920,7 +1873,7 @@ const tr: SiteCopy = {
       id: "expertise",
       title: "Uzmanlık",
       description:
-        "Strateji, teknik denetim ve mentorluk — atölyeden uluslararası yarışmalara.",
+        "Strateji, teknik denetim ve mentorluk.",
       icon: "shield",
       bullets: [
         "Endüstriyel strateji",
@@ -1935,22 +1888,18 @@ const tr: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "Akıllı izleme ve kontrol sistemi",
+      title: "GAZON · Boyahane gösterge paneli ve sesli asistan",
       category: "Endüstriyel yapay zeka",
-      summary:
-        "Tamamen on-prem çalışan, sesli Edge-AI asistanlı gerçek zamanlı boyahane panosu.",
-      result:
-        "Kritik parametrelerin temassız kontrolü ve canlı görünürlüğü — endüstriyel gürültüde bile.",
+      summary: CASEBOOK.tr.cases.dashboard[1],
+      result: CASEBOOK.tr.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "İşbirlikçi robotlarla otomasyon",
+      title: "İş birlikçi robotla sızdırmazlık malzemesi uygulaması",
       category: "Robotik",
-      summary:
-        "JAKA cobot hücre tasarımı ve araç gövdelerine sızdırmazlık macunu yolu programlama.",
-      result:
-        "Ekip mekanik donanımı ve yazılımı geliştirdi; pilot araç partisi kalite denetimini geçti.",
+      summary: CASEBOOK.tr.cases.cobots[1],
+      result: CASEBOOK.tr.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -1967,8 +1916,7 @@ const tr: SiteCopy = {
       id: "judging",
       title: "Uzman değerlendirme ve mentorluk",
       category: "Uzmanlık",
-      summary:
-        "Uluslararası mühendislik yarışmalarında jüri; robotik, yapay zeka ve endüstriyel tasarımda teknik denetim.",
+      summary: "Bölgesel TechnoFest etkinliğine uzman olarak katıldım. Quantorium ve Technospace bünyesindeki gençlerin mühendislik projelerine danışmanlık yaptım.",
       result:
         "Yetenek havuzu oluşturma ve erken aşama inovasyonu sahada sınama.",
       ...sharedProjectMeta.judging,
@@ -2088,7 +2036,7 @@ const ar: SiteCopy = {
       id: "expertise",
       title: "الخبرة",
       description:
-        "استراتيجية ومراجعات تقنية وإرشاد — من أرضية المصنع إلى المسابقات الدولية.",
+        "استراتيجية ومراجعات تقنية وإرشاد.",
       icon: "shield",
       bullets: [
         "الاستراتيجية الصناعية",
@@ -2103,22 +2051,18 @@ const ar: SiteCopy = {
   projects: [
     {
       id: "dashboard",
-      title: "نظام ذكي للمراقبة والتحكم",
+      title: "GAZON · لوحة متابعة ورشة الطلاء والمساعد الصوتي",
       category: "AI الصناعي",
-      summary:
-        "لوحة متابعة فورية لورشة الطلاء مع مساعد صوتي Edge-AI يعمل بالكامل on-prem.",
-      result:
-        "تحكم دون تلامس ورؤية مباشرة للمعاملات الحرجة — حتى في الضوضاء الصناعية.",
+      summary: CASEBOOK.ar.cases.dashboard[1],
+      result: CASEBOOK.ar.cases.dashboard[2],
       ...sharedProjectMeta.dashboard,
     },
     {
       id: "cobots",
-      title: "الأتمتة بالروبوتات التعاونية",
+      title: "وضع مادة منع التسرب بروبوت تعاوني",
       category: "الروبوتات",
-      summary:
-        "تصميم خلايا روبوتات تعاونية JAKA وبرمجة مسارات وضع المادة المانعة على هياكل المركبات.",
-      result:
-        "طور الفريق التجهيزات الميكانيكية والبرمجيات، واجتازت دفعة تجريبية من السيارات تدقيق الجودة.",
+      summary: CASEBOOK.ar.cases.cobots[1],
+      result: CASEBOOK.ar.cases.cobots[2],
       ...sharedProjectMeta.cobots,
     },
     {
@@ -2135,8 +2079,7 @@ const ar: SiteCopy = {
       id: "judging",
       title: "المراجعة الخبيرة والإرشاد",
       category: "الخبرة",
-      summary:
-        "تحكيم مسابقات هندسية دولية؛ مراجعات تقنية في الروبوتات وAI والتصميم الصناعي.",
+      summary: "شاركت بصفتي خبيرًا في مهرجان TechnoFest الإقليمي وأشرفت على مشاريع هندسية للشباب في Quantorium وTechnospace.",
       result:
         "بناء احتياطي المواهب واختبار جدوى الابتكارات في مراحلها المبكرة.",
       ...sharedProjectMeta.judging,

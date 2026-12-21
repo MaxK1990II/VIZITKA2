@@ -2,11 +2,10 @@
 
 Run: python scripts/build-profile-pdf.py
 Set PROFILE_FONT_DIR to a directory with DejaVuSans.ttf/DejaVuSans-Bold.ttf
-when Segoe UI is unavailable. All result metrics below refer to the cited
-publication of 30 July 2026; update the facts and their source together.
+when Segoe UI is unavailable. The catalogue and print totals are current
+figures from the centre's head. The July article describes the centre's launch.
 """
 
-from io import BytesIO
 from pathlib import Path
 import os
 
@@ -29,11 +28,13 @@ WEBSITE = "https://kanochkinmm.ru/"
 DEMO = WEBSITE + "#cobot-demo"
 WIDTH, HEIGHT = 595.2756, 841.8898  # A4, points
 MARGIN = 40
-INK = colors.HexColor("#161718")
-MUTED = colors.HexColor("#575957")
-COPPER = colors.HexColor("#8A5C3E")
-LIGHT_COPPER = colors.HexColor("#D0AF96")
-RULE = colors.HexColor("#DDD7D1")
+CONTENT = WIDTH - 2 * MARGIN
+INK = colors.HexColor("#0D0E11")
+MUTED = colors.HexColor("#413C39")
+BRONZE = colors.HexColor("#804621")
+COPPER = colors.HexColor("#DFB18A")
+TINT = colors.HexColor("#F8F3EE")
+RULE = colors.HexColor("#D8C7B9")
 
 
 def fonts():
@@ -72,96 +73,131 @@ def rule(pdf, top):
     pdf.line(MARGIN, top, WIDTH - MARGIN, top)
 
 
+def header(pdf):
+    pdf.setFillColor(INK)
+    pdf.rect(0, HEIGHT - 151, WIDTH, 151, fill=1, stroke=0)
+    # Clip the original portrait to the masthead, preserving its aspect ratio.
+    width = 177
+    with Image.open(PHOTO) as photo:
+        height = width * photo.height / photo.width
+    pdf.saveState()
+    clip = pdf.beginPath()
+    clip.rect(WIDTH - width, HEIGHT - 151, width, 151)
+    pdf.clipPath(clip, fill=0, stroke=0)
+    pdf.drawImage(ImageReader(str(PHOTO)), WIDTH - width, HEIGHT - height + 40, width, height)
+    pdf.restoreState()
+
+    paragraph(pdf, "Максим Каночкин", MARGIN, HEIGHT - 19, 364,
+              size=29, leading=34, color=colors.white, bold=True)
+    paragraph(pdf, "Руководитель направления<br/>технологического развития производства",
+              MARGIN, HEIGHT - 64, 363, size=14, leading=18, color=COPPER, bold=True)
+    paragraph(pdf, "Нижний Новгород  ·  Готов к командировкам и гибридной работе в Москве",
+              MARGIN, HEIGHT - 115, 354, size=9, leading=12, color=colors.white)
+
+
+def position(pdf, top, company, dates, role, detail):
+    paragraph(pdf, company, MARGIN, top, 230, 10, 13, BRONZE, bold=True)
+    pdf.setFont("Profile", 9.4)
+    pdf.setFillColor(MUTED)
+    pdf.drawRightString(WIDTH - MARGIN, top - 10, dates)
+    bottom = paragraph(pdf, role, MARGIN, top - 17, CONTENT, 13, 16, bold=True)
+    return paragraph(pdf, detail, MARGIN, bottom - 5, CONTENT, 10.3, 14, MUTED)
+
+
+def results(pdf, top):
+    height = 70
+    pdf.setFillColor(TINT)
+    pdf.rect(MARGIN, top - height, CONTENT, height, fill=1, stroke=0)
+    # Catalogue size, printed units and serial-production items are distinct.
+    metrics = [
+        ("&gt; 5 млн ₽", "экономический эффект<br/>ЦАТ за год"),
+        ("1 119", "позиций освоено в ЦАТ<br/>на декабрь 2026 года"),
+        ("&gt; 3 000", "изделий напечатано в ЦАТ<br/>на декабрь 2026 года"),
+    ]
+    column = CONTENT / len(metrics)
+    pdf.setStrokeColor(RULE)
+    for index, (value, label) in enumerate(metrics):
+        left = MARGIN + index * column
+        if index:
+            pdf.line(left, top - 12, left, top - height + 12)
+        paragraph(pdf, value, left + 14, top - 7, column - 28, 20, 24, BRONZE, bold=True)
+        paragraph(pdf, label, left + 14, top - 36, column - 28, 9, 12, INK)
+    return top - height
+
+
+def footer(pdf):
+    rule(pdf, 94)
+    paragraph(pdf, f'<link href="{SOURCE}">История создания ЦАТ · «Управление производством», 30.07.2026</link>',
+              MARGIN, 83, 319, 8.7, 11, BRONZE)
+    paragraph(pdf, f'<link href="{DEMO}">3D-модель · AL-FLOW / CS620</link>',
+              382, 83, 175, 8.7, 11, BRONZE)
+    pdf.setFillColor(INK)
+    pdf.rect(0, 0, WIDTH, 57, fill=1, stroke=0)
+    for x, label, href in [
+        (MARGIN, "kanochkinmm.ru", WEBSITE),
+        (222, "maxi.k@mail.ru", "mailto:maxi.k@mail.ru"),
+        (385, "Telegram · @MaxSames", "https://t.me/MaxSames"),
+    ]:
+        paragraph(pdf, f'<link href="{href}">{label}</link>', x, 37, 174, 10.5, 14, COPPER, bold=True)
+
+
 def build():
     fonts()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    pdf = canvas.Canvas(str(OUTPUT), pagesize=(WIDTH, HEIGHT), pageCompression=1)
-    pdf.setTitle("Максим Каночкин | Профессиональный профиль")
+    pdf = canvas.Canvas(str(OUTPUT), pagesize=(WIDTH, HEIGHT), pageCompression=1, invariant=1)
+    pdf.setTitle("Максим Каночкин | Технологическое развитие производства")
     pdf.setAuthor("Максим Каночкин")
-    pdf.setSubject("Промышленная роботизация, ИИ и аддитивные технологии")
+    pdf.setSubject("Промышленная робототехника, автоматизация и цифровизация производства")
     pdf.setCreator("kanochkinmm.ru")
-    pdf.setFillColor(colors.white)
-    pdf.rect(0, 0, WIDTH, HEIGHT, fill=1, stroke=0)
+    header(pdf)
 
-    # A short masthead with the same author portrait as the portfolio.
-    pdf.setFillColor(INK)
-    pdf.rect(0, HEIGHT - 201, WIDTH, 201, fill=1, stroke=0)
-    paragraph(pdf, "ПРОФЕССИОНАЛЬНЫЙ ПРОФИЛЬ", MARGIN, HEIGHT - 29, 350,
-              size=8, leading=11, color=LIGHT_COPPER, bold=True)
-    paragraph(pdf, "Максим<br/>Каночкин", MARGIN, HEIGHT - 53, 340,
-              size=31, leading=34, color=colors.white, bold=True)
-    paragraph(pdf, "Начальник отдела развития, инноваций<br/>и аддитивных технологий", MARGIN,
-              HEIGHT - 133, 350, size=11.3, leading=15, color=colors.HexColor("#E4E2DF"))
-    paragraph(pdf, "Автомобильный завод ГАЗ · Нижний Новгород", MARGIN,
-              HEIGHT - 173, 350, size=9, leading=12, color=LIGHT_COPPER)
-    with Image.open(PHOTO) as photo:
-        photo = photo.convert("RGB")
-        photo.thumbnail((510, 600))
-        image_bytes = BytesIO()
-        photo.save(image_bytes, format="JPEG", quality=88, optimize=True)
-        image_bytes.seek(0)
-        photo_height = 155
-        photo_width = photo_height * photo.width / photo.height
-        pdf.drawImage(ImageReader(image_bytes), WIDTH - MARGIN - photo_width,
-                      HEIGHT - 29 - photo_height, width=photo_width, height=photo_height)
-
-    # Three different result measures: scope, range of mastered parts, impact.
-    columns = [MARGIN, 219, 397]
-    metrics = [
-        ("320", "освоенных позиций<br/>в номенклатуре ЦАТ"),
-        ("до 70%", "охват номенклатуры пластиковых<br/>вспомогательных деталей<br/>окрасочных роботов"),
-        ("> 5 млн ₽", "экономический эффект<br/>от создания центра в год"),
+    y = position(
+        pdf, HEIGHT - 169, "Группа ГАЗ", "С августа 2024 года",
+        "Начальник отдела развития, инноваций и аддитивных технологий",
+        "Создал и возглавляю Центр аддитивных технологий (ЦАТ). Руковожу командой из четырёх специалистов. "
+        "Выполняем заказы шести подразделений, серийно выпускаем более 50 позиций. Освоили до 70% "
+        "номенклатуры пластиковых вспомогательных деталей для окрасочных роботов.",
+    )
+    y = results(pdf, y - 10) - 10
+    projects = [
+        "<b>INSPECTOR.</b> Руковожу инвестиционным проектом роботизированного контроля качества окраски. "
+        "Отвечаю за цели, сроки и бюджет. С командой разрабатываю систему компьютерного зрения.",
+        "<b>Офлайн-программирование роботов.</b> Разработал программу для проверки траекторий нанесения "
+        "мастики на 3D-модели кузова. Карта покрытия помогает найти пропуски.",
+        "<b>Кобот на сборке.</b> Спроектировал оснастку, настроил траектории кобота и подачу герметика. "
+        "Опытная партия автомобилей прошла аудит качества и была отгружена заказчикам.",
+        "<b>MES для ЦАТ.</b> Разработал и внедрил систему управления заказами. В ней команда рассчитывает "
+        "расход материалов, планирует загрузку принтеров и отслеживает печать и отгрузку.",
+        "<b>ГАЗОН.</b> Создал панель мониторинга и голосового ассистента для цеха окраски. Ассистент "
+        "обрабатывает запросы к производственным показателям в локальной сети завода.",
     ]
-    for x, (value, label) in zip(columns, metrics):
-        paragraph(pdf, value, x, 617, 158, size=23, leading=28, color=COPPER, bold=True)
-        paragraph(pdf, label, x, 583, 158, size=9.2, leading=12.5, color=MUTED)
-    paragraph(pdf, "Показатели приведены по публикации от 30 июля 2026 года. Освоенные позиции не равнозначны серийным изделиям.",
-              MARGIN, 536, WIDTH - 2 * MARGIN, size=7.7, leading=10.5, color=MUTED)
-    rule(pdf, 518)
+    for text in projects:
+        y = paragraph(pdf, text, MARGIN, y, CONTENT, 10.3, 14) - 5
 
-    paragraph(pdf, "Создание Центра аддитивных технологий", MARGIN, 501,
-              WIDTH - 2 * MARGIN, size=15.5, leading=20, bold=True)
-    paragraph(pdf,
-              "Инициировал проект ЦАТ, участвовал в подборе оборудования и формировании команды. "
-              "Центр решает задачи реверс-инжиниринга, изготовления прототипов, подбора материалов "
-              "и разработки оснастки для производства.",
-              MARGIN, 472, WIDTH - 2 * MARGIN, size=10, leading=14)
-    milestones = [
-        ("2013", "Начало работы на ГАЗе:<br/>обслуживание окрасочных роботов."),
-        ("2022", "Победа проекта ЦАТ<br/>на корпоративной конференции."),
-        ("2025", "Запуск полноценного центра<br/>аддитивных технологий."),
-    ]
-    for x, (year, description) in zip(columns, milestones):
-        paragraph(pdf, year, x, 416, 158, size=12, leading=16, bold=True, color=COPPER)
-        paragraph(pdf, description, x, 392, 158, size=9, leading=12.5, color=MUTED)
-    rule(pdf, 350)
+    rule(pdf, y - 5)
+    y = position(
+        pdf, y - 16, "Технопарк", "С октября 2026 года",
+        "Главный специалист · совместительство",
+        "Автоматизирую проверку проектной документации и обмен сметами. В пилоте импортировали и "
+        "пересчитали три сметы (233 позиции). Итоги без НДС в ГРАНД-Смете и Excel совпали до копейки.",
+    )
 
-    paragraph(pdf, "Направления работы", MARGIN, 334, WIDTH - 2 * MARGIN,
-              size=15.5, leading=20, bold=True)
-    rows = [
-        ("Роботизация", "Проектирование роботизированных ячеек, оснастки и траекторий; интеграция коботов в производственные задачи."),
-        ("Промышленный ИИ", "Инженерные интерфейсы, мониторинг процессов и голосовые инструменты для работы в закрытом контуре предприятия."),
-        ("Аддитивные технологии", "От обратного проектирования до функциональной детали: прототипы, запасные части и технологическая оснастка."),
-    ]
-    for top, (label, description) in zip([302, 260, 218], rows):
-        paragraph(pdf, label, MARGIN, top, 137, size=9.2, leading=12.5, bold=True)
-        paragraph(pdf, description, 190, top, WIDTH - MARGIN - 190, size=9.5, leading=13)
+    rule(pdf, y - 10)
+    y = position(
+        pdf, y - 20, "Группа ГАЗ", "С июля 2013 по июль 2024 года",
+        "От слесаря-ремонтника до главного специалиста по оборудованию",
+        "Налаживал роботов и настраивал нанесение эмали в нескольких окрасочных камерах. Разработал "
+        "траектории для более чем 100 типов кузовов и кабин. Обучил операторов программировать роботов. "
+        "Завод стал выполнять эту работу без привлечения иностранных специалистов.",
+    )
 
-    pdf.setFillColor(colors.HexColor("#F3EEE9"))
-    pdf.roundRect(MARGIN, 122, WIDTH - 2 * MARGIN, 49, 6, fill=1, stroke=0)
-    paragraph(pdf, "AL-FLOW / CS620 · интерактивная концепция R13", MARGIN + 12, 160,
-              WIDTH - 2 * MARGIN - 24, size=9.3, leading=12, bold=True)
-    paragraph(pdf, f'<link href="{DEMO}" color="#8A5C3E">Посмотреть модель перекладки алюминиевых чушек на сайте →</link>',
-              MARGIN + 12, 143, WIDTH - 2 * MARGIN - 24, size=8.6, leading=11)
-
-    paragraph(pdf, f'<link href="{WEBSITE}" color="#161718">kanochkinmm.ru</link>   ·   '
-              '<link href="mailto:maxi.k@mail.ru" color="#161718">maxi.k@mail.ru</link>   ·   '
-              '<link href="https://t.me/MaxSames" color="#161718">Telegram: @MaxSames</link>',
-              MARGIN, 104, WIDTH - 2 * MARGIN, size=9.2, leading=13, bold=True)
-    paragraph(pdf, f'<link href="{SOURCE}" color="#575957">Источник показателей и истории ЦАТ: «Управление производством», 30.07.2026.</link>',
-              MARGIN, 77, WIDTH - 2 * MARGIN, size=7.7, leading=10.5, color=MUTED)
-    paragraph(pdf, "Профессиональная информация: kanochkinmm.ru · Редакция: ноябрь 2026 · 1 / 1",
-              MARGIN, 59, WIDTH - 2 * MARGIN, size=7.7, leading=10.5, color=MUTED)
+    rule(pdf, y - 10)
+    y = paragraph(pdf, "<b>Образование</b>  ·  НГТУ им. Р. Е. Алексеева, 2023. Эксплуатация "
+                  "транспортно-технологических машин и комплексов. Кинешемский педагогический колледж, 2013.",
+                  MARGIN, y - 20, CONTENT, 10, 13, MUTED)
+    if y < 100:
+        raise ValueError(f"Content is too tall for this font. Footer clearance: {y - 94:.1f} pt")
+    footer(pdf)
     pdf.showPage()
     pdf.save()
     print(f"Created {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)")

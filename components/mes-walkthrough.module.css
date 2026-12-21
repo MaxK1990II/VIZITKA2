@@ -1,0 +1,159 @@
+.panel {
+  --copper: var(--signal, #e7bb96);
+  --divider: #f2e6d321;
+  container-type: inline-size;
+  margin-block: 20px 4px;
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  background: #101012;
+  color: #f4f1eb;
+  font-size: 14px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.head, .tab, .next { display: flex; align-items: center; }
+.head {
+  justify-content: space-between;
+  padding: 15px 24px;
+  gap: 12px;
+  color: #c6c1bd;
+  font-size: 13px;
+  border-bottom: 1px solid var(--divider);
+}
+.order {
+  font: 12px/1.4 var(--font-mono), monospace;
+  letter-spacing: .04em;
+  color: var(--copper);
+  white-space: nowrap;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  padding: 12px 16px 0;
+}
+.tab {
+  position: relative;
+  gap: 9px;
+  padding-block: 9px;
+  min-height: 48px;
+  border-radius: 10px;
+  background: none;
+  border: 0;
+  color: #bab6b1;
+  justify-content: center;
+  cursor: pointer;
+  transition: color .2s;
+}
+.tab::before, .tab::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #f1e9dd38;
+}
+.tab:first-child::before, .tab:last-child::after { visibility: hidden; }
+.tab[data-past]::before, .tab[data-past]::after, .tab[aria-selected="true"]::before { background: #e7bb9680; }
+.marker {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  font: 12px/1 var(--font-mono), monospace;
+  border-radius: 50%;
+  border: 1px solid #f1e9dd38;
+  transition: border-color .2s;
+}
+.tab[data-past] .marker { border-color: #e7bb9680; color: var(--copper); }
+.tab[aria-selected="true"], .tab:hover { color: var(--copper); }
+.tab:hover .marker { border-color: var(--copper); }
+.tab[aria-selected="true"] .marker {
+  border-color: var(--copper);
+  background: var(--copper);
+  color: #161314;
+}
+.tabName { font-size: 14px; font-weight: 500; }
+.stage {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 32px 18px 24px;
+  min-height: 159px;
+}
+.stage .graphic {
+  width: 100%;
+  max-width: 228px;
+  height: auto;
+  justify-self: center;
+  color: var(--copper);
+  background: radial-gradient(ellipse at center,#efb7760b,transparent 70%);
+}
+.active { display: none; }
+.description strong {
+  color: #f8f3ed;
+  font-size: clamp(24px, 3.1cqi, 34px);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+.description p {
+  margin: 6px 0 0;
+  color: #c7c1bd;
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+.next {
+  justify-content: center;
+  gap: 14px;
+  color: var(--copper);
+  border-radius: 30px;
+  min-height: 44px;
+  border: 1px solid #e7bb9661;
+  padding-inline: 18px;
+  min-width: 134px;
+  font-size: 14px;
+  line-height: 1.3;
+  background: none;
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s;
+}
+.next:hover { border-color: var(--copper); background: #e7bb960f; }
+.next:dir(rtl) svg { transform: scaleX(-1); }
+.tab:focus-visible, .next:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+
+@container (max-width: 850px) {
+  .tab { gap: 5px; }
+  .tabName { font-size: 12px; }
+  .stage { padding-inline: 20px; gap: 12px; }
+  .next { min-width: 112px; padding-inline: 12px; gap: 6px; }
+}
+@container (max-width: 680px) {
+  .tabName { display: none; }
+  .active { display: block; color: var(--copper); font-size: 14px; margin-bottom: 5px; }
+  .stage { grid-template-columns: 34% minmax(0,1fr); gap: 12px 16px; }
+  .stage .graphic { grid-row: 1 / 3; }
+  .description { min-height: 119px; }
+  .next { justify-self: start; }
+  .head { padding: 12px 16px; font-size: 12px; }
+  .steps { padding: 5px 8px 0; }
+}
+@container (max-width: 450px) {
+  .stage { grid-template-columns: minmax(0,1fr); gap: 9px; text-align: center; padding: 0 13px 15px; }
+  .stage .graphic { grid-row: auto; width: 150px; }
+  .description { min-height: 122px; }
+  .description strong { font-size: clamp(17px, 7cqi, 24px); }
+  .description p { margin: 6px auto 0; font-size: 13px; }
+  .next { justify-self: stretch; }
+  .marker { width: 29px; height: 29px; font-size: 11px; }
+}
+@container (max-width: 335px) {
+  .order { display: none; }
+  .head { justify-content: center; text-align: center; }
+  .tab { gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel .tab, .marker, .next { transition: none; }
+}

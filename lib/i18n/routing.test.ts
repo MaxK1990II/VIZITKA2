@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES, LOCALE_META, localePath } from "@/lib/i18n/locale";
 import { getSiteCopy } from "@/lib/i18n/content";
-import { buildHomeMetadata, languageAlternates } from "@/lib/page-metadata";
+import { buildHomeMetadata, buildPressMetadata, languageAlternates } from "@/lib/page-metadata";
 import { PROFILE } from "@/lib/site-content";
 import { PROFILE_FACTS } from "@/lib/profile-facts";
 import { SITE_ORIGIN } from "@/lib/site-url";
@@ -21,8 +21,12 @@ describe("static language URLs", () => {
       expect(alternates[LOCALE_META[locale].htmlLang]).toBe(url);
       expect(entries.find((entry) => entry.url === url)?.alternates?.languages).toEqual(alternates);
       expect(metadata.title).toContain(getSiteCopy(locale).name);
+      const press = buildPressMetadata(locale);
+      expect(press.alternates?.canonical).toBe(url + "press/");
+      expect(press.alternates?.languages).toEqual(languageAlternates("press/"));
+      expect(entries.find(entry => entry.url === url + "press/")?.alternates?.languages).toEqual(press.alternates?.languages);
     }
-    expect(entries).toHaveLength(LOCALES.length + 1);
+    expect(entries).toHaveLength(LOCALES.length * 2);
     expect(new Set(entries.map((entry) => entry.url)).size).toBe(entries.length);
   });
 

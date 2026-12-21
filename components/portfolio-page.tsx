@@ -1,4 +1,3 @@
-import { CrawlableProfile } from "@/components/crawlable-profile";
 import { PersonJsonLd } from "@/components/person-json-ld";
 import { PortfolioShell } from "@/components/portfolio-shell";
 import { getSiteCopy } from "@/lib/i18n/content";
@@ -9,7 +8,6 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
   return (
     <>
       <PersonJsonLd />
-      <CrawlableProfile locale={locale} />
       <PortfolioShell locale={locale} copy={copy} />
     </>
   );

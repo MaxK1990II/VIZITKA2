@@ -1,0 +1,61 @@
+.header, .logo, .languages, .action {
+  display: flex;
+  align-items: center;
+}
+.header {
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  color: #f5f2eb;
+  padding-block: clamp(20px, 3.4svh, 42px);
+  flex: none;
+}
+.logo { gap: 14px; }
+.logo svg + svg { color: var(--signal); transition: transform .45s; }
+.logo:hover svg + svg { transform: rotate(90deg); }
+.languages { gap: clamp(4px, .72vw, 14px); }
+.languages a {
+  font-size: 12px;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  border-radius: 50%;
+  color: #b9b8bc;
+  text-transform: uppercase;
+  transition: color .18s, background .18s;
+}
+.languages a[aria-current] { box-shadow: inset 0 0 0 1px #dfb18a99; color: var(--signal); }
+.languages a:hover { background: #ffffff14; color: white; }
+.action {
+  gap: 12px;
+  border: 1px solid #ffffff38;
+  border-radius: 32px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 19px;
+  line-height: 1.32;
+  transition: border-color .2s, color .2s;
+}
+.action svg { color: var(--signal); flex-shrink: 0; }
+.action:hover { border-color: var(--signal); color: var(--signal); }
+@media(max-width: 960px) {
+  .header { flex-wrap: wrap; gap: 10px; padding-block: 16px; }
+  .languages { width: 100%; justify-content: center; order: 3; }
+  .logo > svg:first-child { width: 44px; }
+  .action { font-size: 13px; padding: 9px 15px; }
+}
+@media(max-width: 540px) {
+  .languages { justify-content: space-between; gap: 0; }
+  .languages a { font-size: 10.5px; min-inline-size: 0; width: min(7vw,32px); min-block-size: 32px; border-radius: 0; }
+  .languages a[aria-current] { box-shadow: inset 0 -1px var(--signal); }
+  .action { max-width: 70%; }
+}
+@media(max-height: 520px) and (orientation: landscape) {
+  .header { padding-block: 8px; flex-wrap: nowrap; }
+  .languages { order: 0; gap: 0; width: auto; }
+  .languages a { font-size: 10px; min-inline-size: 22px; min-block-size: 24px; }
+  .logo svg + svg { display: none; }
+  .action { padding: 7px 10px; font-size: 11px; gap: 5px; }
+}

@@ -14,6 +14,7 @@ const contentTypes = {
   ".txt": "text/plain; charset=utf-8", ".xml": "application/xml",
   ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
   ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2",
+  ".pdf": "application/pdf",
   ".vcf": "text/vcard; charset=utf-8",
 };
 

@@ -16,13 +16,13 @@ const OG_LOCALES: Record<Locale, string> = {
   it: "it_IT", tr: "tr_TR", ar: "ar_AR",
 };
 
-export function languageAlternates(): Record<string, string> {
+export function languageAlternates(suffix: "" | "press/" = ""): Record<string, string> {
   return Object.fromEntries([
     ...LOCALES.map((locale) => [
       LOCALE_META[locale].htmlLang,
-      buildApexAbsoluteUrl(localePath(locale)),
+      buildApexAbsoluteUrl(localePath(locale) + suffix),
     ]),
-    ["x-default", buildApexAbsoluteUrl("/")],
+    ["x-default", buildApexAbsoluteUrl("/" + suffix)],
   ]);
 }
 
@@ -50,5 +50,21 @@ export function buildHomeMetadata(locale: Locale): Metadata {
       images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: copy.name }],
     },
     twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+  };
+}
+
+export function buildPressMetadata(locale: Locale): Metadata {
+  const copy = getSiteCopy(locale);
+  const title = copy.details.press.title + " — " + copy.name;
+  const description = copy.details.press.description;
+  const url = buildApexAbsoluteUrl(localePath(locale) + "press/");
+  return {
+    ...BASE_METADATA,
+    title, description,
+    alternates: { canonical: url, languages: languageAlternates("press/") },
+    openGraph: {
+      title, description, url, locale: OG_LOCALES[locale], siteName: copy.name,
+      type: "website", images: [{ url: "/opengraph-image.png", width: 1200, height: 630 }],
+    },
   };
 }

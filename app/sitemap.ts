@@ -14,11 +14,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: locale === "ru" ? 1 : 0.8,
       alternates: { languages: languageAlternates() },
     })),
-    {
-      url: `${SITE_ORIGIN}/press/`,
+    ...LOCALES.map((locale) => ({
+      url: `${SITE_ORIGIN}${localePath(locale)}press/`,
       lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
+      changeFrequency: "monthly" as const,
+      priority: locale === "ru" ? 0.7 : 0.6,
+      alternates: { languages: languageAlternates("press/") },
+    })),
   ];
 }

@@ -1,0 +1,24 @@
+.cell {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: #e7bb96;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mist {
+    animation: atomize 4.8s ease-in-out infinite;
+    transform-origin: 297px 179px;
+  }
+  .jets {
+    animation: flow 1.3s linear infinite;
+  }
+}
+
+@keyframes atomize {
+  0%, 100% { opacity: .75; transform: scale(.94, .88); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+@keyframes flow {
+  to { stroke-dashoffset: -21; }
+}

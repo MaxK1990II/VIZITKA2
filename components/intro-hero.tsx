@@ -1,162 +1,110 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
-import { PortfolioRoles } from "@/components/portfolio-roles";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
+import { useDeviceProfile } from "@/hooks/use-device-profile";
 import { useLocale } from "@/lib/i18n/locale-provider";
+import { LEAD } from "@/lib/i18n/lead";
+import type { ScenePhase } from "@/lib/site-content";
+import { PortfolioHeader } from "./language-switcher";
+import styles from "./intro-hero.module.css";
+
+const UniverseBackgroundThree = dynamic(
+  () => import("./universe-background-three").then(m => m.UniverseBackgroundThree),
+  { ssr: false },
+);
 
 type IntroHeroProps = {
+  phase: ScenePhase;
+  returnStart?: number;
   onExplore: () => void;
-  isReforming?: boolean;
+  onSkip: () => void;
 };
 
-const SWIPE_THRESHOLD_PX = 48;
-const WHEEL_THRESHOLD = 24;
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.14, delayChildren: 0.25 },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.92,
-    transition: { duration: 0.4, ease: "easeIn" },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: [0.33, 1, 0.68, 1] },
-  },
-};
-
-function splitDisplayName(name: string): string[] {
-  if (name.includes("·")) {
-    return name.split("·").map((part) => part.trim()).filter(Boolean);
-  }
-  return name.split(" ").filter(Boolean);
-}
-
-export function IntroHero({ onExplore, isReforming = false }: IntroHeroProps) {
+export function IntroHero({ phase, returnStart, onExplore, onSkip }: IntroHeroProps) {
   const { copy, locale } = useLocale();
-  const nameParts = splitDisplayName(copy.name);
-  const joiner = locale === "zh" || locale === "ja" ? "·" : "\u00A0";
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const exploreButton = useRef<HTMLButtonElement | null>(null);
-  const armed = !isReforming;
+  const { isMobile } = useDeviceProfile();
+  const t = LEAD[locale];
+  const root = useRef<HTMLElement>(null);
+  const foreground = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const wheel = useRef({ total: 0, last: 0 });
+  const swipeY = useRef<number | null>(null);
 
   useEffect(() => {
-    if (armed) exploreButton.current?.focus({ preventScroll: true });
-  }, [armed]);
-
-  const triggerExplore = useCallback(() => {
-    if (!armed) return;
-    onExplore();
-  }, [armed, onExplore]);
+    root.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
-    if (!armed) return;
+    foreground.current?.toggleAttribute("inert", phase !== "intro");
+  }, [phase]);
 
-    const onTouchStart = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      if (!touch) return;
-      touchStart.current = { x: touch.clientX, y: touch.clientY };
-    };
-
-    const onTouchEnd = (event: TouchEvent) => {
-      const start = touchStart.current;
-      touchStart.current = null;
-      if (!start) return;
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-      const dx = touch.clientX - start.x;
-      const dy = touch.clientY - start.y;
-      if (Math.hypot(dx, dy) >= SWIPE_THRESHOLD_PX) {
-        triggerExplore();
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "Escape") return onSkip();
+      if ((event.target as Element)?.closest("a,button")) return;
+      const pane = root.current;
+      if (event.key !== "Enter" && pane && pane.scrollHeight > pane.clientHeight) return;
+      if (["Enter", " ", "PageDown", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        onExplore();
       }
     };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onExplore, onSkip]);
 
-    const onTouchCancel = () => {
-      touchStart.current = null;
-    };
-
-    const onWheel = (event: WheelEvent) => {
-      if (
-        Math.abs(event.deltaY) >= WHEEL_THRESHOLD ||
-        Math.abs(event.deltaX) >= WHEEL_THRESHOLD
-      ) {
-        triggerExplore();
-      }
-    };
-
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchCancel, { passive: true });
-    window.addEventListener("wheel", onWheel, { passive: true });
-
-    return () => {
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchCancel);
-      window.removeEventListener("wheel", onWheel);
-    };
-  }, [armed, triggerExplore]);
-
-  return (
-    <motion.main
-      className="intro-hero"
-      variants={containerVariants}
-      initial={false}
-      animate="visible"
-      exit="exit"
-      onClick={armed ? triggerExplore : undefined}
-      style={isReforming ? { pointerEvents: "none" } : undefined}
-    >
-      <motion.p className="intro-label" variants={itemVariants}>
-        {copy.introLabel}
-      </motion.p>
-
-      <motion.h1 className="intro-name" variants={itemVariants} aria-label={copy.name}>
-        {nameParts.map((word, wi) => (
-          <span key={`${locale}-${wi}`} className="intro-word">
-            {Array.from(word).map((letter, li) => (
-              <span key={`${wi}-${li}`} className="intro-letter">
-                {letter}
-              </span>
-            ))}
-            {wi < nameParts.length - 1 && (
-              <span className="intro-letter">{joiner}</span>
-            )}
-          </span>
-        ))}
-      </motion.h1>
-
-      <motion.div className="intro-roles-wrap" variants={itemVariants}>
-        <span className="intro-roles-line" aria-hidden="true" />
-        <PortfolioRoles key={locale} roles={copy.roles} visibleCount={3} />
-      </motion.div>
-
-      <motion.div className="intro-bottom" variants={itemVariants}>
-        <button
-          ref={exploreButton}
-          type="button"
-          className="intro-explore"
-          disabled={!armed}
-          onClick={(event) => {
-            event.stopPropagation();
-            triggerExplore();
-          }}
-        >
-          <ChevronDown className="intro-chevron" size={24} aria-hidden="true" />
-          <span className="intro-hint">{copy.introHint}</span>
+  return <section ref={root} id="intro" tabIndex={-1} role="dialog" aria-modal="true"
+    aria-label={copy.introLabel} className={styles.stage} data-phase={phase}
+    onClick={event => {
+      // Native click covers both a short tap and the primary mouse button.
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey
+        || event.shiftKey || event.altKey || (event.target as Element).closest("a,button")) return;
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && event.currentTarget.contains(selection.anchorNode)) return;
+      onExplore();
+    }}
+    onWheel={event => {
+      const pane = event.currentTarget;
+      if (event.ctrlKey || pane.scrollHeight > pane.clientHeight) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? pane.clientHeight : 1;
+      if (event.timeStamp - wheel.current.last > 200 || event.deltaY < 0) wheel.current.total = 0;
+      wheel.current.last = event.timeStamp;
+      wheel.current.total += Math.max(0, event.deltaY * unit);
+      if (wheel.current.total >= 30) onExplore();
+    }}
+    onTouchStart={event => {
+      swipeY.current = event.touches.length === 1 && !(event.target as Element).closest("a,button")
+        ? event.touches[0].clientY : null;
+    }}
+    onTouchCancel={() => { swipeY.current = null; }}
+    onTouchEnd={event => {
+      if (swipeY.current != null && swipeY.current - event.changedTouches[0].clientY > 52
+        && event.currentTarget.scrollHeight <= event.currentTarget.clientHeight) onExplore();
+      swipeY.current = null;
+    }}>
+    <div className={styles.backdrop} data-ready={ready} aria-hidden="true">
+      <UniverseBackgroundThree mode={isMobile ? "mobile" : "desktop"} phase={phase} returnStart={returnStart} onReady={setReady} />
+    </div>
+    <div ref={foreground} className={styles.foreground}>
+      <PortfolioHeader intro />
+      <div className={styles.identity}>
+        <p className={styles.label}>{copy.introLabel}</p>
+        <h2>{copy.name}</h2>
+        <p className={styles.role}>{t.role}</p>
+        <div className={styles.topics}>
+          {t.disciplines.map(topic => <span key={topic}>{topic}</span>)}
+        </div>
+      </div>
+      <div className={styles.controls}>
+        <a href="/files/maxim-kanochkin-profile-ru.pdf" download><Download size={17} />{t.resume} PDF</a>
+        <button data-explore type="button" onClick={onExplore}>
+          {copy.introHint}<span><ArrowDown size={19} strokeWidth={1.8}/></span>
         </button>
-      </motion.div>
-    </motion.main>
-  );
+        <a href="#contact">{t.connect}<ArrowUpRight size={17}/></a>
+      </div>
+    </div>
+  </section>;
 }

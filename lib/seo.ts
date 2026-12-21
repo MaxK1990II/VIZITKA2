@@ -1,12 +1,14 @@
+import { localePath, type Locale } from "@/lib/i18n/locale";
+import { getSiteCopy } from "@/lib/i18n/content";
 import { PRESS_ITEMS } from "@/lib/press";
 import { PROFILE } from "@/lib/site-content";
 import { SITE_CANONICAL, SITE_ORIGIN } from "@/lib/site-url";
 
 export const SITE_TITLE =
-  "Максим Каночкин — ЦАТ и промышленный ИИ, ГАЗ, Нижний Новгород";
+  "Максим Каночкин — технологическое развитие производства, ГАЗ, Нижний Новгород";
 
 export const SITE_DESCRIPTION =
-  "Начальник отдела развития, инноваций и аддитивных технологий автомобильного завода ГАЗ. С 2013: путь от слесаря-ремонтника окрасочных роботов. Промышленный ИИ в контуре завода, коботы и аддитив в действующем цехе. Нижний Новгород.";
+  "Создал и возглавил Центр аддитивных технологий ГАЗ. Роботизация, цифровизация и модернизация производства. Проекты, результаты и резюме Максима Каночкина.";
 
 export type PersonJsonLd = {
   "@context": "https://schema.org";
@@ -96,16 +98,18 @@ export function buildPersonJsonLd(): PersonJsonLd {
   };
 }
 
-export function buildPressCollectionJsonLd(): PressCollectionJsonLd {
+export function buildPressCollectionJsonLd(locale: Locale = "ru"): PressCollectionJsonLd {
+  const copy = getSiteCopy(locale);
+  const profile = SITE_ORIGIN + localePath(locale);
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Пресса — Максим Каночкин",
-    url: `${SITE_ORIGIN}/press/`,
+    name: copy.details.press.title + " — " + copy.name,
+    url: profile + "press/",
     about: {
       "@type": "Person",
-      name: PROFILE.name,
-      url: SITE_CANONICAL,
+      name: copy.name,
+      url: profile,
     },
     mainEntity: {
       "@type": "ItemList",

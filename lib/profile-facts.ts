@@ -4,9 +4,13 @@ export const PROFILE_FACTS = {
   referenceYear: 2026,
   yearsInIndustry: 13,
   robotBodyTypes: 100,
+  teamSize: 4,
+  customerDivisions: 6,
   serialPositions: 50,
-  /** Developed range reported on 30 July 2026; distinct from serial-production items. */
-  developedPartTypes: 320,
+  /** Current figures from the center lead. Distinct designs and physical output are counted separately. */
+  developedPartTypes: 1119,
+  /** Exclusive lower bound for the number of printed items. */
+  printedItems: 3000,
   sparePartsCoveragePercent: 70,
   annualSavingsMillionsRub: 5,
   itProjects: "6+",

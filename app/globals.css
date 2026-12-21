@@ -24,6 +24,8 @@
   box-sizing: border-box;
 }
 
+@media (prefers-reduced-motion: reduce) { html:root { scroll-behavior: auto; } }
+
 html {
   background: var(--bg);
   scroll-behavior: smooth;
@@ -257,7 +259,7 @@ button {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html, body, * {
+  body:has(.intro-hero) .intro-hero, body:has(.intro-hero) .intro-hero * {
     cursor: none !important;
   }
 }

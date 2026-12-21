@@ -30,7 +30,8 @@ export function PortfolioAnalytics({ locale }: { locale: Locale }) {
     // Capture also sees actions inside dialogs that stop click propagation.
     document.addEventListener("click", onClick, true);
 
-    const stage = document.querySelector<HTMLElement>(".bento-stage");
+    const stage = document.querySelector<HTMLElement>(".bento-stage") ?? document.documentElement;
+    const scrollTarget = stage === document.documentElement ? window : stage;
     const demo = document.getElementById("cobot-demo");
     let demoObserver: IntersectionObserver | undefined;
     if (stage && demo && typeof IntersectionObserver !== "undefined") {
@@ -40,7 +41,7 @@ export function PortfolioAnalytics({ locale }: { locale: Locale }) {
           trackPortfolioEvent("demo_view", locale);
           demoObserver?.disconnect();
         }
-      }, { root: stage, threshold: 0.15 });
+      }, { root: scrollTarget === window ? null : stage, threshold: 0.15 });
       demoObserver.observe(demo);
     }
 
@@ -57,14 +58,14 @@ export function PortfolioAnalytics({ locale }: { locale: Locale }) {
     function scheduleMeasurement() {
       if (animationFrame === undefined) animationFrame = requestAnimationFrame(measureDepth);
     }
-    stage?.addEventListener("scroll", scheduleMeasurement, { passive: true });
+    scrollTarget.addEventListener("scroll", scheduleMeasurement, { passive: true });
     window.addEventListener("resize", scheduleMeasurement);
     scheduleMeasurement();
 
     return () => {
       active = false;
       document.removeEventListener("click", onClick, true);
-      stage?.removeEventListener("scroll", scheduleMeasurement);
+      scrollTarget.removeEventListener("scroll", scheduleMeasurement);
       window.removeEventListener("resize", scheduleMeasurement);
       if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
       demoObserver?.disconnect();
