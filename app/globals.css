@@ -11,9 +11,14 @@
   --line-strong: rgba(255, 255, 255, 0.14);
   --accent: #ff6b6b;
   --accent-soft: rgba(255, 107, 107, 0.30);
-  --font-sans: "Inter", sans-serif;
-  --font-display: "Onest", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Inter Variable", sans-serif;
+  --font-display: "Onest Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --font-cjk: "Noto Sans SC Variable";
+  --font-kr: "Noto Sans KR Variable";
+  --font-jp: "Noto Sans JP Variable";
+  --font-deva: "Noto Sans Devanagari Variable";
+  --font-ar: "Noto Sans Arabic Variable";
   --radius: 1rem;
   --radius-sm: 0.6rem;
 }
