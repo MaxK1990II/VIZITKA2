@@ -4,8 +4,8 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const focus = require('../src/focus.js');
-const catalog = JSON.parse(fs.readFileSync(new URL('../content/catalog.json', import.meta.url), 'utf8'));
-const guides = JSON.parse(fs.readFileSync(new URL('../content/action-guides.json', import.meta.url), 'utf8')).guides;
+const catalog = JSON.parse(fs.readFileSync(new URL('../site/catalog.json', import.meta.url), 'utf8'));
+const guides = catalog.actionGuides;
 
 test('context is optional and invalid stored values are normalized safely', () => {
   assert.deepEqual(focus.cleanProfile(null), { version: 1, name: '', objectType: 'all', stage: 'all', region: 'all' });
@@ -16,15 +16,16 @@ test('context is optional and invalid stored values are normalized safely', () =
   assert.equal(profile.region, 'all');
 });
 
-test('editorial steps cover every article, including items with incomplete source texts', () => {
-  assert.deepEqual(Object.keys(guides).sort(), catalog.articles.map(a => a.id).sort());
+test('public guides contain ranking hints only, never unsolicited instructions', () => {
+  const ids = new Set(catalog.articles.map(a => a.id));
+  assert.ok(Object.keys(guides).length);
   for (const [id, guide] of Object.entries(guides)) {
-    assert.equal(guide.steps.length, 3, id);
-    assert.equal(new Set(guide.steps.map(s => s.id)).size, 3, id);
-    assert.ok(guide.steps.every(s => s.text.length <= 800 && /^[a-z][a-z0-9-]*$/.test(s.id)), id);
-    assert.ok(guide.why && guide.outcome && guide.scopeNote, id);
+    assert.ok(ids.has(id), id);
+    assert.deepEqual(Object.keys(guide).sort(), ['objectTypes', 'stages'], id);
+    assert.ok(guide.objectTypes.every(t => ['industrial','civil','infrastructure'].includes(t)), id);
+    assert.ok(guide.stages.every(t => ['concept','design','working','construction'].includes(t)), id);
   }
-  assert.match(guides['kleevye-soedineniya-gost'].steps[0].text, /текст|поправк/);
+  assert.ok(guides['kleevye-soedineniya-gost']);
 });
 
 test('a project name never changes relevance or claims applicability', () => {
@@ -60,7 +61,7 @@ test('five-item view and unopened/work filters do not delete or mutate the catal
   const first = ranked[0].article.id;
   assert.equal(focus.select(ranked).items.length, 5);
   const unopened = focus.select(ranked, 'unopened', [first]);
-  assert.equal(unopened.total, 23);
+  assert.equal(unopened.total, ranked.length - 1);
   assert.ok(!unopened.items.some(v => v.article.id === first));
   assert.equal(focus.select(ranked, 'work', [], [first]).items[0].article.id, first);
   assert.equal(focus.select(ranked, 'unopened', catalog.articles.map(a => a.id)).total, 0);

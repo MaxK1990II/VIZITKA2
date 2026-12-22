@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="teen-lighting-v1">
+<title>Свет между рядами · Практика TE EN</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0b1f33;--teal:#0c6e6a;--paper:#f6f3ec;--line:#d9dedb;--muted:#51616d;--orange:#e85d04}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.35 'IBM Plex Sans',Arial,sans-serif;font-variant-numeric:tabular-nums}
+body,button,select{overflow-wrap:anywhere}
+p,h1,h2,h3,figure{margin:0}
+button,input,select{font:inherit;cursor:pointer;color:inherit;min-width:0}
+button,select{border:0;border-radius:6px;min-height:40px;padding:5px 12px}
+button{background:transparent;font-weight:600;touch-action:manipulation}
+button:hover,select:hover{background:#dfecea}
+:focus-visible{outline:3px solid #ff792d;outline-offset:3px}
+[hidden],.short{display:none!important}
+.wrap{width:min(1192px,95%);margin:auto}
+header{color:white;background:var(--ink)}
+.bar,.lead,.settings-title,.choice,.find,.caption,.ticks,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar{min-height:62px}
+.bar button{display:flex;align-items:center;gap:10px;padding-inline:5px;font-size:.94rem}
+.bar button:hover,.tools button:hover{background:#2e475c}
+#back svg{width:30px;margin-right:10px}
+#back span:first-of-type{font-size:1.5rem}
+#about span:first-child{border:1px solid #a8c5cd;border-radius:50%;width:24px;line-height:22px}
+h1{font-size:1.2rem;font-weight:600}
+.lead{padding:18px 0}
+.kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--teal);margin-bottom:4px}
+h2{font-size:clamp(1.3rem,2.2vw,1.85rem);line-height:1.14;font-weight:600;letter-spacing:-.025em}
+#reset{flex:none;border:1px solid #bec9c8;color:var(--teal)}
+#reset span{font-size:1.25rem}
+.workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(370px,1fr);gap:18px;align-items:start}
+.visual,.settings,.results{border-radius:12px;overflow:hidden}
+.visual{background:var(--ink);color:white}
+#stage{position:relative}
+#hall svg{display:block;width:100%;height:auto}
+#field{image-rendering:pixelated}
+#hall{cursor:crosshair}
+#mapReading{display:none}
+.tools{position:absolute;right:14px;top:14px;display:flex;background:#081b2ed9;padding:3px;border-radius:8px;gap:2px}
+.tools button{min-height:36px;font-size:.9rem;padding:4px 13px}
+.tools button[aria-pressed=true]{background:white;color:var(--ink)}
+[data-view=maps]{display:none}
+.caption{position:absolute;bottom:10px;left:0;right:0;justify-content:space-around;font-size:.85rem;color:#e1eeee;pointer-events:none}
+.caption span{background:#071a2de8;border-radius:4px;padding:3px 8px}
+#plans{padding:14px 18px;background:#10283d}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figcaption{font-weight:600;margin:0 0 7px;flex-wrap:wrap}
+figcaption span,.hint{color:#bed1d8;font-size:.86rem;font-weight:400}
+canvas{display:block;width:100%;aspect-ratio:2;cursor:crosshair;outline:1px solid #597685}
+.scale{position:relative;margin:16px auto 6px;max-width:430px;display:grid;grid-template-columns:repeat(6,1fr) .7fr;text-align:center;font-size:.8rem;color:#dfebe9;padding-top:10px}
+.scale:before{content:"";position:absolute;top:0;left:7.46%;right:17.91%;height:7px;border-radius:3px;background:linear-gradient(90deg,#10213e,#226e98,#31aeaa,#a8d993,#f6bc59,#ffefb3)}
+.hint{text-align:center}
+aside{display:grid;gap:12px;min-width:0}
+.results,.settings{background:white;padding:14px 20px;border:1px solid #d9dedb}
+.point{margin:-14px -20px 9px;padding:13px 20px;background:#dcefeb}
+#xy{font-size:.86rem;color:#385c60;margin-left:6px}
+.reading{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:600;font-size:1.28rem}
+#now{font-size:1.7rem;color:var(--teal);line-height:1.25}
+#delta{margin-left:auto;font-size:1rem;color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+tr+tr{border-top:1px solid #e6e9e7}
+th,td{padding:4px 0;text-align:right}
+td{width:21%;font-weight:600}
+tr>:first-child{text-align:left;font-weight:400;color:var(--muted)}
+thead{font-size:.86rem}
+tr>:last-child,.find button,#copy,a{color:var(--teal)}
+.find{gap:6px;margin:7px 0;font-size:.92rem}
+.find span{flex:1}
+.find button{border:1px solid #c2d6d5;min-height:36px;width:20%}
+.note,.fine{color:var(--muted);font-size:.85rem}
+h3{font-weight:600;font-size:1.16rem}
+.settings-title{margin-bottom:8px}
+#copy{font-size:.92rem;margin-right:-8px}
+.slider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px;font-size:.97rem}
+output{font-weight:600;color:var(--teal);font-size:1.08rem}
+input[type=range]{accent-color:var(--teal);margin:0;width:100%;height:30px;grid-column:1/-1}
+input[type=range]:focus-visible{outline-offset:-3px}
+#row{accent-color:var(--orange)}
+#rowValue{color:#a94000}
+.ticks{grid-column:1/-1;color:var(--muted);font-size:.78rem;margin-top:-3px}
+.other{margin-top:10px;display:grid;gap:9px}
+.choice{font-size:.96rem;flex-wrap:wrap}
+select{border:1px solid #c3d1d1;background:white;width:48%;padding:4px 7px;font-size:.94rem;font-weight:600}
+#on{color:#37475b;background:#e9ebec;display:flex;gap:8px;align-items:center;justify-content:center;width:48%;font-size:.94rem}
+#on:before{content:"";border:2px solid currentColor;width:11px;height:11px;border-radius:50%}
+#on[aria-checked=true]{background:var(--teal);color:white}
+#on[aria-checked=true]:before{background:#ffe191}
+#conclusion{margin-top:16px;border-left:4px solid var(--orange);padding:6px 12px;font-size:1.08rem;font-weight:600}
+.fine{padding:12px 0 24px}
+#error{color:#992f04;margin-bottom:1em}
+dialog{border:0;border-radius:12px;color:var(--ink);padding:24px;width:min(600px,94vw);max-height:88dvh}
+dialog::backdrop{background:#07182bbc}
+dialog .settings-title{border-bottom:1px solid var(--line);padding-bottom:10px}
+dialog h3{margin:16px 0 6px}
+dialog p{margin-bottom:.65em;line-height:1.5}
+#dismiss{font-size:1.5rem}
+@media(max-width:1020px){
+  .wrap{width:96%}
+  .workspace{gap:10px;grid-template-columns:minmax(0,1.4fr) minmax(335px,1fr)}
+  .results,.settings{padding:12px}
+  .point{margin:-12px -12px 8px;padding:11px 12px}
+  .tools{right:8px;top:8px}
+  .pair{grid-template-columns:1fr;gap:9px}
+  #plans{padding:12px}
+  figure{max-width:410px;width:100%;margin:auto}
+  .caption{bottom:5px;font-size:.78rem}
+  .choice,select,#on{font-size:.88rem}
+}
+@media(max-width:760px){
+  .wrap{width:min(96%,580px)}
+  .bar{min-height:48px;gap:4px}
+  h1{font-size:1rem;text-align:center}
+  .bar button{gap:4px;font-size:.85rem}
+  #return,.wide,.kicker,#back svg{display:none}
+  .short{display:block!important}
+  #about{min-width:40px;justify-content:center}
+  .lead{padding:7px 3px;gap:4px}
+  h2{font-size:1.03rem;line-height:1.15;letter-spacing:-.01em}
+  #reset{padding:3px 7px;font-size:.8rem}
+  .workspace{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  aside,.settings,.other{display:contents}
+  .results,.settings-title,.slider,.choice,.other .note{padding:8px 12px;background:white;border-radius:9px;border:0}
+  .settings-title{order:1;margin:0;padding:0 12px}
+  .settings>.slider{order:-1}
+  .other>*{order:2}
+  .slider{font-size:.89rem}
+  output{font-size:1rem}
+  .ticks{display:none}
+  .visual{display:flex;flex-direction:column}
+  #stage{display:flex;flex-direction:column;padding-top:4px}
+  .tools{position:static;order:-1;align-self:center;background:transparent;padding:0}
+  .tools button{font-size:.85rem;min-height:36px}
+  [data-view=maps]{display:block}
+  #plans,.maps #hall,.maps .caption{display:none}
+  .maps #plans{display:block}
+  #mapReading{display:block;text-align:center;font-size:.9rem;font-weight:600;padding-bottom:8px;color:#ffeba9}
+  .caption{font-size:.72rem;bottom:2px}
+  .caption span{padding:1px 5px}
+  .point{margin:-8px -12px 5px;padding:6px 12px;font-size:.88rem}
+  .reading{font-size:1rem;gap:5px}
+  #now{font-size:1.24rem}
+  #xy,#delta{font-size:.8rem}
+  table,thead,.find{font-size:.85rem}
+  th,td{padding:2px 0}
+  .find{margin:4px 0}
+  .note,.hint,figcaption span{font-size:.8rem}
+  .choice{min-height:53px}
+  #conclusion{font-size:.95rem}
+  .pair{gap:12px}
+  figcaption{font-size:.9rem}
+  dialog{padding:16px}
+}
+@media(max-width:370px){
+  h1{font-size:.93rem}
+  h2{font-size:.92rem}
+  #reset span{display:none}
+  #reset{min-height:36px}
+  .bar{min-height:42px}
+  .workspace{gap:5px}
+  .slider{font-size:.83rem}
+  .choice{font-size:.85rem}
+  select,#on{font-size:.83rem;width:52%}
+  #xy{font-size:.74rem}
+  .caption{font-size:.68rem}
+}
+@media(max-width:760px){input[type=range]{height:34px}}
+@media(max-width:370px){.bar #back{flex:none}}
+.workspace,.results,.settings,#plans{container-type:inline-size}
+@container (max-width:17rem){
+  .tools,.settings-title,.find{flex-wrap:wrap;justify-content:center}
+  .tools{gap:0}
+  .caption{position:static}
+  .find span,.choice select,.choice #on{flex:1 0 100%;text-align:center}
+  .find button{flex:1}
+  table,thead,tbody{display:block}
+  tr{display:grid;grid-template-columns:1fr 1fr;padding:4px 0}
+  tr th:first-child{grid-column:1/-1}
+  tr td{width:auto}
+  tr>:nth-child(2){text-align:left}
+  .scale{grid-template-columns:repeat(3,1fr) .7fr}
+  .scale:before{left:13.51%;right:32.43%}
+  .scale span:nth-child(2),.scale span:nth-child(4),.scale span:nth-child(5){display:none}
+  .scale span:nth-child(3){transform:translateX(-20%);text-align:center}
+}
+</style>
+<script>
+if (/^https?:/.test(document.baseURI)) {
+  const fonts = document.createElement('style');
+  fonts.textContent = [0,2].map(i=>'@font-face{font-family:"IBM Plex Sans";font-weight:'+(400+i*100)+';font-display:swap;src:url(/assets/fonts/ibm-plex-'+i+'.ttf)}').join('');
+  document.head.append(fonts);
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <button id="back">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 155 164" color="#fff" aria-label="TE EN">
+  <g id="mark">
+    <path fill="currentColor" transform="translate(4 78) scale(0.092 -0.092)" d="M21 750H819V520H549V0H291V520H21Z"/>
+    <path fill="currentColor" transform="translate(74.28 78) scale(0.092 -0.092)" d="M729 464V286H326L313 204H766V0H40L95 375L40 750H761V546H313L326 464Z"/>
+    <path fill="#0C6E6A" transform="translate(4 158) scale(0.092 -0.092)" d="M729 464V286H326L313 204H766V0H40L95 375L40 750H761V546H313L326 464Z"/>
+    <path fill="#0C6E6A" transform="translate(71.704 158) scale(0.092 -0.092)" d="M612 0 310 469V0H60V750H393L685 297V750H935V0Z"/>
+  </g>
+</svg>
+    <span aria-hidden="true">←</span> <span id="return">К практике</span><span class="short">Назад</span></button>
+    <h1>Свет между рядами</h1>
+    <button id="about"><span aria-hidden="true">?</span> <span class="wide">Как устроен опыт</span></button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="lead">
+    <div><p class="kicker">Светотехника · Учебный опыт</p>
+    <h2>Можно ли осветить край, не добавляя приборов?</h2></div>
+    <button id="reset"><span aria-hidden="true">↺</span> Сначала</button>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <div class="workspace">
+    <section class="visual" aria-label="Схемы освещения">
+      <div id="stage">
+        <div id="hall"></div>
+        <div class="tools" role="group" aria-label="Вид">
+          <button data-view="a" aria-pressed="false">Сцена A</button>
+          <button data-view="b" aria-pressed="true">Сцена B</button>
+          <button data-view="maps" aria-pressed="false">Карты</button>
+        </div>
+        <div class="caption"><span>Склад · 24 × 18 м</span><span>Навес · 12 × 18 м</span></div>
+      </div>
+      <div id="plans">
+        <div id="mapReading" aria-hidden="true"></div>
+        <div class="pair">
+          <figure><figcaption>A · Исходная <span>ряд на 11,5 м</span></figcaption>
+            <canvas id="a" width="720" height="360" tabindex="0" aria-label="Карта A. Нажмите на точку или используйте стрелки" role="application"></canvas>
+          </figure>
+          <figure><figcaption>B · Опыт <span id="bRow"></span></figcaption>
+            <canvas id="b" width="720" height="360" tabindex="0" aria-label="Карта B. Нажмите на точку или используйте стрелки" role="application"></canvas>
+          </figure>
+        </div>
+        <div class="scale" aria-label="Шкала освещённости в люксах"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500+</span><span>лк</span></div>
+        <div class="hint">Выберите точку на карте касанием или стрелками. Линия отделяет навес справа.</div>
+      </div>
+    </section>
+    <aside>
+      <section class="results">
+        <div class="point" aria-live="polite" aria-atomic="true">
+          <div><strong id="place"></strong> <span id="xy"></span></div>
+          <div class="reading"><span id="old"></span><span aria-hidden="true">→</span><strong id="now"></strong> <span id="delta"></span></div>
+        </div>
+        <table>
+          <thead><tr><th>Обе зоны</th><th>A</th><th>B</th></tr></thead>
+          <tbody>
+            <tr><th>Минимум, лк</th><td></td><td></td></tr>
+            <tr><th>Среднее, лк</th><td></td><td></td></tr>
+            <tr><th>Мин. / среднее</th><td></td><td></td></tr>
+            <tr><th>Установлено, кВт</th><td></td><td></td></tr>
+            <tr><th>За 8 ч, кВт·ч</th><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <div class="find"><span>Показать минимум</span><button data-min="a">В A</button><button data-min="b">В B</button></div>
+        <p class="note">Только прямой свет на полу. Без отражений и дневного света. Соответствие нормам не проверяется.</p>
+      </section>
+      <section class="settings" aria-label="Параметры схемы B">
+        <div class="settings-title"><h3>Изменить B</h3><button id="copy">Повторить A</button></div>
+        <div class="slider">
+          <label for="row">Второй ряд от задней стены</label><output for="row" id="rowValue"></output>
+          <input type="range" min="9.5" max="16.5" step="0.5" id="row" value="13.5">
+          <div class="ticks"><span>9,5 м</span><span>16,5 м</span></div>
+        </div>
+        <div class="other">
+          <div class="slider">
+            <label for="height">Высота над полом</label><output id="heightValue" for="height"></output>
+            <input type="range" min="6" max="12" step="0.5" id="height" value="9">
+            <div class="ticks"><span>6 м</span><span>12 м</span></div>
+          </div>
+          <div class="choice"><label for="count">На ряд склада</label><select id="count"><option value="2">2 шт. · шаг 12 м</option><option value="3" selected>3 шт. · шаг 8 м</option><option value="4">4 шт. · шаг 6 м</option></select></div>
+          <div class="choice"><label for="beam">Оптика HCY</label><select id="beam"><option value="90">90° · широкая</option><option value="60">60° · узкая</option></select></div>
+          <div class="choice"><span id="installed"></span><button id="on" role="switch" aria-label="Свет в B" aria-checked="true"></button></div>
+          <p class="note" id="spec"></p>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <p id="conclusion" aria-live="polite"></p>
+  <p class="fine">Сетка 0,5 м · 2 592 точки на полу. Кривая силы света приближённая. Поток вниз по ней выше паспортного на 4,6% при 90° и на 6,9% при 60°.</p>
+</main>
+<dialog aria-labelledby="help-title">
+  <div class="settings-title"><h2 id="help-title">Как устроен опыт</h2><button id="dismiss" aria-label="Закрыть">×</button></div>
+  <h3>Сначала сдвиньте ряд</h3>
+  <p>Нажмите «Повторить A». Затем передвиньте оранжевый ряд с 11,5 на 13,5 м. Сравните минимум и среднее. Найдите точку у ближнего края и проверьте, что изменилось между рядами.</p>
+  <p>A остаётся исходной. Два ряда на 4,5 и 11,5 м, в каждом три прибора на складе и один под навесом. Высота 9 м, оптика 90°. В B меняются оба участка второго ряда. Первый ряд остаётся на 4,5 м. Высота и оптика относятся ко всем приборам B.</p>
+  <h3>Как читать карты</h3>
+  <p>Начало координат в левом верхнем углу плана. X идёт вправо, Y к переднему краю. Белые кружки с тёмным ободком обозначают приборы, прицел отмечает точку на полу. В обоих вариантах одинаковые ячейки и шкала. Значения от 500 лк показаны одним цветом. Объёмный вид условный, конусы не задают границу света.</p>
+  <h3>От силы света к люксам</h3>
+  <p>Для каждого прибора берём силу света I в канделах под углом к вертикали. Вклад в освещённость пола E = I × cos(θ) / d², где d — расстояние до точки в метрах. Складываем вклады внутри своей зоны. Стена между складом и навесом непрозрачна, на рисунке она показана в разрезе.</p>
+  <p>Минимум и среднее относятся к центрам ячеек обеих зон. У самой стены и между точками значения могут отличаться. Отношение минимума к среднему характеризует равномерность на этой сетке. При выключенном свете оно не определено.</p>
+  <h3>Мощность и энергия</h3>
+  <p>HCY2438L8CST-UN3-DIM-BST, 3500 К. Установленная мощность по 240 Вт на прибор сохраняется и при отключении. Энергия за 8 часов оценена по мощности из таблиц фотометрии при постоянном включении. Это 236 Вт для 90° и 230 Вт для 60°. В отключённой цепи расход принят нулевым.</p>
+  <p>Кривые усреднены по азимуту, между углами принята линейная зависимость. Оптический центр условно в центре светящей поверхности. Другие препятствия, старение и загрязнение исключены. Предварительный опыт не проверяет ослеплённость, рабочее или аварийное освещение и не заменяет проект.</p>
+  <p>В паспорте Signify нужна версия 11/26 на пяти страницах. На с. 5 сила света по оси составляет 31 083 кд для 60° и 18 702 кд для 90°. По той же ссылке может открыться старая версия 01/21 на трёх страницах.</p>
+  <p><a target="_blank" rel="noopener noreferrer" href="https://www.signify.com/api/assets/v1/file/Signify/content/609085cba6a447b6afdaac3401434ac6/HCY_LED_high_bay.pdf#page=5">Signify HCY, 11/26, с. 4–5</a> · <a target="_blank" rel="noopener noreferrer" href="https://cie.co.at/eilvterm/17-25-104">CIE S 017:2020, 17-25-104</a></p>
+</dialog>
+<script id="photometry">
+const Lighting = (() => {
+  'use strict';
+  // Signify HCY 11/26, p. 5. Azimuthal means in absolute cd, 3500 K.
+  const angles = [0,5,15,25,35,45,55,65,75,85,90];
+  const profile = {
+    60: { watts:230, cd:[31083,31085.875,27769.375,19951.5,13577.375,7082.75,3405.375,1614.625,692,124.875,24.125] },
+    90: { watts:236, cd:[18702,18695.625,18402.125,17462.875,14993.375,8576.125,4094.75,1874.5,750.625,112.25,20.125] }
+  };
+  const base = Object.freeze({row:11.5, h:9, count:3, beam:90, on:true});
+  function direct(beam, h, radius) {
+    const cd = profile[beam].cd;
+    const angle = Math.atan2(radius,h)*180/Math.PI;
+    let i = 1;
+    while (angles[i] < angle) i++;
+    const fraction = (angle-angles[i-1])/(angles[i]-angles[i-1]);
+    const intensity = cd[i-1] + (cd[i]-cd[i-1])*fraction;
+    const d2 = radius*radius+h*h;
+    return intensity*h/(d2*Math.sqrt(d2));
+  }
+  function valid({ row, h, count, beam, on }) {
+    const half = (n,min,max) => Number.isFinite(n) && Number.isInteger(2*n) && n>=min && n<=max;
+    return half(row,9.5,16.5) && half(h,6,12) && [2,3,4].includes(count)
+      && [60,90].includes(beam) && typeof on === 'boolean';
+  }
+  function calculate(params) {
+    if (!valid(params)) throw new RangeError('Проверьте параметры светильников.');
+    const {row,h,count,beam,on} = params;
+    const lamps = [];
+    for (const y of [4.5,row]) {
+      for (let j=0;j<count;j++) lamps.push({x:(j+0.5)*24/count,y});
+      lamps.push({x:30,y});
+    }
+    const grid = new Float64Array(72*36);
+    let sum = 0, darkest = 0;
+    if (on) {
+      for (let i=0;i<grid.length;i++) {
+        const x = (i%72)*0.5+0.25, y = Math.floor(i/72)*0.5+0.25;
+        for (const lamp of lamps) {
+          if ((x<24) !== (lamp.x<24)) continue;
+          grid[i] += direct(beam, h, Math.hypot(x-lamp.x,y-lamp.y));
+        }
+        if (grid[i]<grid[darkest]) darkest=i;
+        sum += grid[i];
+      }
+    }
+    if (!Number.isFinite(sum)) throw new Error('Не удалось рассчитать освещённость.');
+    const min = grid[darkest], mean = sum/grid.length;
+    return {grid, lamps, min, mean, darkest, ratio:mean ? min/mean : null,
+      kw:lamps.length*240/1000, energy:on ? lamps.length*profile[beam].watts*8/1000 : 0};
+  }
+  return {base, valid, profile, direct, calculate};
+})();
+</script>
+<script id="drawing">
+const Workshop = (() => {
+  'use strict';
+  // The floor and the elevation share one oblique projection.
+  const project = (x,y,z=0) => [214+22*x-10*y,260+4.5*x+10*y-17*z];
+  const floor = 'matrix(22 4.5 -10 10 214 260)';
+  const series = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+  function frame() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="640" viewBox="0 0 1040 640" role="img" aria-labelledby="scene-title">
+    <title id="scene-title">Склад слева и открытый навес справа. Два ряда подвесных светильников над полом</title>
+    <defs>
+      <linearGradient id="night" x2=".35" y2="1"><stop stop-color="#1f4157"/><stop offset="1" stop-color="#071729"/></linearGradient>
+      <linearGradient id="steel"><stop stop-color="#485f74"/><stop offset=".27" stop-color="#bdd2d9"/><stop offset=".46" stop-color="#86a3b2"/><stop offset=".48" stop-color="#3e6176"/><stop offset="1" stop-color="#19394e"/></linearGradient>
+      <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#506b7d"/><stop offset=".55" stop-color="#304c62"/><stop offset="1" stop-color="#192c42"/></linearGradient>
+      <linearGradient id="glass" x2=".15" y2="1"><stop stop-color="#376580"/><stop offset="1" stop-color="#99c6ce"/></linearGradient>
+      <linearGradient id="cone" x2="0" y2="1"><stop stop-color="#fffcde" stop-opacity=".68"/><stop offset=".25" stop-color="#fff5c5" stop-opacity=".28"/><stop offset="1" stop-color="#ffecb6" stop-opacity=".015"/></linearGradient>
+      <radialGradient id="pool"><stop stop-color="#fffaac"/><stop offset=".42" stop-color="#f6b85a" stop-opacity=".9"/><stop offset=".72" stop-color="#69c8ae" stop-opacity=".72"/><stop offset="1" stop-color="#20859c" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glare"><stop stop-color="#fffcdf"/><stop offset=".32" stop-color="#fff6bb" stop-opacity=".6"/><stop offset="1" stop-color="#fed576" stop-opacity="0"/></radialGradient>
+      <pattern id="mesh" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#94c2cd" opacity=".11"/></pattern>
+      <pattern id="rib" width="10" height="180" patternUnits="userSpaceOnUse"><path d="M0 0V180" stroke="#071526" stroke-width="4" opacity=".47"/><path d="M3 0V180" stroke="#c4d7e1" opacity=".36"/></pattern>
+      <pattern id="slats" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#253d4a"/><path d="M0 1H12" stroke="#617b89" stroke-width="2"/></pattern>
+      <pattern id="warning" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)"><rect width="16" height="16" fill="#122634"/><rect width="8" height="16" fill="#ffc461"/></pattern>
+      <g id="post">
+        <path d="M-13 0l10 -7 17 3 -9 8Z" fill="#162b3b" stroke="#9eafaf"/>
+        <rect x="-6" y="-231" width="12" height="230" fill="url(#steel)" stroke="#153149"/>
+        <path d="M-3 -221V-32" stroke="#c9d8de" opacity=".7"/>
+        <rect x="-7" y="-32" width="14" height="30" fill="url(#warning)" stroke="#2a3e4d"/>
+      </g>
+      <g id="lamp">
+        <ellipse cy="-6" rx="21" ry="8" fill="url(#steel)" stroke="#07192b" stroke-width="2"/>
+        <path d="M-15 -9L-9 -16H9L15 -9Q0 -4 -15 -9" fill="#203241" stroke="#89a7b2" stroke-width="1.5"/>
+        <path d="M-8 -11H8M-6 -14H6" stroke="#7d9096" stroke-width="1.5"/>
+        <ellipse rx="20" ry="7" fill="#586979" stroke="#102234" stroke-width="3"/>
+      </g>
+      <g id="light"><ellipse rx="56" ry="31" fill="url(#glare)"/><ellipse rx="19" ry="6" fill="#fffff0" stroke="#ffdd84" stroke-width="2"/></g>
+      <g id="bay">
+        <path d="M0 0H176V229H0Z" fill="url(#wall)"/><path d="M0 0H176V229H0Z" fill="url(#rib)"/>
+        <rect y="24" x="9" width="158" height="36" fill="url(#glass)" stroke="#142f41" stroke-width="5"/>
+        <path d="M10 42H166M48 24V60M88 24V60M128 24V60" stroke="#1b3a4b" stroke-width="3"/>
+        <rect x="29" y="120" width="118" height="109" fill="url(#slats)" stroke="#122837" stroke-width="7"/>
+        <path d="M29 227V120H147V227" fill="none" stroke="#d7a05a" stroke-width="3"/>
+        <path d="M46 154H69M77 154H100M108 154H131" stroke="#9fb8b9" stroke-width="9"/>
+        <path d="M0 8H176M0 72H176" stroke="#adc1c5" stroke-width="3"/>
+        <path d="M0 12H176M0 76H176" stroke="#172f40" stroke-width="5"/>
+      </g>
+      <g id="truss">
+        <path d="M0 0H264V21H0ZM0 21L22 0 44 21 66 0 88 21 110 0 132 21 154 0 176 21 198 0 220 21 242 0 264 21" fill="none" stroke="#698899" stroke-width="4"/>
+        <path d="M0 -2H264M0 19H264" stroke="#bed0d4" stroke-width="2"/>
+      </g>
+    </defs>
+    <rect width="1040" height="640" fill="url(#night)"/>
+    <rect width="1040" height="640" fill="url(#mesh)"/>
+    <g transform="${floor}">
+      <rect x="-5" y="-12" width="48" height="44" fill="none" stroke="#789daa" opacity=".28" stroke-width=".05" stroke-dasharray=".5 .45"/>
+      <path d="M-10 0H45M-10 18H45M0 -5V35M24 -5V35M36 -5V35" stroke="#82a9b5" opacity=".28" stroke-width=".06"/>
+      <rect x="-.6" y=".6" width="37" height="18.8" fill="#040b16" opacity=".65"/>
+    </g>
+    <path d="M34 440L826 602 1006 422V435L826 615 34 453Z" fill="#30485c" stroke="#08172a" stroke-width="2"/>
+    <path d="M826 602L1006 422V435L826 615Z" fill="#162939"/>
+    <g transform="matrix(1 .204545 0 1 214 31)">
+      ${series(3,i=>`<use href="#bay" x="${i*176}"/>`)}
+      <use href="#truss" x="528"/>
+      <path d="M-6 0H798" stroke="#91aeb9" stroke-width="8"/>
+      <path d="M-6 -4H798" stroke="#d7e2dd" stroke-width="2"/>
+      ${series(3,i=>`<g transform="translate(${i*176+71} 83)"><rect width="34" height="25" fill="#172f40"/><text x="17" y="19" text-anchor="middle" fill="#eed8ae" font-size="19" font-family="Arial" font-weight="bold">0${i+1}</text></g>`)}
+    </g>
+    <g transform="matrix(1 -1 0 1 34 211)">
+      <rect width="180" height="229" fill="url(#wall)"/><rect width="180" height="229" fill="url(#rib)"/>
+      <path d="M0 0H180M0 72H180M0 200H180M0 8L90 196 180 8M0 196L90 8 180 196" stroke="#859fad" stroke-width="4" fill="none"/>
+      <path d="M0 6H180M0 77H180" stroke="#0d273b" stroke-width="6"/>
+    </g>
+    <g transform="${floor}">
+      <rect width="36" height="18" fill="#1a536d"/>
+    </g>
+    <image id="field" x="0" y="0" width="36" height="18" transform="${floor}" preserveAspectRatio="none"/>
+    <g transform="${floor}" fill="none">
+      <path d="${series(17,i=>'M'+(2*i+2)+' 0V18')}${series(8,i=>'M0 '+(2*i+2)+'H36')}" stroke="#143442" opacity=".31" stroke-width=".044"/>
+      <rect width="36" height="18" stroke="#bbe3dd" stroke-width=".11"/>
+      <path d="M.8 8H23.2M.8 10H23.2M25 8H35M25 10H35" stroke="#fffddd" opacity=".75" stroke-width=".08" stroke-dasharray=".7 .45"/>
+      <path d="M24 0V18" stroke="#143040" stroke-width=".24"/>
+      <path d="M24 0V18" stroke="#d8ece7" stroke-width=".12" stroke-dasharray=".5 .25"/>
+      <path d="M1.5 16.8H22.5M25.5 16.8H34.5" stroke="#fff6d3" stroke-width=".1"/>
+      <path d="M1 9H3L2.4 8.5M3 9L2.4 9.5M25.5 9H27.5L26.9 8.5M27.5 9L26.9 9.5" stroke="#fff8c8" stroke-width=".15"/>
+    </g>
+    ${[[0,0],[8,0],[16,0],[24,0],[36,0],[0,9],[0,18]].map(([x,y])=>`<use href="#post" transform="translate(${project(x,y)})"/>`).join('')}
+    <g transform="matrix(1 -1 0 1 826 373)">
+      <path d="M0 0H180V21H0ZM0 21L30 0 60 21 90 0 120 21 150 0 180 21" fill="none" stroke="#7997a5" stroke-width="4"/>
+      <path d="M0 -2H180" stroke="#c7d8dc" stroke-width="3"/>
+    </g>
+    <g transform="matrix(1 -1 0 1 562 319)" opacity=".58">
+      <path d="M0 0H180V229H0Z" fill="#3a566a" fill-opacity=".31" stroke="#b7d3d6" stroke-width="3" stroke-dasharray="9 6"/>
+      <path d="M0 0H180" stroke="#c8d9df" stroke-width="6"/>
+    </g>
+    <g id="rig"></g>
+    <use href="#post" transform="translate(562 548)"/><use href="#post" transform="translate(826 602)"/>
+    <path d="M562 319L826 373" stroke="#bfd0dc" stroke-width="5" opacity=".72"/>
+    <g id="probe" fill="none" stroke="#0b1f33" stroke-width="7"><ellipse rx="16" ry="10" stroke="#fff" stroke-width="10"/><ellipse rx="16" ry="10" stroke-width="5"/><circle r="3" fill="#fff" stroke-width="2"/></g>
+    </svg>`;
+  }
+
+  function mount(svg) {
+    const rig = svg.querySelector('#rig');
+    rig.innerHTML = series(2,r=>`<g>
+      <path stroke="#142836" stroke-width="9"/><path stroke="${r?'#ff8538':'#bdd1d9'}" stroke-width="5"/>
+      ${series(5,()=>`<g><path stroke="#102837" stroke-width="4"/><path stroke="#a2bac3" stroke-width="1.4"/><path fill="url(#cone)"/><use href="#lamp"/><use href="#light"/></g>`)}
+    </g>`);
+    const set = (el,d) => el.setAttribute('d',d);
+    function place(params,result) {
+      for (let r=0;r<2;r++) {
+        const row = rig.children[r], y = r ? params.row : 4.5;
+        const line='M'+project(0,y,13.5)+'L'+project(36,y,13.5);
+        set(row.children[0],line);
+        set(row.children[1],line);
+        for(let k=0;k<5;k++) {
+          const group = row.children[k+2];
+          group.setAttribute('display',k<=params.count?'inline':'none');
+          if (k>params.count) continue;
+          const {x} = result.lamps[r*(params.count+1)+k];
+          const drop = 17*params.h;
+          const width = drop*(params.beam===90 ? .68 : .43);
+          group.setAttribute('transform','translate('+project(x,y,params.h)+')');
+          const cable='M0 -15V'+(drop-229.5);
+          set(group.children[0],cable);
+          set(group.children[1],cable);
+          set(group.children[2],`M-16 0L-${width} ${drop}Q0 ${drop+19} ${width} ${drop}L16 0Z`);
+          for(const i of [2,4]) group.children[i].setAttribute('display',params.on?'inline':'none');
+        }
+      }
+    }
+    return place;
+  }
+  return {frame, mount, project};
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const channel = 'teen-practice-v12';
+  const cfg = window.TEEN_PRACTICE_EMBED;
+  const embedded = window.parent !== window && cfg?.channel === channel;
+  const storageKey = 'teen-lighting-v1';
+  const listeners = new AbortController();
+  const listen = (node,type,fn) => node.addEventListener(type,fn,{signal:listeners.signal});
+  const send = type => {
+    if (embedded) window.parent.postMessage({channel,type,task:'lighting',index:0},'*');
+  };
+  if (embedded && cfg.task !== 'lighting') {
+    send('close');
+    return;
+  }
+  const label = embedded && typeof cfg.returnLabel==='string' && cfg.returnLabel.trim() ?
+    cfg.returnLabel.trim().slice(0,60) : 'К практике';
+  $('return').textContent = label;
+  $('back').setAttribute('aria-label',label);
+  $('about').setAttribute('aria-label','Как устроен опыт');
+  const start = { ...Lighting.base, row:13.5 };
+  const initialPoint = 34*72+24;
+  let params = {...start}, selected = initialPoint, view = 'b';
+  let disposed = false, pending = false, savedResult = null;
+  const validPoint = n => Number.isInteger(n) && n>=0 && n<72*36;
+  try {
+    const cache = JSON.parse(localStorage.getItem(storageKey));
+    if (cache?.params && Lighting.valid(cache.params) && validPoint(cache.selected)) {
+      const {row,h,beam,count,on} = cache.params;
+      params = {row,h,beam,count,on};
+      selected = cache.selected;
+    }
+  } catch { /* Storage is optional. */ }
+  function save() {
+    if (!pending || !savedResult) return;
+    try {
+      localStorage.setItem(storageKey,JSON.stringify({params,selected}));
+      pending = false;
+    } catch { /* Keep the in-memory model usable. */ }
+  }
+  function dispose() {
+    if (disposed) return;
+    save();
+    disposed = true;
+    listeners.abort();
+    $('help-title').closest('dialog').close();
+    document.body.inert = true;
+    document.querySelectorAll('button,select,input').forEach(el => el.disabled = true);
+    document.getAnimations().forEach(item => item.cancel());
+  }
+  window.TEEN_PRACTICE_HOST = Object.freeze({dispose});
+  function close() {
+    if (embedded) { dispose(); send('close'); }
+    else if (/^https?:/.test(location.protocol)) location.assign('/practice/');
+    else history.back();
+  }
+  if (embedded) listen(window,'message',e => {
+    const msg = e.data;
+    if (e.source !== window.parent || !msg || typeof msg!=='object' ||
+        msg.channel!==channel || msg.type!=='dispose' ||
+        ('task' in msg && msg.task!=='lighting') || ('index' in msg && msg.index!==0)) return;
+    dispose();
+    send('disposed');
+  });
+  listen(window,'pagehide',event => { if (event.persisted) save(); else dispose(); });
+  listen(document,'visibilitychange',() => { if (document.hidden) save(); });
+  listen($('back'),'click',close);
+  const help = document.querySelector('dialog');
+  listen($('about'),'click',()=>help.showModal());
+  listen($('dismiss'),'click',()=>help.close());
+  listen(document,'keydown',e=>{
+    if (e.key==='Escape' && !e.repeat && !help.open && embedded) {
+      e.preventDefault();
+      close();
+    }
+  });
+
+  const palette = [[16,33,62],[34,110,152],[49,174,170],[168,217,147],[246,188,89],[255,239,179]];
+  // Each pixel represents a single cell centre. Never blend across the wall.
+  function heat(grid) {
+    const sheet = document.createElement('canvas');
+    sheet.width = 72;
+    sheet.height = 36;
+    const ctx = sheet.getContext('2d');
+    const data = ctx.createImageData(72,36);
+    grid.forEach((v,i)=>{
+      const t = Math.min(5,v/100), j = Math.min(4,Math.floor(t));
+      for (let k=0;k<3;k++) data.data[i*4+k] = palette[j][k]+(palette[j+1][k]-palette[j][k])*(t-j);
+      data.data[i*4+3] = 255;
+    });
+    ctx.putImageData(data,0,0);
+    return {sheet,url:sheet.toDataURL()};
+  }
+  const format = (n,d=1) => n===null ? '—' : n.toFixed(d).replace('.',',');
+  const diff = n => (n>0 ? '+' : '') + format(n) + ' лк';
+  const cell = i => [(i%72)*.5+.25,Math.floor(i/72)*.5+.25];
+  const context = {a:$('a').getContext('2d'), b:$('b').getContext('2d')};
+  function drawMap(id,model,point) {
+    const ctx = context[id];
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(model.field.sheet,0,0,720,360);
+    const line = (x,y,x2,y2,color,w) => {
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2);
+      ctx.strokeStyle=color; ctx.lineWidth=w; ctx.stroke();
+    };
+    for (let x=40;x<720;x+=40) line(x,0,x,360,'#06203930',1.5);
+    for (let y=40;y<360;y+=40) line(0,y,720,y,'#06203930',1.5);
+    line(480,0,480,360,'#0b1f33',9);
+    line(480,0,480,360,'#e6ece6',3);
+    const rowY = model.params.row*20;
+    ctx.setLineDash([12,8]);
+    line(0,rowY,720,rowY,'#142733',5);
+    line(0,rowY,720,rowY,'#ff8538',3);
+    ctx.setLineDash([]);
+    function circle(x,y,r,stroke,w,fill) {
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+      if (fill) {ctx.fillStyle=fill; ctx.fill();}
+      ctx.strokeStyle=stroke; ctx.lineWidth=w; ctx.stroke();
+    }
+    for (const {x,y} of model.lamps) circle(x*20,y*20,8,'#0b1f33',4,model.params.on?'#fff':'#627688');
+    const [x,y] = cell(point).map(v=>v*20);
+    for (const [color,w] of [['#fff',8],['#0b1f33',4]]) {
+      circle(x,y,16,color,w);
+      line(x-24,y,x-8,y,color,w); line(x+8,y,x+24,y,color,w);
+      line(x,y-24,x,y-8,color,w); line(x,y+8,x,y+24,color,w);
+    }
+  }
+
+  $('hall').innerHTML = Workshop.frame();
+  const scene = $('hall').firstElementChild;
+  const place = Workshop.mount(scene);
+  const viewButtons = document.querySelectorAll('[data-view]');
+  const narrow = matchMedia('(max-width:760px)');
+  listen(narrow,'change',()=>{if (!narrow.matches && view==='maps') switchView('b');});
+  function switchView(next) {
+    view = next;
+    document.querySelector('.visual').classList.toggle('maps',view==='maps');
+    viewButtons.forEach(b=>b.setAttribute('aria-pressed',String(view===b.dataset.view)));
+    const model = view==='a' ? original : savedResult;
+    if (!model || !savedResult) return;
+    place(model.params,model);
+    $('field').setAttribute('href',model.field.url);
+    $('scene-title').textContent = 'Схема '+(view==='a'?'A':'B')+'. Склад слева, навес справа. '+
+      model.lamps.length+' приборов, высота '+format(model.params.h)+' м, второй ряд на '+format(model.params.row)+' м.';
+  }
+  function inspect(i) {
+    if (!savedResult || !validPoint(i)) return;
+    selected = i;
+    const [x,y] = cell(i);
+    $('place').textContent = x<24?'Склад':'Навес';
+    $('xy').textContent = 'X '+format(x,2)+' м · Y '+format(y,2)+' м';
+    $('probe').setAttribute('transform','translate('+Workshop.project(x,y)+')');
+    const before = original.grid[i], after = savedResult.grid[i];
+    $('old').textContent = 'A '+format(before);
+    $('now').textContent = 'B '+format(after)+' лк';
+    $('delta').textContent = diff(after-before);
+    $('mapReading').textContent = $('place').textContent+' · A '+format(before)+' → B '+format(after)+' лк';
+    drawMap('a',original,i);
+    drawMap('b',savedResult,i);
+  }
+
+  function solve(p) {
+    const model = Lighting.calculate(p);
+    return {...model,params:p,field:heat(model.grid)};
+  }
+  let original;
+  const cells = document.querySelectorAll('tbody td');
+  const minimums = document.querySelectorAll('[data-min]');
+  function render() {
+    try {
+      original ??= solve(Lighting.base);
+      savedResult = solve(params);
+      $('error').hidden = true;
+      document.querySelector('.visual').hidden = false;
+      document.querySelector('.results').hidden = false;
+      $('row').value = params.row;
+      $('height').value = params.h;
+      $('count').value = params.count;
+      $('beam').value = params.beam;
+      $('rowValue').textContent = format(params.row)+' м';
+      $('heightValue').textContent = format(params.h)+' м';
+      $('bRow').textContent = 'ряд на '+format(params.row)+' м';
+      $('on').setAttribute('aria-checked',String(params.on));
+      $('on').textContent = params.on ? 'Свет вкл.' : 'Свет выкл.';
+      $('installed').textContent = savedResult.lamps.length+' × 240 Вт';
+      $('spec').textContent = 'Под навесом ещё по одному прибору в ряду. Для расхода B принято '+
+        (params.on ? Lighting.profile[params.beam].watts : 0)+' Вт на прибор.';
+      [original,savedResult].forEach((m,j)=>{
+        [m.min,m.mean,m.ratio,m.kw,m.energy].forEach((v,i)=>{
+          cells[2*i+j].textContent = format(v,[1,1,2,2,3][i]);
+        });
+      });
+      minimums[1].disabled = !params.on;
+      const same = Object.keys(Lighting.base).every(k=>params[k]===Lighting.base[k]);
+      const deltaKW = savedResult.kw-original.kw;
+      $('conclusion').textContent = !params.on ?
+        'Цепь B отключена. При нулевой средней освещённости равномерность не определена. Приборы остаются на месте.' :
+        same ? 'Схемы совпадают. Сдвиньте второй ряд к переднему краю и проследите за минимумом.' :
+        'В B минимум изменился на '+diff(savedResult.min-original.min)+', среднее на '+diff(savedResult.mean-original.mean)+'. '+
+        (deltaKW===0 ? 'Установленная мощность та же.' : 'Разница в установленной мощности '+(deltaKW>0?'+':'')+format(deltaKW,2)+' кВт.');
+      switchView(view);
+      inspect(selected);
+    } catch (err) {
+      savedResult = null;
+      document.querySelector('.visual').hidden = true;
+      document.querySelector('.results').hidden = true;
+      for (const el of [...cells,$('conclusion'),$('spec'),$('rowValue'),$('heightValue'),$('installed'),$('now'),$('old'),$('delta')]) el.textContent = '';
+      $('error').hidden = false;
+      $('error').textContent = (Lighting.valid(params) ? 'Не удалось построить карту.' : 'Проверьте параметры светильников.')+' Нажмите «Сначала».';
+    }
+  }
+  function change(next) {
+    params = next;
+    if (view==='a') view='b';
+    pending = true;
+    render();
+  }
+  for (const button of viewButtons) listen(button,'click',()=>switchView(button.dataset.view));
+  for (const [id,key] of [['row','row'],['height','h'],['count','count'],['beam','beam']]) {
+    listen($(id),'input',e=>change({...params,[key]:Number(e.target.value)}));
+    listen($(id),'change',save);
+  }
+  listen($('on'),'click',()=>{change({...params,on:!params.on}); save();});
+  listen($('copy'),'click',()=>{change({...Lighting.base}); save();});
+  listen($('reset'),'click',()=>{
+    selected = initialPoint;
+    view='b';
+    change({...start});
+    save();
+  });
+  function choose(i) {
+    inspect(i);
+    pending = true;
+    save();
+  }
+  minimums.forEach(b=>listen(b,'click',()=>{
+    const m = b.dataset.min==='a' ? original : savedResult;
+    if (m) choose(m.darkest);
+  }));
+  const clamp = (v,n) => Math.max(0,Math.min(v,n-1));
+  listen(scene,'click',e=>{
+    const p = new DOMPoint(e.clientX,e.clientY).matrixTransform($('field').getScreenCTM().inverse());
+    if (p.x>=0 && p.y>=0 && p.x<36 && p.y<18) choose(Math.floor(p.y*2)*72+Math.floor(p.x*2));
+  });
+  for (const id of ['a','b']) {
+    const canvas=$(id);
+    listen(canvas,'click',e=>{
+      const box=canvas.getBoundingClientRect();
+      const x=clamp(Math.floor((e.clientX-box.left)*72/box.width),72);
+      const y=clamp(Math.floor((e.clientY-box.top)*36/box.height),36);
+      choose(y*72+x);
+    });
+    listen(canvas,'keydown',e=>{
+      const direction = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if (!direction) return;
+      e.preventDefault();
+      const [dx,dy] = direction;
+      choose(clamp(Math.floor(selected/72)+dy,36)*72+clamp(selected%72+dx,72));
+    });
+  }
+  render();
+  send('ready');
+  // Only one condition exists. Correct an invalid initial index once.
+  if (embedded && cfg.index!==0) send('route');
+})();
+</script>
+</body>
+</html>

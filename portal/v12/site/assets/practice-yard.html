@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="teen-yard-v1">
+<title>Контейнерная площадка · Практика TE EN</title>
+<script id="yard-model">
+'use strict'
+const Yard=(()=>{
+  const g=9.81, arm=1.15, length=6.058, height=2.591
+  const limits=new Map([[2.2,45],[4.7,27],[7.2,13]])
+  const box=(i,m=10)=>({m,e:0,x:0,y:0,z:i*height,tier:i+1,length,width:2.438,height})
+  const initial=i=>i===0
+    ? {version:1,boxes:[box(0),box(1,13)],air:true,reach:4.7}
+    : {version:1,boxes:[box(0),box(1)],v:20,dir:1,mu:.35,span:12,sag:5}
+  const inside=(x,min,max)=>Number.isFinite(x)&&min<=x&&x<=max
+  function valid(i,s){
+    return !!s && s.version===1 && Array.isArray(s.boxes) && inside(s.boxes.length,1,2)
+      && Array.from(s.boxes).every((b,j)=>b && inside(b.m,3,30.48)&&inside(b.e,-.4,.4)
+        && Object.entries(box(j)).every(([k,v])=>k==='m'||k==='e'||b[k]===v))
+      && (i===0 ? typeof s.air==='boolean'&&limits.has(s.reach)
+        : i===1 && inside(s.v,0,50)&&[1,-1].includes(s.dir)&&inside(s.mu,.2,.6)
+          && inside(s.span,8,16)&&inside(s.sag,3,10))
+  }
+  function check(i,s){
+    if(!valid(i,s)) throw Error('Параметры вне учебной схемы. Восстановите исходный вариант.')
+  }
+  const placed=s=>s.boxes.slice(0,s.boxes.length-Number(s.air))
+  function transfer(a,b){
+    check(0,a)
+    check(1,b)
+    const boxes=placed(a).map((p,i)=>({...box(i,p.m),e:p.e}))
+    if(!boxes.length) throw Error('Сначала уложите первый контейнер.')
+    const copy={...b,boxes}
+    check(1,copy)
+    return copy
+  }
+  function balance(...terms){
+    if(!terms.every(x=>Math.abs(x)<1e-8)) throw Error('Нарушен баланс сил или моментов. Расчёт остановлен.')
+  }
+  const weight=list=>g*list.reduce((n,b)=>n+b.m,0)
+  const eccentric=list=>g*list.reduce((n,b)=>n+b.m*b.e,0)
+  function lift(s){
+    const {air,reach,boxes}=s, top=boxes.at(-1), limit=limits.get(reach)
+    const chart=top.e!==0?'offset':top.m>limit?'over':'within'
+    const load=air?top.m*g:0, moment=load*(reach+top.e)
+    // Equivalent rigid chassis, fixed CG. Assumed contact areas in m².
+    const rear=(65*g*3-moment)/6.5, front=65*g+load-rear
+    const list=placed(s), W=weight(list), M=eccentric(list)
+    const left=(W-M/arm)/2,right=W-left
+    const wheel=front/4,corner=Math.max(left,right)/2
+    balance(front+rear+W-65*g-weight(boxes),front*6.5-65*g*3.5-load*(reach+top.e+6.5),
+      (right-left)*arm-M)
+    if(rear<=0) throw Error('Нет двухопорного равновесия машины. Уменьшите вылет или массу.')
+    return {limit,chart,front,rear,moment,load,weight:W,wheel,corner,left,right,
+      wheelPressure:wheel/.20,cornerPressure:corner/.04,count:list.length}
+  }
+  function wind(s){
+    const {boxes,v,mu,dir,span,sag}=s, W=weight(boxes), h=height*boxes.length
+    const q=.0006*v*v, force=dir*q*1.2*length*h, moment=force*h/2+eccentric(boxes)
+    const difference=W*arm-Math.abs(moment), friction=mu*W
+    const contact=Math.abs(difference)<1e-10?'edge':difference<0?'lost':'both'
+    const slip=Math.abs(friction-Math.abs(force))<1e-10?'edge':friction<Math.abs(force)?'over':'below'
+    const left=contact==='lost'?null:Math.min(W,Math.max(0,(W-moment/arm)/2))
+    const right=left===null?null:W-left
+    if(left!==null) balance(left+right-W,(right-left)*arm-moment)
+    // Two equal edge cables. Prescribed sag along the resultant line load.
+    const w=dir*q*.5*2,net=w*2*span,dip=span*sag/100
+    const line=Math.hypot(w,.08),pull=line*span**2/(8*dip)
+    const transverse=w*span,vertical=.08*span,tension=Math.hypot(pull,line*span/2)
+    const baseMoment=4*Math.hypot(2*pull,transverse)
+    balance(2*transverse-net,pull*dip-line*span**2/8)
+    return {q,force,moment,contact,friction,slip,left,right,weight:W,
+      net,dip,pull,tension,transverse,vertical,baseMoment,dx:dip*w/line,dz:dip*.08/line}
+  }
+  function calculate(i,s){
+    check(i,s)
+    return i===0?lift(s):wind(s)
+  }
+  return {initial,valid,box,transfer,calculate}
+})()
+</script>
+<style>
+@font-face{font-family:Plex;src:url(/assets/fonts/ibm-plex-0.ttf);font-display:swap}
+@font-face{font-family:Plex;font-weight:600;src:url(/assets/fonts/ibm-plex-2.ttf);font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#0b1f33;--teal:#0c6e6a;--hot:#e85d04;--line:#ced6d6;--quiet:#4a6171}
+body{margin:0;background:#f6f3ec;color:var(--ink);font:1rem/1.35 Plex,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit;min-width:0;max-width:100%;accent-color:var(--teal)}
+button{min-height:42px;cursor:pointer;padding:7px 13px;border-radius:7px;border:1px solid var(--line);background:white;font-weight:600;line-height:1.15}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e8812f;outline-offset:2px}
+@media(hover:hover){button:enabled:hover{box-shadow:inset 0 0 0 2px #5aa29c}}
+header,.row,.pair,.tools,.modes{display:flex;align-items:center;gap:8px}
+.row,header{justify-content:space-between;flex-wrap:wrap}
+header{background:var(--ink);color:white;padding:10px 3vw}
+header button{background:none;border:none}
+#back{display:flex;align-items:center;gap:12px;padding-left:0}
+#back img{width:34px;filter:brightness(0) invert(1)}
+#back:after{content:attr(aria-label)}
+nav{display:flex;gap:4px}
+nav button{color:#d3e3eb}
+nav button[aria-pressed=true]{background:#263e53;color:white;box-shadow:inset 0 -3px var(--hot)}
+#book{border:1px solid #6c8193}
+main{width:min(1450px,95%);margin:clamp(14px,3vh,34px) auto}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.65rem,2.6vw,2.5rem);letter-spacing:-.04em;line-height:1.1}
+.title{margin-bottom:18px}
+small,.hint,.meta{color:var(--quiet);font-size:.875rem}
+.meta{text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--teal);font-size:.76rem}
+.modes{gap:0;background:#e6e6df;border-radius:9px;padding:4px}
+.modes button{background:transparent;border:0;color:var(--quiet);padding-inline:22px}
+.modes button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #13293c1f}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(335px,31%);gap:18px;align-items:start}
+.left,aside{border-radius:13px;background:white;border:1px solid var(--line);min-width:0;overflow:hidden}
+.left{position:sticky;top:8px}
+.viewport{background:#e5f0f1;position:relative}
+#scene{display:block;width:100%;height:clamp(305px,min(55vh,38vw),650px);touch-action:pan-y;user-select:none}
+#scene.zoom{touch-action:none;cursor:grab}
+.tools{position:absolute;left:12px;bottom:9px;gap:3px}
+.tools button{font-size:1.25rem;background:#fffffff2;min-width:40px;padding:4px;min-height:40px}
+#caption{position:absolute;top:14px;left:16px;background:#ffffffd9;padding:6px 11px;font-size:.86rem;border-radius:5px;max-width:76%;font-weight:600}
+#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:17px 0}
+.metric{padding:0 clamp(10px,1.7vw,26px);border-left:1px solid var(--line)}
+.metric:first-child{border:none}
+.metric strong{display:block;font-size:clamp(1.2rem,2.15vw,2.15rem);letter-spacing:-.03em}
+.metric em{font-style:normal;font-size:.9rem;font-weight:400}
+#status,#notice,#warning{padding:12px 18px;color:#164e50;background:#e2f2ee;border-left:4px solid var(--teal)}
+#status.bad,#warning,#notice{color:#87350d;background:#fff0df;border-color:var(--hot)}
+#notice:empty,#warning:empty{display:none}
+aside{padding:clamp(14px,1.55vw,25px)}
+h2{font-size:1.28rem;line-height:1.15}
+aside>div+div,.group{margin-top:14px}
+.pair>*{flex:1}
+.pair button[aria-pressed=true],.main{background:var(--teal);color:white;border-color:var(--teal)}
+#controls .row{gap:3px}
+label{font-weight:600;flex:1}
+input[type=number]{font-weight:600;background:#f8faf9;padding:6px;border:1px solid #a5b8bc;border-radius:6px;width:5.1em;text-align:right;font-size:1rem}
+input[type=number]:invalid{border-color:#c64500}
+input[type=range]{margin:0;width:100%;height:30px;display:block}
+fieldset{border:none;margin:0;min-width:0;padding:0}
+.sep{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.sub{background:#edf6f4;color:var(--teal);border:1px solid #adcfc9;width:100%}
+.link{border:0;color:var(--teal);padding:6px 2px;background:none}
+dialog{border:0;padding:24px;color:inherit;border-radius:14px;width:min(94%,600px);max-height:88dvh}
+dialog::backdrop{background:#0b1f3388}
+dialog p,dialog .pair,dialog h3{margin:14px 0 0}
+dialog a{color:var(--teal)}
+dialog .row{position:sticky;top:-24px;background:white;padding:5px 0}
+dl{margin:10px 0}
+dl div{display:flex;justify-content:space-between;gap:5px;border-bottom:1px solid var(--line);padding:6px 0}
+dd{margin:0;font-weight:600;text-align:right}
+@media(max-width:850px){
+main{max-width:680px}
+.work{display:block}
+.left{z-index:1;top:0}
+aside{margin-top:10px}
+#scene{height:clamp(168px,min(37svh,56vw),340px)}
+header{padding:4px 2%;gap:2px}
+#back:after{content:"Назад"}
+#back img{width:27px}
+#back{gap:6px}
+nav button,#book{padding:6px 9px}
+.title{margin-bottom:10px}
+#metrics{padding:9px 0}
+#status{padding:8px 12px;font-size:.9rem}
+.metric{padding:0 9px}
+.metric small{font-size:.8rem}
+.metric em{font-size:.76rem}
+#caption{top:5px;left:6px;font-size:.72rem;padding:3px 6px}
+.tools{bottom:4px;right:4px}
+.tools button{min-width:35px;min-height:35px}
+}
+@media(max-width:580px){
+main{margin:7px auto;width:100%}
+header{font-size:.86rem}
+#back:after{content:""}
+#back{padding:0 3px}
+nav button,#book{padding:4px 7px}
+#book{font-size:0}
+#book:after{content:"☆";font-size:1.38rem}
+.title{margin:0 8px 6px;gap:5px}
+.title h1{font-size:1.18rem}
+.title .meta{display:none}
+.modes{width:100%;padding:2px}
+.modes button{flex:1;font-size:.9rem;padding:5px;min-height:36px}
+.left,aside{border-radius:0;border-inline:none}
+aside{margin:0;padding:10px 12px 20px;border-top:0}
+aside>div+div,.group{margin-top:8px}
+#metrics{padding:7px 0}
+.metric strong{font-size:1.06rem}
+.metric{padding:0 6px}
+.metric small{display:block;font-size:.74rem}
+#status{font-size:.82rem;padding:6px 9px}
+#scene{height:min(32svh,54vw)}
+#caption{font-size:.66rem}
+#object{font-size:1.04rem}
+button{padding:7px;font-size:.94rem}
+#controls .pair{gap:4px}
+}
+@media(max-width:850px){
+.viewport{display:grid;grid-template-columns:1fr auto;align-items:center;background:#eff5f4}
+#scene{grid-column:1/-1;background:#d5e7ed}
+#caption,.tools{position:static;max-width:none;background:transparent}
+.tools{margin-right:4px}
+.tools button{min-width:37px;border-color:transparent}
+#caption{font-size:.76rem}
+}
+@media(max-width:580px){
+#scene{height:min(29svh,51vw)}
+.title h1{font-size:1.08rem}
+#status{padding:5px 8px}
+header button{min-height:36px}
+#metrics{padding:5px 0}
+}
+@media(min-width:851px) and (max-width:1100px){#caption{font-size:.74rem;max-width:35%}}
+@media(max-height:500px){.left{position:static}}
+</style>
+</head>
+<body>
+<header>
+<button id="back" data-act="back" aria-label="К практике"><img alt="" src="/assets/te-en.svg"><span>←</span></button>
+<nav aria-label="Опыты"><button data-act="case0">01 Укладка</button><button data-act="case1">02 Ветер</button></nav>
+<button id="book" data-act="book" aria-label="Мои решения">Мои решения</button>
+</header>
+<div id="warning" role="alert"></div>
+<main>
+<div class="row title">
+<div><div class="meta">Контейнерная площадка · Учебная модель</div><h1></h1></div>
+<div class="modes" aria-label="Объект проверки"></div>
+</div>
+<div class="work">
+<div class="left">
+<div class="viewport">
+<svg xmlns="http://www.w3.org/2000/svg" id="scene" viewBox="0 0 960 540" role="img" aria-labelledby="caption" tabindex="0"></svg>
+<div id="caption"></div>
+<div class="tools"><button data-act="out" aria-label="Отдалить">−</button><button data-act="fit" aria-label="Вся сцена">⛶</button><button data-act="in" aria-label="Приблизить">+</button></div>
+</div>
+<div id="metrics"></div>
+<div id="status" role="status"></div>
+</div>
+<aside>
+<div class="row"><h2 id="object"></h2><button class="link" data-act="reset">Сбросить</button></div>
+<div id="notice" role="alert"></div>
+<div id="controls"></div>
+<div id="actions"></div>
+<div class="row sep"><button class="link" data-act="info">Расчёт и источники ↗</button><button class="link" data-act="book">☆ Решения</button></div>
+<p class="hint">Учебная статика. Не используйте для работ на площадке.</p>
+</aside>
+</div>
+</main>
+<dialog aria-labelledby="panelTitle"><div class="row"><h2 id="panelTitle"></h2><button data-act="dismiss" aria-label="Закрыть">✕</button></div><div id="panel"></div></dialog>
+<script id="yard-art">
+const Art=(()=>{
+  const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+  const base=`<defs>
+  <linearGradient id="sky" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(1 520)"><stop stop-color="#d5e7ed"/><stop offset=".62" stop-color="#fcf9eb"/></linearGradient>
+  <linearGradient id="steel" x2=".2" y2="1"><stop stop-color="#546b7a"/><stop offset="1" stop-color="#122a40"/></linearGradient>
+  <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ffc558"/><stop offset="1" stop-color="#ee650a"/></linearGradient>
+  <linearGradient id="glass" x2=".6" y2="1"><stop stop-color="#bee1e8"/><stop offset="1" stop-color="#20445b"/></linearGradient>
+  <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 34V0H34" stroke="#507788" fill="none" opacity=".12"/></pattern>
+  <pattern id="stripe" width="20" height="22" patternUnits="userSpaceOnUse"><rect width="20" height="22" fill="#ffb535"/><path d="M-10 22L4 0H14L0 22M10 22L24 0H34L20 22" fill="#172939"/></pattern>
+  <pattern id="plate" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#bc4607" opacity=".5"/></pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#bf4006"/></marker>
+  <g id="tire">
+  <circle r="49" fill="#162435"/><circle r="46" stroke="#405163" stroke-width="6" stroke-dasharray="5 4"/>
+  <circle r="38" stroke="#435362" stroke-width="2" fill="#1c2936"/>
+  <circle r="29" fill="url(#steel)" stroke="#101e2a" stroke-width="4"/>
+  <circle r="22" stroke="#f1b13c" stroke-width="3" fill="#956027"/>
+  ${rep(10,i=>`<circle transform="rotate(${i*36})" cx="17" r="2.2" fill="#ffdc9b"/>`)}
+  <circle r="11" fill="url(#paint)" stroke="#392f22" stroke-width="2"/></g>
+  </defs>`
+  const environment=`<rect x="-960" y="-540" width="2880" height="1080" fill="url(#sky)"/>
+  <rect width="960" height="540" fill="url(#grid)"/>
+  <g fill="#a1b7bb" opacity=".5">
+  <path d="M0 323V251L102 212L205 251V286H270V261H390V219L480 183L592 218V274H800V241L884 210L960 234V334Z"/>
+  ${rep(38,i=>`<rect x="${i*26}" y="278" width="22" height="21" fill="#78949e"/>`)}
+  ${[54,310,873].map((x,i)=>`<g transform="translate(${x} ${i===1?161:103})"><path d="M0 231L2 12H6L9 231" fill="#607e89"/><path d="M-23 10H30M-17 0H24" stroke="#4d6977" stroke-width="3"/>${rep(5,j=>`<rect x="${j*11-23}" width="9" height="8" fill="#506b75"/>`)}</g>`).join('')}
+  </g>
+  <path d="M-960 314H1920V550H-960Z" fill="#d4ddd9"/>
+  <g stroke="#8fa2a5" opacity=".65" fill="none">
+  ${rep(12,i=>`<path d="M${180*i-290} 314l-530 226"/>`)}
+  <path d="M0 326H960M0 353H960M0 391H960M0 449H960M0 527H960"/>
+  </g>
+  <path d="M0 336H960M0 458H960" stroke="#fffdf0" stroke-width="5" stroke-dasharray="46 10"/>
+  <path d="M0 342H960M0 466H960" stroke="#deaa46" stroke-width="3"/>`
+  const num=n=>String(Math.round(n*100)/100).replace('.',',')
+  const tag=(x,y,t,dark=true)=>`<g transform="translate(${x} ${y})"><rect x="${-t.length*7-13}" y="-20" width="${t.length*14+26}" height="36" rx="5" fill="${dark?'#10283c':'#fffdf4'}"/><text y="6" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="${dark?'white':'#10283c'}">${t}</text></g>`
+  const arrow=(x,y,X,Y)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="#bf4006" stroke-width="6" marker-end="url(#arrow)"/>`
+  const crate=(x,y,b,hot)=>`<g transform="translate(${x-56} ${y-118})" stroke-linejoin="round">
+  <path d="M0 0L128 -51H240L112 0Z" fill="${hot?'#ffb454':'#75b9b3'}" stroke="#143248" stroke-width="2"/>
+  ${rep(12,i=>`<path d="M${9+i*10} ${-3-i*4}h104" stroke="#26374b" opacity=".23" stroke-width="2"/>`)}
+  <g transform="translate(112 0) skewY(-21.72)">
+  <rect width="128" height="118" fill="${hot?'#bd490f':'#10615e'}" stroke="#143248" stroke-width="3"/>
+  ${rep(14,i=>`<path d="M${6+i*9} 7v104" stroke="#081b29" opacity=".32" stroke-width="4"/><path d="M${8+i*9} 7v104" stroke="#fff9df" opacity=".3" stroke-width="2"/>`)}
+  <path d="M2 3H126M2 114H126" stroke="#fff4ce" opacity=".43" stroke-width="3"/>
+  ${tag(65,59,num(b.m)+' т',false)}</g>
+  <rect width="112" height="118" fill="${hot?'#f47823':'#318b89'}" stroke="#163043" stroke-width="3"/>
+  ${rep(2,i=>`<g transform="translate(${6+52*i} 6)"><rect width="48" height="106" stroke="#183548" stroke-width="2" fill="none"/>
+  ${rep(5,j=>`<path d="M4 ${9+j*19}h40v11H4Z" fill="#102335" opacity=".2"/>`)}
+  ${[10,36].map(x=>`<path d="M${x} 0V106" stroke="#293e49" stroke-width="5"/><path d="M${x} 0V106m0 -29h9" stroke="#efdcc2" stroke-width="2"/>`).join('')}</g>`)}
+  <g transform="translate(${56+b.e*46} 59)"><circle r="11" fill="#fff" stroke="#0b2035" stroke-width="2"/><path d="M0 -10A10 10 0 0 1 10 0H0V10A10 10 0 0 1 -10 0H0Z" fill="#0b2035"/></g>
+  </g>`
+  function truck(x,y){
+    const a=Math.atan2(y-243,x-139)*180/Math.PI,len=Math.hypot(y-243,x-139)
+    return `<path d="M28 435L169 373H570L433 443Z" fill="#254053" opacity=".21"/>
+    <use href="#tire" x="205" y="363"/><use href="#tire" x="459" y="366"/>
+    <g stroke="#112d45" stroke-width="3" stroke-linejoin="round">
+    <path d="M47 296L110 271H454L493 311V363L427 389H76Z" fill="url(#steel)"/>
+    <path d="M44 303H199L245 331H446L475 359L443 389H62L44 367Z" fill="url(#paint)"/>
+    <path d="M65 315H175L205 336H94Z" fill="#23364a"/>
+    <path d="M69 308L96 221H164L207 303Z" fill="url(#paint)"/>
+    <path d="M204 354H364V393H204Z" fill="url(#steel)"/>
+    ${rep(8,i=>`<path d="M${215+i*8} 362l-5 17" stroke="#a2b8bc"/>`)}
+    <path d="M46 344H84V359H46Z" fill="url(#stripe)"/>
+    <path d="M77 346L111 326H174L206 355M363 350L391 326H459L483 354" stroke-width="11" fill="none"/>
+    <path d="M141 316L${(x+139)/2} ${(y+243)/2}" stroke-width="17"/><path d="M141 316L${(x+139)/2} ${(y+243)/2}" stroke="#c1d0d0" stroke-width="8"/>
+    <g transform="translate(139 243) rotate(${a})">
+    <rect x="0" y="-14" width="${len}" height="28" fill="url(#steel)"/>
+    <rect x="-17" y="-21" width="${len*.66}" height="42" rx="7" fill="url(#paint)"/>
+    <path d="M14 -15H${len*.66-29}" stroke="#ffe3a0" stroke-width="4"/>
+    <rect x="${len*.66-39}" y="-24" width="26" height="48" fill="url(#stripe)"/>
+    <circle r="13" fill="#aabac0"/><circle r="6" fill="#143347"/>
+    </g>
+    <path d="M246 330V252L266 216H347L371 330Z" fill="#263e4d"/>
+    <path d="M255 296V251L272 226H308V296ZM315 226H341L356 296H315Z" fill="url(#glass)"/>
+    <path d="M261 271L290 226H302L261 289ZM321 253L338 228L342 241L321 272Z" fill="#f0ffff" opacity=".39" stroke="none"/>
+    <path d="M259 217H354M243 333H375" stroke="#142a3d" stroke-width="9"/>
+    <path d="M270 211V198H282V211" fill="#fb7d0e"/>
+    <path d="M276 345V392H324V345M276 358H324M276 376H324" stroke="#c7d5cf" fill="none"/>
+    <path d="M${x} ${y}l68 -27" stroke-width="24"/><path d="M${x+36} ${y-14}v45" stroke-width="19"/><path d="M${x+36} ${y-14}v45" stroke="#c4cdd1" stroke-width="10"/>
+    <g id="grip" transform="translate(${x} ${y+58})"><path d="M-53 -13L75 -64H180L53 -13Z" fill="#526674"/><path d="M53 -13L180 -64V-51L53 0Z" fill="#1a3044"/><rect x="-54" y="-14" width="108" height="14" fill="url(#stripe)"/></g></g>
+    <use href="#tire" x="134" y="387"/><use href="#tire" x="433" y="387"/>`
+  }
+  function cargo(s,r){
+    const x=433+s.reach*46, n=s.boxes.length, y=436-118*n, gap=s.air?58:0
+    const stack=s.boxes.map((b,j)=>crate(x,436-118*j-(j===n-1?gap:0),b,j===n-1)).join('')
+    return `<path d="M${x-58} 436l134 -54h154l-138 63Z" fill="#27475a" opacity=".26"/>
+    <g id="load">${stack}</g>${truck(x,y-116)}
+    ${r.count?[x-51,x+51].map(X=>arrow(X,404,X,458)).join(''):''}
+    ${arrow(134,387,134,420+r.rear/8)}${arrow(433,387,433,421+r.front/14)}
+    ${s.air?`<path d="M${x} ${y-gap+42}v-100L139 243L134 358M139 243L433 357" stroke="#fff6c0" stroke-width="5" stroke-dasharray="11 8" fill="none" class="flow"/>`:''}
+    <path d="M433 465v36m0 -12H${x}m0 -24v36" fill="none" stroke="#1a3141" stroke-width="2"/>
+    ${tag((433+x)/2,489,num(s.reach)+' м')}`
+  }
+  function plan(s,r){
+    // Plan, 52 px per metre. Front wheel group coordinates are schematic.
+    const x=450+52*s.reach
+    return `<rect x="-960" width="2880" height="540" fill="#d5dfdc"/>
+    <rect width="960" height="540" fill="url(#grid)"/>
+    <g stroke="#738991" stroke-width="2" fill="none">
+    ${rep(7,i=>`<path d="M${i*156} 0v540"/>`)}${rep(4,i=>`<path d="M0 ${i*156}h960"/>`)}
+    </g>
+    <rect width="156" height="156" x="312" y="156" fill="#fce4c5" stroke="#cd530a" stroke-width="3"/>
+    <path d="M112 270H450" stroke="#82939a" stroke-width="94"/>
+    <path d="M112 200V340M450 167V373M112 270H${x}" stroke="#142e41" stroke-width="8"/>
+    ${[207,333].map(y=>`<rect x="99" y="${y-10}" width="26" height="20" rx="4" fill="#162e41"/>`).join('')}
+    ${[171,195,345,369].map(y=>`<rect x="437" y="${y-10.4}" width="26" height="20.8" rx="2" stroke="#112f49" stroke-width="2" fill="#e85d04"/>`).join('')}
+    <rect x="${x-63.388}" y="112.492" width="126.776" height="315.016" stroke="#0a4b50" stroke-width="4" stroke-dasharray="${r.count?'none':'9 6'}" fill="#65a9a6" fill-opacity=".7"/>
+    ${rep(13,i=>`<path d="M${x-49} ${132+23*i}h98" stroke="#345f6b" stroke-width="5" opacity=".38"/>`)}
+    ${[x-59.8,x+59.8].map(X=>[118,422].map(Y=>`<rect x="${X-5.2}" y="${Y-5.2}" width="10.4" height="10.4" stroke="#142b3d" fill="${r.count?'#eb6106':'white'}" stroke-width="2"/>`).join('')).join('')}
+    ${tag(343,105,'Колесо')}${arrow(371,127,429,169)}
+    ${tag(x,65,r.count?'Опоры × 4':'Пусто')}
+    ${tag(279,270,'6,5 м')}${tag(x,270,num(r.count)+' яр.')}
+    ${tag(275,442,'Плита 3 × 3 м',false)}${tag(450+s.reach*26,474,num(s.reach)+' м',false)}
+    <path d="M450 455v29m0 -10H${x}m0 -19v29" stroke="#173049" stroke-width="3" fill="none"/>`
+  }
+  function gust(s,x,y,angle=0){
+    if(!s.v)return ''
+    const d=s.dir
+    return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${d} 1)">
+    ${rep(3,i=>`<g transform="translate(${-(i%2)*42} ${44*i})"><path d="M${-55-2*s.v} 0H-8" stroke="white" stroke-width="13" stroke-linecap="round"/>${arrow(-55-2*s.v,0,0,0)}</g>`)}
+    </g>`
+  }
+  function stack(s,r){
+    return `<g transform="translate(-130 -175) scale(1.38)">
+    <path d="M334 436l128 -51h154l-128 62Z" fill="#546c75" opacity=".45"/>
+    ${s.boxes.map((b,j)=>crate(388,436-118*j,b,j===s.boxes.length-1)).join('')}
+    ${r.left===null?'':[r.left,r.right].map((R,j)=>R>0?arrow(335+106*j,492,335+106*j,469-Math.min(58,65*R/r.weight)):'').join('')}
+    <path d="M388 157V470" stroke="#152f46" stroke-dasharray="6 6" stroke-width="2"/>
+    </g>
+    ${gust(s,s.dir>0?300:690,s.boxes.length===2?188:280)}
+    ${tag(811,91,s.v?num(s.v)+' м/с '+(s.dir===1?'→':'←'):'Штиль')}
+    ${tag(224,469,'Левая',false)}${tag(587,469,'Правая',false)}`
+  }
+  function net(s,r){
+    const L=s.span*39,x=480-L/2
+    const P=(u,h)=>[x+u*L+4*u*(1-u)*r.dx*19,440-u*66-h*41+4*u*(1-u)*(r.dz*41+r.dx*8)]
+    const line=h=>'M'+rep(33,i=>P(i/32,h).join(',')+' ')
+    return `<path d="M${x-42} 453l${L+71} -69l72 -4l${-L-46} 79Z" fill="#79939e" opacity=".36"/>
+    <path d="${line(6)} L${P(1,2)} ${rep(33,i=>P(1-i/32,2).join(',')+' ')}Z" fill="#5bada8" opacity=".44"/>
+    <g stroke="#275d6a" fill="none">
+    ${rep(47,i=>`<path d="M${P(i/46,6)}L${P(i/46,2)}"/>`)}
+    ${rep(17,i=>`<path d="${line(2+i/4)}"/>`)}
+    <path d="${line(2)} ${line(6)}" stroke="#c34907" stroke-width="6"/>
+    <path d="M${P(0,6)}L${P(1,6)}" stroke-width="2" stroke-dasharray="6 5"/>
+    </g>
+    ${[0,1].map(i=>`<g transform="translate(${P(i,0)})"><path d="M-34 5V-12L-15 -21H34V-1L12 9Z" fill="url(#steel)"/>
+    <path d="M-17 -10L-7 -266H6L16 -10Z" fill="url(#steel)" stroke="#112e42" stroke-width="3"/>
+    <path d="M-9 -16L-3 -260" stroke="#98acb0" stroke-width="4"/>
+    ${[82,246].map(h=>`<rect x="-15" y="${-h-8}" width="30" height="16" fill="url(#paint)" stroke="#263949"/><circle cy="${-h}" r="4" fill="#1a3644"/>`).join('')}
+    ${arrow(0,-251,i?-70:70,-251)}${tag(0,-302,i?'Б':'А')}
+    </g>`).join('')}
+    ${tag(480,94,num(s.span)+' м',false)}
+    ${gust(s,480+s.dir*50,226,24)}
+    ${tag(480,457,num(s.v)+' м/с')}`
+  }
+  const draw=(m,s,r)=>base+environment+[cargo,plan,stack,net][m](s,r)
+  return {draw}
+})()
+</script>
+<script>
+(()=>{
+'use strict'
+const $=s=>document.querySelector(s), scene=$('#scene'), dialog=$('dialog')
+const channel='teen-practice-v12', config=window.TEEN_PRACTICE_EMBED
+const embedded=parent!==window && config?.channel===channel && config.task==='yard'
+const direct=()=>location.hash.match(/^#\/yard\/([01])$/)?.[1]??new URLSearchParams(location.search).get('case')
+const start=embedded?config.index:direct()
+let index=start===1||(!embedded&&start==='1')?1:0, disposed=false
+const names=['Укладка контейнера','Ветер на площадке'], modes=['Машина','Покрытие','Штабель','Сетка и мачты']
+const views=[0,2], mode=()=>views[index]
+const abort=new AbortController()
+function listen(obj,event,fn){obj.addEventListener(event,fn,{signal:abort.signal})}
+const send=type=>{if(embedded)parent.postMessage({channel,type,task:'yard',index},'*')}
+const warn=t=>{$('#warning').textContent=t}
+const note=t=>{$('#notice').textContent=t}
+if(embedded&&typeof config.returnLabel==='string'&&config.returnLabel.trim())$('#back').ariaLabel=config.returnLabel.slice(0,80)
+if(start!=null&&start!==index&&(embedded||String(index)!==start))warn('Неизвестное условие. Открыта укладка.')
+const memory='Хранилище недоступно. Изменения останутся в памяти до закрытия или перезагрузки.'
+const key=(i,saved)=>'teen-yard-v1-'+(i?'wind':'lift')+(saved?'-saved':'')
+function read(i,saved=false){
+  const fallback=saved?null:Yard.initial(i)
+  let raw
+  try{raw=localStorage.getItem(key(i,saved))}catch{warn(memory);return fallback}
+  if(raw===null)return fallback
+  try{
+    const data=JSON.parse(raw)
+    if(Yard.valid(i,data))return data
+  }catch{}
+  warn('Данные опыта «'+names[i]+'» повреждены или устарели. '+(saved?'Снимок недоступен.':'Открыт исходный вариант.'))
+  return fallback
+}
+const states=[read(0),read(1)], snapshots=[read(0,true),read(1,true)]
+let windEdited=false
+function save(i,saved=false){
+  if(i===1)windEdited=true
+  const s=(saved?snapshots:states)[i]
+  if(!Yard.valid(i,s))return
+  try{localStorage.setItem(key(i,saved),JSON.stringify(s))}catch{warn(memory)}
+}
+const fmt=(x,d=2)=>x===null?'—':x!==0&&Math.abs(x)<.5*10**-d?(x<0?'−':'')+'< '+(10**-d).toFixed(d).replace('.',','):Number(x.toFixed(d)).toLocaleString('ru-RU',{maximumFractionDigits:d})
+const button=(act,label,on,cls='')=>`<button class="${cls}" data-act="${act}" ${on==null?'':'aria-pressed="'+on+'"'}>${label}</button>`
+const pair=(...parts)=>'<div class="pair">'+parts.join('')+'</div>'
+const field=(k,label,value,min,max,step)=>`<div class="group"><div class="row">
+  <label for="n-${k}">${label}</label><input type="number" id="n-${k}" data-k="${k}" value="${value}" min="${min}" max="${max}" step="any" required></div>
+  <input type="range" aria-label="${label}" data-k="${k}" min="${min}" max="${max}" value="${value}" step="${step}"></div>`
+const group=(label,content)=>`<div class="group"><p class="hint">${label}</p>${content}</div>`
+function controls(){
+  const s=states[index], n=s.boxes.length,b=s.boxes.at(-1)
+  $('h1').textContent=names[index]
+  document.title=names[index]+' · Практика TE EN'
+  document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
+  $('.modes').innerHTML=modes.map((m,i)=>i>>1===index?button('mode'+i,m,mode()===i):'').join('')
+  $('#object').textContent=['Ричстакер Toplift','Плита под колесом','Контейнеры','Пролёт А–Б'][mode()]
+  const tier=pair(button('one',index&&n===2?'Убрать верхний':'Один ярус',n===1),button('two','Два яруса',n===2))
+  const cargo=field('m',n===2?'Масса верхнего, т':'Масса груза, т',b.m,3,30.48,.01)
+  const stack=tier+field('e','Смещение ЦТ, м',b.e,-.4,.4,.01)+'<p class="hint">От центра '+(n===2?'верхнего':'контейнера')+' вдоль X. Плюс вправо.</p>'+
+    (n===2?field('lower','Масса нижнего, т',s.boxes[0].m,3,30.48,.01)+field('offset','ЦТ нижнего, м',s.boxes[0].e,-.4,.4,.01):'')
+  const air=pair(button('air','На весу',s.air),button('land','В штабеле',!s.air))
+  const breeze=field('v','Скорость ветра, м/с',s.v,0,50,.1)+pair(button('west','← Влево',s.dir===-1),button('east','Вправо →',s.dir===1))
+  $('#controls').innerHTML=index===0
+    ? air+cargo+group('От передней оси до центра груза',pair(...[2.2,4.7,7.2].map(d=>button('reach'+d,fmt(d)+' м',s.reach===d))))+
+      '<div class="group">'+button('copy','Проверить на ветру →',null,'sub')+'</div>'+group('Всего контейнеров с учётом груза',stack)
+    : breeze+(mode()===2?cargo+stack+field('mu','Коэффициент трения',s.mu,.2,.6,.01)
+      :field('span','Пролёт, м',s.span,8,16,.1)+field('sag','Провис, % пролёта',s.sag,3,10,.1)+
+      '<p class="hint">Оба троса имеют одинаковый провис по направлению суммарной нагрузки. Натяжение вычисляется автоматически.</p>')
+  $('#actions').innerHTML=index===1?button('case0','← Вернуться к укладке',null,'sub'):''
+}
+const chart=(s,r)=>r.chart==='offset'?'ЦТ смещён. Для проверки подъёма верните смещение к нулю.':
+  r.chart==='over'?'Масса выше табличного предела '+r.limit+' т.':'Предел по таблице для подъёма '+r.limit+' т.'
+const friction=r=>({below:'Сила ниже предела трения.',edge:'Достигнут предел трения.',over:'Трения недостаточно.'})[r.slip]
+const contact=r=>({both:'Обе линии нагружены.',edge:'Одна линия разгружена.',lost:'Нет равновесия на двух линиях.'})[r.contact]
+const metric=(label,x,u='кН')=>`<div class="metric"><small>${label}</small><strong>${fmt(x)} <em>${x===null?'':u}</em></strong></div>`
+let result=null,motion=null,gripMotion=null
+function failed(t){
+  result=null
+  $('#status').textContent=t
+  $('#status').className='bad'
+  $('#metrics').replaceChildren()
+  scene.replaceChildren()
+  $('#caption').textContent='Расчёт остановлен'
+}
+function draw(){
+  motion?.cancel()
+  gripMotion?.cancel()
+  note('')
+  const m=mode(),s=states[index]
+  const invalid=$('#controls input:invalid')
+  if(invalid){failed('Введите число от '+invalid.min.replace('.',',')+' до '+invalid.max.replace('.',',')+' в поле «'+invalid.labels[0].textContent+'».');return}
+  try{result=Yard.calculate(index,s)}catch(e){failed(e.message);return}
+  const r=result
+  let summary,status,bad=false,caption
+  if(index===0){
+    const own=s.air?'Груз на захвате':'Захват свободен'
+    caption=m===0?'LRS 545-27 · '+own:'Вид сверху · Плита 3 × 3 м'
+    summary=m===0?metric('Передняя ось',r.front)+metric('Задняя ось',r.rear)+metric('На штабеле',r.weight):
+      metric('Одно колесо',r.wheel)+metric('Под шиной',r.wheelPressure,'кПа')+metric('Под углом',r.count?r.cornerPressure:null,'кПа')
+    bad=r.chart!=='within'
+    status=m===0?(s.air?'Захват → стрела → оси → колёса. ':'Груз передан на четыре угла. ')+(bad?'Условная статика. ':'')+chart(s,r):
+      (r.count?'На самый нагруженный угол приходится '+fmt(r.corner)+' кН.':'Углы свободны. Сначала уложите груз.')+' '+(bad?chart(s,r):'Прочность плиты не проверяется.')
+  }else if(m===2){
+    caption='Штабель · '+(s.boxes.length===1?'1 ярус':'2 яруса')+' · Без анкеров'
+    summary=metric('Ветер',Math.abs(r.force))+metric('Левая опора',r.left)+metric('Правая опора',r.right)
+    bad=r.contact!=='both'||r.slip!=='below'
+    status=contact(r)+' '+friction(r)+(bad?' Это предел статической схемы.':'')
+  }else{
+    caption='Сетка · Два троса'
+    summary=metric('На сетку',Math.abs(r.net))+metric('Трос у мачты',r.tension)+metric('У основания',r.baseMoment,'кН·м')
+    status=(s.v?'Провис '+fmt(r.dip)+' м. ':'Штиль. Действует собственный вес. ')+'Каждая мачта получает '+fmt(Math.abs(r.transverse))+' кН от ветра.'
+  }
+  $('#caption').textContent=caption
+  $('#status').textContent=status
+  $('#status').className=bad?'bad':''
+  $('#metrics').innerHTML=summary
+  paint(Art.draw(m,s,r))
+  fitControls()
+}
+function fitControls(){
+  const area=$('.left'),sticky=area.offsetHeight<=innerHeight*.65&&innerHeight>500
+  area.style.position=sticky?'':'static'
+  document.documentElement.style.scrollPaddingTop=sticky&&innerWidth<=850?area.offsetHeight+4+'px':'0'
+}
+listen(window,'resize',fitControls)
+const scratch=document.createElementNS('http://www.w3.org/2000/svg','svg')
+function paint(markup){
+  scratch.innerHTML=markup
+  // Retain the scene and matching SVG nodes when numerical values change.
+  function sync(a,b){
+    if(a.childNodes.length!==b.childNodes.length){a.replaceChildren(...b.childNodes);return}
+    Array.from(b.childNodes).forEach((el,i)=>{
+      const prev=a.childNodes[i]
+      if(prev.nodeName!==el.nodeName){prev.replaceWith(el);return}
+      if(el.nodeType===3){if(el.data!==prev.data)prev.data=el.data;return}
+      for(const k of prev.getAttributeNames())if(!el.hasAttribute(k))prev.removeAttribute(k)
+      for(const k of el.getAttributeNames())if(prev.getAttribute(k)!==el.getAttribute(k))prev.setAttribute(k,el.getAttribute(k))
+      sync(prev,el)
+    })
+  }
+  sync(scene,scratch)
+}
+function render(focus){
+  controls()
+  draw()
+  if(focus)document.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true})
+}
+function switchTo(i,notify=true){
+  if(i===index)return
+  index=i
+  render()
+  if(embedded){if(notify)send('route')}
+  else if(notify)location.hash='/yard/'+i
+  window.scrollTo(0,0)
+}
+listen($('#controls'),'input',e=>{
+  const el=e.target, k=el.dataset.k
+  if(!k)return
+  if(!el.validity.valid){draw();return}
+  const s=states[index], n=el.valueAsNumber
+  const paired=$('#controls input[data-k="'+k+'"]:not([type='+el.type+'])')
+  paired.value=n
+  if(k==='m'||k==='e')s.boxes.at(-1)[k]=n
+  else if(k==='lower'||k==='offset')s.boxes[0][k==='lower'?'m':'e']=n
+  else s[k]=n
+  draw()
+  save(index)
+})
+function panel(title,html){
+  $('#panelTitle').textContent=title
+  $('#panel').innerHTML=html
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+  $('[data-act=dismiss]').focus()
+}
+const rows=items=>'<dl>'+items.map(([label,x,u='кН'])=>`<div><dt>${label}</dt><dd>${x===null?'—':fmt(x,4)+' '+u}</dd></div>`).join('')+'</dl>'
+function info(){
+  const s=states[index],r=result,b=s.boxes.at(-1)
+  const common='<p>Идеализированные контейнеры 20 футов, 6,058 × 2,438 × 2,591 м. Масса брутто 3–30,48 т. Каждый центр тяжести (ЦТ) на половине высоты, смещение по X до ±0,4 м. Вес равен массе в тоннах × 9,81 кН/т. Линии опор по X на ±1,15 м от центра, по два угла в линии.</p>'
+  let body=index===0?
+    '<h3>Ричстакер с захватом Toplift</h3>'+rows([['Машина с захватом',637.65],['Груз на захвате',r.load],['Момент груза у передней оси',r.moment,'кН·м'],['Передняя ось',r.front],['Задняя ось',r.rear],['На опорах штабеля',r.weight],['Всего на покрытии',r.front+r.rear+r.weight]])+
+    '<p>Положительная ось X идёт от машины к грузу. Штабель в X = 0, передняя ось в −'+fmt(s.reach)+' м, задняя ещё на 6,5 м левее. Стрелки вниз показывают нагрузки на покрытие. Пунктир показывает путь нагрузки. Движение условное, инерция исключена.</p>'+
+    '<p>Учебный ЦТ машины принят в 3 м за передней осью при любом положении стрелы. Реакция задней оси равна (637,65 × 3 − момент груза) / 6,5. Остаток веса машины и подвешенного груза приходится на переднюю ось.</p>'+
+    '<p><b>'+chart(s,r)+'</b> По заводской диаграмме для первых двух ярусов 8′6″ при центральном захвате на 2,2 / 4,7 / 7,2 м указано 45 / 27 / 13 т. Путь свободен. Здесь сравниваются только табличные точки. Проверки зазоров, движения стрелы, устойчивости и допуска к работе нет.</p>'+
+    '<h3>Покрытие</h3>'+rows([['Переднее колесо',r.wheel],['Под шиной',r.wheelPressure,'кПа'],['Линия углов слева',r.left],['Линия справа',r.right],['Наиболее нагруженный угол',r.count?r.corner:null],['Под опорной площадкой',r.count?r.cornerPressure:null,'кПа']])+
+    '<p>Ровная поверхность, симметрия поперёк машины, четыре равные реакции спереди и две сзади. Слева и справа у штабеля действуют половины его веса с поправкой ∓Σ(вес × смещение) / 2,30. В каждой паре усилия равны.</p>'+
+    '<p>Среднее давление равно силе на одно пятно, делённой на 0,20 м² для передней шины или 0,04 м² для угловой подкладки. На плане выделена учебная плита 3 × 3 м. Швы, изгиб, основание и армирование не проверяются.</p>':
+    '<h3>Один поток, две отдельные схемы</h3>'+rows([['Скоростной напор',r.q*1000,'Па'],['Сила на штабель по X',r.force],['Вес штабеля',r.weight],['Момент у середины базы',r.moment,'кН·м'],['Предел трения',r.friction],['Реакция слева',r.left],['Реакция справа',r.right]])+
+    '<p>Ветер поперёк длинной стенки, вправо +X. Напор q = 1,2 × v² / 2 в Па при учебной плотности воздуха 1,2 кг/м³. Сила равна напору × проекция × коэффициент, для контейнеров 1,2 и сетки 0,5. Коэффициенты условные. Экранирование, порывы и подъёмная сила исключены.</p>'+
+    '<p>Ярусы жёстко соединены, без анкеров к земле. Сила ветра приложена на середине общей высоты. Её момент плюс Σ(вес × смещение) даёт M, положительный по часовой стрелке. Реакции равны половине веса ∓ M / 2,30. При нуле одной реакции достигается край опоры. За ним реакции не показаны.</p>'+
+    '<p>'+contact(r)+' '+friction(r)+' Скольжение оценивается отдельно по модулю силы и μ × вес. При нехватке трения реакции условные. Дальнейшее движение и полное опрокидывание не моделируются.</p>'+
+    '<h3>Сетка и мачты А, Б</h3>'+rows([['Сила на сетку по X',r.net],['Провис по результирующей',r.dip,'м'],['Вниз',r.dz,'м'],['По ветру со знаком X',r.dx,'м'],['Вдоль пролёта на трос',r.pull],['Натяжение у конца',r.tension],['На мачту к соседней',2*r.pull],['На мачту по X',r.transverse],['На мачту вниз',r.vertical],['Изгибающий момент у основания',r.baseMoment,'кН·м']])+
+    '<p>Пролёт L между жёсткими мачтами. Сетка высотой 4 м делит ветер поровну между тросами на отметках 2 и 6 м. На метр каждого по горизонтальной проекции действуют вес 0,08 кН и ветер с полосы 2 м. Их векторная сумма имеет модуль w в кН/м.</p>'+
+    '<p>Для заданного провиса f в плоскости нагрузки продольная сила H = wL² / (8f). На конце троса поперечная составляющая wL/2, натяжение √(H² + (wL/2)²). Обе мачты получают по половине ветра и веса. В основании реакции обратны приложенным силам. Плечо суммы горизонтальных сил 4 м.</p>'+
+    '<p>Смена провиса означает подбор другого троса. Фактическое удлинение, преднатяг, работа полотна, прочность узлов, ветер на сами мачты и устойчивость основания исключены.</p>'
+  const link=(url,t)=>`<p><a target="_blank" rel="noopener noreferrer" href="${url}">${t} ↗</a></p>`
+  panel('Расчёт и источники',body+common+'<h3>Открытые данные</h3>'+
+    link('https://seacoglobal.com/equipment/dry-freight-containers/standard-dry-freight-containers/20ft-standard/','Seaco · размеры и масса')+
+    (index===0?link('https://assets-cdn.liebherr.com/assets/api/362c3c30-ff31-4e7e-9201-22f68d60ed11/Original/','Liebherr LRS 545-27 Toplift · с. 2–4')+
+    link('https://engineeringstatics.org/Chapter_05-2d-rigid-body-equilibrium.html','Engineering Statics · равновесие'):
+    link('https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/','NASA · сила сопротивления')+
+    link('https://engineeringstatics.org/Chapter_09-slipping-vs--tipping.html','Engineering Statics · скольжение и опрокидывание')+
+    link('https://eng.libretexts.org/Bookshelves/Civil_Engineering/Structural_Analysis_%28Udoeyo%29/01%3A_Chapters/1.06%3A_Arches_and_Cables','Udoeyo · тросы, рис. 6.11')))
+}
+function describe(i,s){
+  return s.boxes.map((b,j)=>'Ярус '+(j+1)+' — '+fmt(b.m,4)+' т, ЦТ '+fmt(b.e,4)+' м'+(!i&&s.air&&j===s.boxes.length-1?' (на весу)':'')).join('<br>')+
+    '<br>'+(i?'Ветер '+fmt(s.v)+' м/с '+(s.dir===1?'→':'←')+', μ = '+fmt(s.mu)+', пролёт '+fmt(s.span)+' м, провис '+fmt(s.sag)+' %.':'Вылет '+fmt(s.reach)+' м.')
+}
+let zoom=1,cx=480,cy=270,drag=null
+function camera(){
+  const w=960/zoom,h=540/zoom
+  cx=Math.max(w/2,Math.min(960-w/2,cx))
+  cy=Math.max(h/2,Math.min(540-h/2,cy))
+  scene.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '))
+  scene.classList.toggle('zoom',zoom>1)
+  $('[data-act=out]').disabled=zoom===1
+  $('[data-act=in]').disabled=zoom===3
+}
+listen(scene,'pointerdown',e=>{
+  if(zoom===1||drag)return
+  scene.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy}
+})
+listen(scene,'pointermove',e=>{
+  if(drag?.id!==e.pointerId)return
+  const scale=scene.getScreenCTM().a
+  cx=drag.cx-(e.clientX-drag.x)/scale
+  cy=drag.cy-(e.clientY-drag.y)/scale
+  camera()
+})
+function release(){
+  if(drag&&scene.hasPointerCapture(drag.id))scene.releasePointerCapture(drag.id)
+  drag=null
+}
+for(const type of ['pointercancel','lostpointercapture','pointerup'])listen(scene,type,release)
+listen(scene,'keydown',e=>{
+  if(zoom===1||!e.key.startsWith('Arrow'))return
+  e.preventDefault()
+  cx+=e.key==='ArrowLeft'?-45:e.key==='ArrowRight'?45:0
+  cy+=e.key==='ArrowUp'?-45:e.key==='ArrowDown'?45:0
+  camera()
+})
+function dispose(){
+  if(disposed)return
+  disposed=true
+  abort.abort()
+  release()
+  motion?.cancel()
+  gripMotion?.cancel()
+  dialog.close()
+  document.getAnimations().forEach(a=>a.cancel())
+  document.body.inert=true
+}
+function back(){
+  if(embedded){dispose();send('close')}
+  else location.assign('/practice/')
+}
+function click(a){
+  if(a==='back')return back()
+  if(a==='dismiss')return dialog.close()
+  if(a==='fit'||a==='in'||a==='out'){
+    zoom=a==='fit'?1:Math.min(3,Math.max(1,zoom+(a==='in'?.5:-.5)))
+    return camera()
+  }
+  if(a==='case0'||a==='case1')return switchTo(Number(a.slice(-1)))
+  const s=states[index],snap=snapshots[index]
+  if(a==='reset'){
+    states[index]=Yard.initial(index)
+    zoom=1
+    camera()
+  }else if(!result&&($('#controls input:invalid')||(!a.startsWith('reach')&&a!=='one'))){
+    return note('Исправьте ввод или сбросьте опыт.')
+  }else if(a.startsWith('mode')){
+    views[index]=Number(a.slice(-1))
+    return render(a)
+  }else if(a==='info')return info()
+  else if(a==='book'){
+    return panel(names[index],'<h3>Текущий вариант</h3><p>'+describe(index,s)+'</p><h3>Сохранённое решение</h3><p>'+(snap?describe(index,snap):'Снимка пока нет.')+'</p><p>Для каждого опыта хранится один снимок на этом устройстве. Сброс и перенос штабеля его не меняют.</p>'+pair(button('store',snap?'Заменить снимок':'Сохранить',null,'main'),snap?button('restore','Открыть снимок'):''))
+  }else if(a==='store'){
+    snapshots[index]=structuredClone(s)
+    save(index,true)
+    dialog.close()
+    return note('Снимок сохранён.')
+  }else if(a==='restore'&&snap){
+    states[index]=structuredClone(snap)
+    dialog.close()
+  }else if(a==='copy'||a==='confirm'){
+    let copy
+    try{copy=Yard.transfer(states[0],states[1])}catch(e){return note(e.message)}
+    if(a==='copy'&&(windEdited||JSON.stringify(states[1])!==JSON.stringify(Yard.initial(1)))){
+      return panel('Заменить штабель?', '<p>Изменится только состав штабеля в опыте «Ветер». Ветер, трение, сетка и сохранённые решения останутся прежними.</p><h3>После переноса</h3><p>'+describe(1,copy)+'</p>'+pair(button('dismiss','Отмена'),button('confirm','Заменить',null,'main')))
+    }
+    dialog.close()
+    states[1]=copy
+    save(1)
+    views[1]=2
+    switchTo(1)
+    return note('Штабель скопирован. Укладка останется без изменений.')
+  }else if(a==='air'||a==='land'){
+    if(s.air===(a==='air'))return
+    if(result.chart!=='within')return note('Для переноса задайте центральный груз в пределах таблицы. '+chart(s,result))
+    s.air=a==='air'
+    save(index)
+    render(a)
+    if(mode()===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const dy=s.air?58:-58
+      const animate=(el,d)=>el.animate([{transform:'translateY('+d+'px)',offset:s.air?.2:0},{transform:'translateY(0)',offset:s.air?1:.8}],{duration:520,easing:'ease-in-out',composite:'add'})
+      motion=animate($('#load').lastElementChild,dy)
+      gripMotion=$('#grip').animate([{transform:'translateY(0)'},{transform:'translateY(55px)',offset:s.air?.2:.8},{transform:'translateY(0)'}],{duration:520,easing:'ease-in-out',composite:'add'})
+    }
+    return
+  }else if(a==='one'){
+    if(s.boxes.length===1)return
+    s.boxes.pop()
+    if(!index)s.air=false
+  }else if(a==='two'){
+    if(s.boxes.length===2)return
+    s.boxes.push(Yard.box(1))
+    if(!index)s.air=true
+  }else if(a.startsWith('reach'))s.reach=Number(a.slice(5))
+  else if(a==='east'||a==='west')s.dir=a==='east'?1:-1
+  else return
+  save(index)
+  render(a)
+}
+listen(document,'click',e=>{
+  const b=e.target.closest('button[data-act]')
+  if(b&&!b.disabled)click(b.dataset.act)
+})
+listen(document,'keydown',e=>{
+  if(e.key==='Escape'&&!e.repeat&&!dialog.open&&embedded)back()
+})
+if(embedded){
+  window.TEEN_PRACTICE_HOST=Object.freeze({dispose})
+  listen(window,'message',e=>{
+    const d=e.data
+    if(e.source!==parent||d?.channel!==channel||d.type!=='dispose'||('task' in d&&d.task!=='yard')||('index' in d&&d.index!==index))return
+    dispose()
+    send('disposed')
+  })
+}else listen(window,'hashchange',()=>switchTo(direct()==='1'?1:0,false))
+listen(window,'pagehide',e=>{if(!e.persisted)dispose()})
+render()
+camera()
+send('ready')
+})()
+</script>
+</body>
+</html>

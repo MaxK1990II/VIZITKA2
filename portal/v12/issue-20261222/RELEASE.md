@@ -1,0 +1,59 @@
+# Инженерный журнал от 22 декабря 2026 года
+
+Сборка portal-v12-2026-12-22-906832224679. Контрольная сумма SHA-256 для catalog.json с переводами строк LF равна 257424cb442d7ab312bde8d9e7daa0a706753a348beea8d4324c1cf24084c8e6.
+
+## Содержание и медиаматериалы
+
+Ссылки на статьи рассчитаны на локальную раздачу каталога out на порту 4176. Новостей 18. Три разбора встроены между разделами. Их нумерация отдельная. Страницы статей содержат дополнительные ссылки.
+
+| № | Материал | Дата публикации | Основной источник | Обложка | Видео |
+|---|---|---|---|---|---|
+| 1 | [Десять ярусов для контейнеров](http://127.0.0.1:4176/article/qingdao-sitc-depot/) | 2026-12-18 | [SITC International](https://www.sitc.com/en/show.asp?id=2043) | [Фото к теме · Diego F. Parra / Pexels](https://www.pexels.com/photo/aerial-view-of-containers-and-machinery-in-a-port-24244232/) | [QTV · как работает склад SITC в Циндао, 15 декабря](https://www.qtv.com.cn/qingdao/system/2026/12/15/016193042.shtml) |
+| 2 | [Почему «Евдокия» остановилась у котлована](http://127.0.0.1:4176/article/nn-evdokia/) | 2026-12-17 | [ННТВ](https://nntv.tv/?id=384470) | [Фото к теме · Anil Sharma / Pexels](https://www.pexels.com/photo/engineer-inspecting-subway-construction-tunnel-34842262/) | [ННТВ · Проходка до площади Свободы, 17 декабря 2026 года, 29 с](https://rutube.ru/video/a35fa026ee6869b186f89c9354d6a89a/) |
+| 3 | [Роботы-пожарные для Коми](http://127.0.0.1:4176/article/komi-ant/) | 2026-12-21 | [Ростех](https://www.rostec.ru/media/news/rostekh-postavil-toplivnoy-kompanii-partiyu-robotov-pozharnykh/) | Рисунок TE EN | [MASHNEWS · АНТ-1000ПМ, август 2026 года](https://rutube.ru/video/5b05081aadf7366d9fc4bf8a1ecba1f1/) |
+| 4 | [Три агрегата на Сегозерской плотине](http://127.0.0.1:4176/article/segozero-ges/) | 2026-12-22 | [Элек.ру](https://www.elec.ru/news/2026/12/22/v-den-energetika-sergej-tsivilev-dal-start-rabote.html) | [Фото к теме · Kresna Bayu / Pexels](https://www.pexels.com/photo/hydroelectric-dam-with-water-flowing-down-31462132/) | — |
+| 5 | [Башня поймала Super Heavy V3](http://127.0.0.1:4176/article/starship-flight-16/) | 2026-12-21 | [Space.com · репортаж со Starbase](https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-super-heavy-catch-starlink-satellites) | Рисунок TE EN | [VideoFromSpace · старт и возврат ускорителя, вид с Rocket Ranch](https://www.youtube.com/watch?v=XnAk9L92S1k) |
+| 6 | [«Владимир Воробьев» на спусковой позиции](http://127.0.0.1:4176/article/vorobyev-slipway/) | 2026-12-18 | [Балтийский завод ОСК](https://www.bz.ru/press-office/news/baltiyskiy-zavod-osk-pristupil/) | [Фото к теме · Zunaid Hasan / Pexels](https://www.pexels.com/photo/shipyard-worker-welding-ship-hull-outdoors-37556808/) | — |
+| 7 | [Как чертёж попадает в цех «Красного Сормова»](http://127.0.0.1:4176/article/nn-sormovo/) | 2026-12-18 | [CS Group · Доклад верфи и разработчика](https://cs-gr.ru/news/news_20261218.html) | Рисунок TE EN | [Кстати… Новости Нижнего Новгорода · Начало строительства судна, архив 28 сентября 2026 года, 2 мин](https://rutube.ru/video/2458b84fb70f088fa24f344e1778c47f/) |
+| 8 | [Пять производств в Нижнем Новгороде и Дзержинске](http://127.0.0.1:4176/article/nn-five-plants/) | 2026-12-15 | [GIPERNN.RU](https://www.gipernn.ru/zhurnal/biznes-i-investicii/novosti/pyat-novyh-proizvodstv-postroili-v-nizhnem-novgorode-i-dzerzhinske) | [Фото к теме · Tiago Bellato / Pexels](https://www.pexels.com/photo/modern-industrial-building-with-metal-structures-33876029/) | — |
+| 9 | [Первый ток Hornsea 3](http://127.0.0.1:4176/article/hornsea-three/) | 2026-12-17 | [Ørsted · первая выработка Hornsea 3](https://orsted.co.uk/media/newsroom/news/2026/12/first-power-generated-at-worlds-biggest-offshore-wind-farm-hornsea-3) | [Фото к теме · Saul Bandera Brotheridge / Pexels](https://www.pexels.com/photo/stunning-offshore-wind-turbines-at-sunset-30475884/) | [Jan De Nul · прокладка кабелей Hornsea 3, март 2026 года](https://www.youtube.com/watch?v=cq1mIVR-RTI) |
+| 10 | [Пробная сборка моста через Нен](http://127.0.0.1:4176/article/nene-bridge/) | 2026-12-15 | [Network Rail · пробная сборка в Ирландии](https://www.networkrailmediacentre.co.uk/news/network-rail-reaches-major-milestone-ahead-of-northampton-bridge-replacement-this-christmas) | Рисунок TE EN | [Network Rail · Эндрю Джонсон на пробной сборке в Ирландии](https://www.networkrailmediacentre.co.uk/news/network-rail-reaches-major-milestone-ahead-of-northampton-bridge-replacement-this-christmas) |
+| 11 | [«Витязь» для открытого склада в Норильске](http://127.0.0.1:4176/article/norilsk-vityaz/) | 2026-12-21 | [Центр поддержки инжиниринга и инноваций](https://inno-sc.ru/news/na-kraynem-severe-vveden-v-ekspluatatsiyu-innovatsionnyy-arkticheskiy-portalnyy-kran/) | [Фото к теме · zeng jinwen / Pexels](https://www.pexels.com/photo/industrial-port-crane-against-blue-sky-30836918/) | — |
+| 12 | [Электровозы на линии между Транссибом и БАМом](http://127.0.0.1:4176/article/volochaevka-bam/) | 2026-12-21 | [РЖД · официальный канал в MAX](https://max.ru/rzd/AaKZUvZxfXQ) | [Фото к теме · Oskar Gross / Pexels](https://www.pexels.com/photo/aerial-view-of-train-passing-through-snowy-forest-36274545/) | — |
+| 13 | [Робот КАМАЗа со сменными захватами](http://127.0.0.1:4176/article/kamaz-grippers/) | 2026-12-17 | [Ростех](https://www.rostec.ru/media/news/na-zavodakh-kamaza-planiruyut-ispytat-antropomorfnykh-robotov/) | Рисунок TE EN | — |
+| 14 | [На аккумуляторах до Лейпцига](http://127.0.0.1:4176/article/saxony-rb86/) | 2026-12-14 | [Alstom · начало движения по RB 86](https://www.alstom.com/press-releases-news/2026/12/alstoms-battery-powered-trains-are-entering-service-new-rb-86-line-germany) | [Фото к теме · Wolfgang Weiser / Pexels](https://www.pexels.com/photo/modern-train-at-leipzig-hauptbahnhof-station-29248034/) | [Leipzig liebt Dich! · демонстрационный рейс RB 86, 9 декабря](https://www.youtube.com/watch?v=CM_Wj9aQFTw) |
+| 15 | [Щит для пролива Цзиньтан](http://127.0.0.1:4176/article/jintang-yongan/) | 2026-12-18 | [Департамент промышленности провинции Хунань](https://gxt.hunan.gov.cn/gxt/xxgk_71033/gzdt/rdjj/202612/t20261218_34130423.html) | Рисунок TE EN | [«Саньсян душибао» · щит «Юнъань» в Чанше](https://sxdsb.voc.com.cn/content/34556148) |
+| 16 | [Как в Поронайске очищают стоки у моря](http://127.0.0.1:4176/article/poronaysk-water/) | 2026-12-22 | [СахПресс](https://sakhpress.ru/v-poronajske-zapustili-ochistnye-sooruzhenija-dlja-16-tysjach-zhitelej/) | [Фото к теме · Marcin Jozwiak / Pexels](https://www.pexels.com/photo/aerial-view-of-wastewater-treatment-plant-3808769/) | [Администрация Поронайского округа · строительство, август 2026 года](https://rutube.ru/video/4e3d108f82e05b2b1a677a0e6a13453d/) |
+| 17 | [90 сантиметров между щитом и переходом](http://127.0.0.1:4176/article/olga-kuryanovo/) | 2026-12-17 | [Интерфакс-Россия](https://www.interfax-russia.ru/index.php/moscow/news/zavershena-prohodka-tonneley-mezhdu-stanciyami-zil-i-kuryanovo-sobyanin) | Рисунок TE EN | — |
+| 18 | [Как будут обеззараживать стоки перед сбросом в Волгу](http://127.0.0.1:4176/article/nn-uv/) | 2026-12-21 | [Нижегородская правда](https://pravda-nn.ru/news/stantsiya-uf-obezzarazhivaniya-poyavitsya-na-nizhegorodskoj-stantsii-aeratsii/) | Рисунок TE EN | — |
+| Разбор 1 | [Как 13 тонн нагружают переднюю ось](http://127.0.0.1:4176/article/yard-load/) | 2026-12-22 | [Liebherr · LRS 545-27 Toplift, с. 2–4](https://assets-cdn.liebherr.com/assets/api/362c3c30-ff31-4e7e-9201-22f68d60ed11/Original/) | Рисунок TE EN | [Liebherr · работа ричстакера LRS 545](https://www.youtube.com/watch?v=I3CFwyBDqSs) |
+| Разбор 2 | [Как ветер действует на второй ярус](http://127.0.0.1:4176/article/yard-wind/) | 2026-12-22 | [Engineering Statics · скольжение и опрокидывание](https://engineeringstatics.org/Chapter_09-slipping-vs--tipping.html) | Рисунок TE EN | — |
+| Разбор 3 | [Два метра до светлого края](http://127.0.0.1:4176/article/warehouse-light/) | 2026-12-22 | [Signify · светораспределение HCY](https://www.signify.com/api/assets/v1/file/Signify/content/609085cba6a447b6afdaac3401434ac6/HCY_LED_high_bay.pdf) | [Фото к теме · Patrice Werner / Pexels](https://www.pexels.com/photo/shelves-in-dark-warehouse-18395054/) | [TRILUX · модернизация освещения на складах Taskin](https://www.youtube.com/watch?v=mauvmz-Azvg) |
+
+## Отбор
+
+Проверены 39 кандидатов, включая запасные сюжеты. В номере 4 публикации из Нижегородской области, 8 российских и 6 международных. Даты публикаций новостей лежат в интервале 14–22 декабря. Даты исходных событий и время архивной съёмки могут отличаться.
+
+- [Нижний Новгород и область](nn-sources.md) · 9 кандидатов
+- [Россия](ru-sources.md) · 17 кандидатов
+- [Мир](world-sources.md) · 13 кандидатов
+- [Обложки и атрибуция](covers.json) · 11 фотографий по [лицензии Pexels](https://www.pexels.com/license/) и 10 оригинальных иллюстраций. Тематические фотографии показывают аналог, технологию или место и помечены «Фото к теме». Две версии на материал, 1280 × 800 и 640 × 1136, 42 уникальные контрольные суммы.
+- [Внешние видео](video-check.md) · результаты сетевой проверки для 12 материалов. Таймер 16 секунд относится к исходной реализации. После проверки длинная загрузка сопровождается подсказкой без удаления плеера. Ссылка на источник остаётся видимой.
+- [Площадка](../docs/YARD_SOURCES.md) · на старте 563,094 кН на передней оси и 202,086 кН на задней. После укладки по центру на одну угловую опору приходится 56,4075 кН. В отдельной проверке ветра на два яруса по 10 т при 20 м/с получены реакции 87,915 и 108,285 кН.
+- [Свет](../docs/LIGHTING_SOURCES.md) · при сдвиге с 11,5 до 13,5 м минимум растёт с 52,0 до 81,9 лк, среднее снижается с 307,3 до 293,6 лк. Мощность 1,92 кВт в обоих случаях. Интерполяция табличных кривых воспроизводит поток с отклонением 6,9% и 4,6% для двух оптик. Модель пригодна для сравнений, проектное соответствие нормативам по ней определять нельзя.
+
+## Контрольные проходы
+
+| Наблюдение | Исправление | Повторная проверка |
+|---|---|---|
+| Корневой запуск скрывал сбой чтения двух файлов прежней сборки | Перенесены проверки фокуса и типографики на публичные данные, подключён прямой запуск | Все 58 внутренних проверок видны в общем наборе из 91 теста |
+| В начале номера правая колонка заметно длиннее левой | Два видеосюжета в боковой колонке получили миниатюры | На 1280 px разница высот колонок стала 7 px |
+| На телефоне портретный кадр оставлял пустые поля | Адаптивный выбор формата и заполнение области, отдельные правила для коротких экранов | Проверены оба вида ленты и поворот |
+| Устаревшая копия в out расходилась с site | Введена автоматическая сверка после экспорта | 50 статей, 45 новостей RSS, 54 адреса в карте, 163 локальных пути и побайтовое сравнение поставки |
+| Недоступность стороннего видео могла привести к потере плеера | Оригинал виден сразу. Медленному соединению оставлено время для загрузки | У всех 12 материалов проверен резервный путь при блокировке запроса. Полный показ у поставщиков остаётся внешним ограничением |
+
+Локальный прогон Chrome 159.0.8154.113 выполнен на Windows с тестовыми профилями. Проверялись 1536 × 960, 1280 × 900, 1080 × 820, 820 × 1120, 761 × 600, 760 × 390, 430 × 932, 390 × 844, 390 × 700, 360 × 640 и 320 × 568, увеличенный текст, уменьшение движения, отсутствие хранилища и отключённый JavaScript. На устройствах с iOS и Android отдельного прогона не было.
+
+Снимки исходного выпуска хранятся локально в var/base-1280.png и var/base-390.png. Снимки после изменений, маршруты и протокол находятся в var/issue-qa. Общие листы обложек находятся в var/issue-covers.jpg и var/issue-portrait.jpg. Команды проверки приведены в [инструкции эксплуатации](../../docs/OPERATIONS.md).
+
+Статический выпуск подготовлен локально. Панель хостинга, домены и внешняя публикация в этот прогон не входят.

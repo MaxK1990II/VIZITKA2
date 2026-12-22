@@ -2,8 +2,11 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { auditStatic } from '../portal/v12/scripts/check-static.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const checkIssue = spawnSync(process.execPath, [join(root, 'portal/v12/scripts/build-issue.mjs'), '--check'], { cwd: root, stdio: 'inherit' })
+if (checkIssue.status !== 0) throw new Error('Проверьте выпуск и пересоберите его через npm run issue:build')
 const dynamicLine = "export const dynamic = 'force-dynamic'\n"
 const pages = [
   join(root, 'app', 'page.tsx'),
@@ -80,6 +83,7 @@ try {
   code = result.status === null ? 1 : result.status
   if (code === 0) {
     cpSync(join(root, 'portal', 'v12', 'site'), join(root, 'out'), { recursive: true, force: true })
+    auditStatic(join(root, 'out'))
   }
 } finally {
   restore()

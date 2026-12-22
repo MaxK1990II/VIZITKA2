@@ -15,7 +15,8 @@
     "edition": "node worker/cli.mjs edition",
     "status": "node worker/cli.mjs status",
     "review": "node worker/cli.mjs review",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs portal/v12/scripts/test-*.mjs",
+    "issue:build": "node portal/v12/scripts/build-issue.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

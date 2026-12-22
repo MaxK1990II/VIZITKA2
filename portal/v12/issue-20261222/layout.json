@@ -1,0 +1,90 @@
+{
+  "dateISO": "2026-12-22",
+  "focus": {
+    "qingdao-sitc-depot": ["industrial infrastructure","concept design"],
+    "nn-evdokia": ["infrastructure","working construction"],
+    "komi-ant": ["industrial","concept design"],
+    "segozero-ges": ["infrastructure industrial","concept design construction"],
+    "starship-flight-16": ["industrial","concept"],
+    "vorobyev-slipway": ["industrial","working construction"],
+    "nn-sormovo": ["industrial","design working construction"],
+    "nn-five-plants": ["industrial","concept construction"],
+    "hornsea-three": ["infrastructure industrial","design construction"],
+    "nene-bridge": ["infrastructure","working construction"],
+    "norilsk-vityaz": ["industrial infrastructure","concept design"],
+    "volochaevka-bam": ["infrastructure","design construction"],
+    "kamaz-grippers": ["industrial","concept"],
+    "saxony-rb86": ["infrastructure","concept design"],
+    "jintang-yongan": ["infrastructure","design construction"],
+    "poronaysk-water": ["infrastructure civil","design construction"],
+    "olga-kuryanovo": ["infrastructure","working construction"],
+    "nn-uv": ["infrastructure","working construction"],
+    "yard-load": ["industrial infrastructure","design working construction"],
+    "yard-wind": ["industrial infrastructure","design working"],
+    "warehouse-light": ["industrial civil","concept design working"]
+  },
+  "front": [
+    "qingdao-sitc-depot",
+    "nn-evdokia",
+    "komi-ant",
+    "segozero-ges",
+    "starship-flight-16"
+  ],
+  "sections": [
+    {
+      "title": "Как собирают корабли и строят заводы",
+      "kicker": "Производство",
+      "articleIds": [
+        "vorobyev-slipway",
+        "nn-sormovo",
+        "nn-five-plants"
+      ],
+      "lessonId": "yard-load",
+      "lab": {
+        "task": "yard",
+        "index": 0,
+        "label": "Поднять и поставить контейнер"
+      }
+    },
+    {
+      "title": "Что держит кран, мост и турбину",
+      "kicker": "Конструкции",
+      "articleIds": [
+        "hornsea-three",
+        "nene-bridge",
+        "norilsk-vityaz"
+      ],
+      "lessonId": "yard-wind",
+      "lab": {
+        "task": "yard",
+        "index": 1,
+        "label": "Испытать штабель ветром"
+      }
+    },
+    {
+      "title": "Электричество в движении",
+      "kicker": "Приводы и сети",
+      "articleIds": [
+        "volochaevka-bam",
+        "kamaz-grippers",
+        "saxony-rb86"
+      ],
+      "lessonId": "warehouse-light",
+      "lab": {
+        "task": "lighting",
+        "index": 0,
+        "label": "Передвинуть ряд светильников"
+      }
+    },
+    {
+      "title": "Под городом и под водой",
+      "kicker": "Метро и очистные",
+      "articleIds": [
+        "jintang-yongan",
+        "poronaysk-water",
+        "olga-kuryanovo",
+        "nn-uv"
+      ]
+    }
+  ]
+}

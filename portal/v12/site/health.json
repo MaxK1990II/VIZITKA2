@@ -2,28 +2,103 @@
   "status": "static-build-ready",
   "version": "12.0",
   "practiceVersion": "5.0",
-  "buildId": "portal-v12-practice-v5-2026-12-12",
+  "buildId": "portal-v12-2026-12-22-906832224679",
   "contentMode": "editorial-catalog",
-  "articles": 29,
-  "news": 27,
-  "catalogSha256": "62fd1ab944e6e159a6a99bba654145062039812eee17e3dfb34728b77a33257e",
+  "articles": 50,
+  "news": 45,
+  "catalogSha256": "257424cb442d7ab312bde8d9e7daa0a706753a348beea8d4324c1cf24084c8e6",
   "issue": {
-    "id": "2026-12-12",
-    "date": "12 декабря 2026",
-    "dateISO": "2026-12-12",
-    "title": "Выбор редакции",
-    "label": "Выбор редакции · 12 декабря 2026",
-    "subtitle": "Пять материалов для проектной команды. Даты первоисточников указаны в карточках.",
+    "id": "2026-12-22",
+    "dateISO": "2026-12-22",
+    "date": "22 декабря 2026",
+    "label": "Инженерный журнал · 22 декабря 2026",
+    "title": "Россия и мир",
+    "subtitle": "18 новостей, три разбора и три эксперимента на учебных моделях.",
     "articleIds": [
-      "most-shov-6",
-      "minin-battery",
-      "peski-880",
-      "armatura-bim26",
-      "verhnevolzhskaya-4"
+      "qingdao-sitc-depot",
+      "nn-evdokia",
+      "komi-ant",
+      "segozero-ges",
+      "starship-flight-16",
+      "vorobyev-slipway",
+      "nn-sormovo",
+      "nn-five-plants",
+      "hornsea-three",
+      "nene-bridge",
+      "norilsk-vityaz",
+      "volochaevka-bam",
+      "kamaz-grippers",
+      "saxony-rb86",
+      "jintang-yongan",
+      "poronaysk-water",
+      "olga-kuryanovo",
+      "nn-uv"
     ],
-    "leadId": "most-shov-6",
-    "readingMinutes": 5,
-    "type": "editorial-selection"
+    "leadId": "qingdao-sitc-depot",
+    "sections": [
+      {
+        "title": "Как собирают корабли и строят заводы",
+        "kicker": "Производство",
+        "articleIds": [
+          "vorobyev-slipway",
+          "nn-sormovo",
+          "nn-five-plants"
+        ],
+        "lessonId": "yard-load",
+        "lab": {
+          "task": "yard",
+          "index": 0,
+          "label": "Поднять и поставить контейнер"
+        }
+      },
+      {
+        "title": "Что держит кран, мост и турбину",
+        "kicker": "Конструкции",
+        "articleIds": [
+          "hornsea-three",
+          "nene-bridge",
+          "norilsk-vityaz"
+        ],
+        "lessonId": "yard-wind",
+        "lab": {
+          "task": "yard",
+          "index": 1,
+          "label": "Испытать штабель ветром"
+        }
+      },
+      {
+        "title": "Электричество в движении",
+        "kicker": "Приводы и сети",
+        "articleIds": [
+          "volochaevka-bam",
+          "kamaz-grippers",
+          "saxony-rb86"
+        ],
+        "lessonId": "warehouse-light",
+        "lab": {
+          "task": "lighting",
+          "index": 0,
+          "label": "Передвинуть ряд светильников"
+        }
+      },
+      {
+        "title": "Под городом и под водой",
+        "kicker": "Метро и очистные",
+        "articleIds": [
+          "jintang-yongan",
+          "poronaysk-water",
+          "olga-kuryanovo",
+          "nn-uv"
+        ]
+      }
+    ],
+    "lessonIds": [
+      "yard-load",
+      "yard-wind",
+      "warehouse-light"
+    ],
+    "type": "editorial-selection",
+    "readingMinutes": 20
   },
   "serverCollector": false,
   "authentication": false,

@@ -1,8 +1,15 @@
-/* TE EN V12. Practice catalog and isolated, disposable V5 workbench. */
+/* TE EN V12. Isolated workbenches share one navigation protocol. */
 (function (root) {
   'use strict';
   const CHANNEL = 'teen-practice-v12';
   const TASKS = Object.freeze([
+    { id: 'yard', topic: 'Логистика', title: 'Контейнерная площадка', text: 'Поставьте контейнер в штабель. Проследите, куда передаётся нагрузка, и испытайте копию штабеля на ветру.', details: 'Ричстакер · плиты · штабель · мачты',
+      cases: [
+        { related: 'yard-load', action: 'Уложить контейнер' },
+        { related: 'yard-wind', action: 'Проверить на ветру', text: 'Сравните действие ветра на штабель и сетку. Проследите, как меняются усилия в тросах и нагрузка на опоры.' }
+      ] },
+    { id: 'lighting', topic: 'Светотехника', title: 'Свет между рядами', text: 'Измените расстановку светильников склада и навеса. Сравните карты освещённости и установленную мощность.', details: 'Освещённость · равномерность · мощность',
+      cases: [{ related: 'warehouse-light', action: 'Настроить свет' }] },
     { id: 'electrical', topic: 'Электрика', title: 'Щит под нагрузкой', text: 'Включите рубильник, подберите защиту и проверьте цепь при коротком замыкании.', action: 'Включить щит', details: 'Номинал · перегрузка · КЗ', related: 'ispytaniya-elektriki' },
     { id: 'fan', topic: 'ОВиК', title: 'Воздух по двум веткам', text: 'Меняйте обороты и положение заслонок. Найдите нужный расход без лишней мощности.', action: 'Настроить вентиляцию', details: 'Два расхода · заслонки · мощность', related: 'ventilyaciya-vysotok' },
     { id: 'foundation', topic: 'Конструкции', title: 'Нагрузка и пятно контакта', text: 'Сместите колонну к краю. Измените размеры подошвы и посмотрите, как распределится давление.', action: 'Сместить нагрузку', details: 'Две оси · давление · отрыв края' },
@@ -11,24 +18,39 @@
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const task = id => TASKS.find(item => item.id === id) || null;
   function normalize(id, index) {
-    return task(id) ? { task: id, index: Math.max(0, Math.min(2, Number.isInteger(Number(index)) ? Number(index) : 0)) } : null;
+    const item = task(id);
+    if (!item) return null;
+    const value = Number(index);
+    const size = item.cases ? item.cases.length : 3;
+    if (!Number.isInteger(value) || value < 0 || value >= size) return null;
+    return { task: id, index: value };
   }
   function catalog(href) {
     const data = root.TEEN_PRACTICE_DATA || {};
-    return TASKS.map(item => '<a class="lab-card" data-open-lab="' + item.id + '" href="' + esc(href(item.id, 0)) + '">' +
+    return TASKS.map(item => {
+      const cases = item.cases || [{action: item.action}];
+      const count = !item.cases ? '3 условия' : cases.length === 1 ? '1 опыт' : '2 опыта';
+      const link = (idx) => ' data-open-lab="' + item.id + '" data-lab-case="' + idx + '" href="' + esc(href(item.id, idx)) + '"';
+      return '<article class="lab-card">' +
       '<div class="lab-card-image"><img src="' + esc((data.previews || {})[item.id] || '') + '" alt="" width="1040" height="640" loading="lazy" decoding="async"></div>' +
-      '<div class="lab-card-copy"><div class="lab-card-meta"><span>' + item.topic + '</span><span>3 условия</span></div>' +
+      '<div class="lab-card-copy"><div class="lab-card-meta"><span>' + item.topic + '</span><span>' + count + '</span></div>' +
       '<h2>' + item.title + '</h2><p>' + item.text + '</p><span class="lab-card-details">' + item.details + '</span>' +
-      '<span class="lab-card-action">' + item.action + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7V5Z"/></svg></span></div></a>').join('');
+      '<div class="lab-actions">' + cases.map((entry, idx) =>
+        '<a class="lab-card-action"' + link(idx) + '>' + entry.action + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7V5Z"/></svg></a>').join('') +
+        '</div></div></article>';
+    }).join('');
   }
   function related(articleId, href) {
-    const item = TASKS.find(value => value.related === articleId);
+    const item = TASKS.find(value => value.related === articleId || value.cases?.some(c => c.related === articleId));
     if (!item) return '';
-    return '<section class="reader-lab-link"><p class="eyebrow">Попробуйте на модели</p><h3>' + item.title + '</h3><p>' + item.text + '</p><a class="button button-outline" href="' + esc(href(item.id, 0)) + '" data-open-lab="' + item.id + '">' + item.action + '</a></section>';
+    const index = item.cases ? item.cases.findIndex(c => c.related === articleId) : 0;
+    const entry = item.cases ? item.cases[index] : item;
+    return '<section class="reader-lab-link"><p class="eyebrow">Попробуйте на модели</p><h3>' + item.title + '</h3><p>' + (entry.text || item.text) + '</p><a class="button button-outline" href="' + esc(href(item.id, index)) + '" data-open-lab="' + item.id + '" data-lab-case="' + index + '">' + entry.action + '</a></section>';
   }
   function create(options) {
     const host = options.host;
-    let frame = null, active = null, controller = null, generation = 0, cachedHTML = null;
+    let frame = null, active = null, controller = null, generation = 0;
+    const documents = new Map();
     function dispose() {
       generation++;
       if (controller) controller.abort();
@@ -60,14 +82,16 @@
       host.innerHTML = '<div class="lab-loading" role="status"><span class="lab-loading-mark" aria-hidden="true">TE<span>EN</span></span><p>Открываем модель</p><button class="text-button" type="button" data-close-lab>Вернуться</button></div>';
       const data = root.TEEN_PRACTICE_DATA || {};
       try {
-        let source = data.html || cachedHTML;
+        const doc = definition.cases ? data.documents[definition.id] : data;
+        let source = doc.html || documents.get(doc.url);
         if (!source) {
           controller = new AbortController();
-          const response = await fetch(data.url, { signal: controller.signal, credentials: 'same-origin' });
+          const response = await fetch(doc.url, { signal: controller.signal, credentials: 'same-origin' });
           if (!response.ok) throw new Error('Practice HTTP ' + response.status);
           source = await response.text();
-          if (!source.includes('practice-v5-interactive-2026-12-01')) throw new Error('Unexpected practice document');
-          cachedHTML = source;
+          const marker = definition.cases ? 'teen-' + definition.id + '-v1' : 'practice-v5-interactive-2026-12-01';
+          if (!source.includes(marker) || !source.includes('</head>')) throw new Error('Unexpected practice document');
+          documents.set(doc.url, source);
         }
         if (token !== generation) return;
         const config = { channel: CHANNEL, task: next.task, index: next.index, returnLabel: returnLabel || 'К практике' };
@@ -97,7 +121,11 @@
         options.onClose();
       } else if (message.type === 'route') {
         const next = normalize(message.task, message.index);
-        if (next) { active = next; options.onRoute(next); }
+        // Only the legacy document can switch between different models in place.
+        if (next && (next.task === active.task || (!task(next.task).cases && !task(active.task).cases))) {
+          active = next;
+          options.onRoute(next);
+        }
       }
     }
     root.addEventListener('message', receive);

@@ -122,7 +122,7 @@ test('formatting is idempotent for mixed cases and never changes textual content
 });
 
 test('catalog strings retain their original words and are safe to format repeatedly', () => {
-  const catalog = JSON.parse(readFileSync(new URL('../content/catalog.json', import.meta.url), 'utf8'));
+  const catalog = JSON.parse(readFileSync(new URL('../site/catalog.json', import.meta.url), 'utf8'));
   let count = 0;
   const inspect = value => {
     if (typeof value === 'string') {

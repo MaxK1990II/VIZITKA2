@@ -56,13 +56,11 @@
     let preferenceDraft = { role: 'general', interests: new Set() };
     const dialogReturnFocus = new WeakMap();
     const viewScroll = new Map();
-    const layoutPositions = new Map();
     const entryPositions = new Map();
     const fallbackEntries = new Map();
     const sessionId = 'teen-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const mediaRecords = new Map();
     const mediaIntent = new Map();
-    const feedSignatures = new WeakMap();
     let mediaSequence = 0;
     let fallbackFrame = 0;
     let myTab = 'agenda';
@@ -228,21 +226,152 @@
       const item = MEDIA[key];
       return item && item.variants && item.variants[variant] ? { ...item, ...item.variants[variant] } : item;
     }
+    // A source page is never used as an iframe unless it is a player endpoint.
+    function videoAddress(value, player = false) {
+      if (typeof value !== 'string' || !/^https:\/\//i.test(value)) return null;
+      let url;
+      try { url = new URL(value); } catch (_) { return null; }
+      if (url.username || url.password || url.port) return null;
+      if (/\.mp4$/i.test(url.pathname)) return { url: url.href, direct: true };
+      const host = url.hostname.replace(/^www\./, '');
+      const path = url.pathname, query = url.searchParams;
+      let endpoint;
+      switch (host) {
+        case 'youtube.com':
+        case 'youtube-nocookie.com':
+          endpoint = /^\/embed\/[\w-]+\/?$/.test(path);
+          break;
+        case 'vk.com':
+        case 'vkvideo.ru':
+          endpoint = path === '/video_ext.php' && /^-?\d+$/.test(query.get('oid')) && /^\d+$/.test(query.get('id'));
+          break;
+        case 'rutube.ru':
+          endpoint = /^\/play\/embed\/[\w-]+\/?$/.test(path);
+          break;
+        case 'vimeo.com':
+        case 'player.vimeo.com':
+          endpoint = host === 'player.vimeo.com' && /^\/video\/\d+\/?$/.test(path);
+          break;
+        case 'fast.wistia.net':
+          endpoint = /^\/embed\/iframe\/[a-z0-9]+\/?$/.test(path);
+          break;
+        default: return null;
+      }
+      if (player) {
+        if (!endpoint) return null;
+        for (const key of [...query.keys()]) {
+          if (!['oid', 'id', 'hash', 'h', 'p', 'start', 't', 'hd', 'si'].includes(key)) query.delete(key);
+        }
+        url.hash = '';
+      }
+      return { url: url.href, direct: false };
+    }
+    function videoInfo(article) {
+      const source = article && article.videoSource;
+      const link = source && videoAddress(source.url);
+      if (!link) return null;
+      const player = videoAddress(source.embedUrl, true) || videoAddress(source.url, true);
+      const original = [article.source, ...(article.additionalSources || [])]
+        .find(ref => ref.url === source.originalUrl && /^https:\/\//.test(ref.url));
+      return { name: source.name || 'Видео', url: original?.url || link.url, player };
+    }
+    function videoAction(article, video) {
+      const modal = video.player && typeof HTMLDialogElement !== 'undefined';
+      return '<a class="film-link" href="' + esc(video.url) + '" target="_blank" rel="noopener noreferrer"' +
+        (modal ? ' data-film="' + esc(article.id) + '" aria-haspopup="dialog"' : '') +
+        ' aria-label="' + esc('Смотреть видео · ' + video.name) + '">' + icon('play') +
+        '<span>Смотреть видео</span>' + (modal ? '' : icon('external')) + '</a>';
+    }
+    let filmDialog = null;
+    function closeFilm() {
+      if (!filmDialog) return;
+      const dialog = filmDialog;
+      filmDialog = null;
+      const movie = dialog.querySelector('video');
+      if (movie) movie.pause();
+      closeDialogElement(dialog);
+      dialog.remove();
+    }
+    function openFilm(trigger) {
+      const article = byId.get(trigger.dataset.film);
+      const video = videoInfo(article);
+      if (!video || !video.player) return;
+      closeFilm();
+      const dialog = document.createElement('dialog');
+      filmDialog = dialog;
+      const poster = resolvedMedia(article.mediaKey)?.poster;
+      dialog.className = 'film-dialog';
+      dialog.setAttribute('aria-labelledby', 'film-title');
+      dialog.innerHTML = '<header><h2 id="film-title">' + esc(video.name) + '</h2>' +
+        '<button class="icon-button" type="button" aria-label="Закрыть видео" autofocus>' + icon('close') + '</button></header>' +
+        '<div class="film-stage"></div><footer>' + (poster ? '<img src="' + esc(poster) + '" alt="">' : '') +
+        '<div><p role="status">Если плеер не открылся, посмотрите видео у источника.</p>' +
+        '<a href="' + esc(video.url) + '" target="_blank" rel="noopener noreferrer">Открыть оригинал ' + icon('external') + '</a></div></footer>';
+      dialog.querySelector('button').onclick = closeFilm;
+      dialog.oncancel = event => { event.preventDefault(); closeFilm(); };
+      dialog.onclick = event => { if (event.target === dialog) closeFilm(); };
+      document.body.append(dialog);
+      showDialog(dialog);
+      const stage = dialog.querySelector('.film-stage');
+      const failed = () => {
+        stage.replaceChildren();
+        dialog.querySelector('[role=status]').textContent = 'Видео не загрузилось. Проверьте соединение или откройте оригинал.';
+      };
+      if (!navigator.onLine) { failed(); return; }
+      const player = document.createElement(video.player.direct ? 'video' : 'iframe');
+      if (video.player.direct) {
+        player.controls = true;
+        player.playsInline = true;
+        if (poster) player.poster = poster;
+      } else {
+        player.title = video.name;
+        player.allow = "autoplay 'none'; fullscreen; picture-in-picture; encrypted-media";
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+      }
+      player.onerror = failed;
+      player.src = video.player.url;
+      stage.append(player);
+      // A slow provider can still deliver the first frame. Keep the player mounted while it loads.
+      const status = dialog.querySelector('[role=status]');
+      const hint = status.textContent;
+      const timeout = setTimeout(() => {
+        if (player.isConnected) status.textContent = 'Видео загружается дольше обычного. Можно подождать или открыть его у источника.';
+      }, 10000);
+      player.addEventListener(video.player.direct ? 'loadedmetadata' : 'load', () => {
+        clearTimeout(timeout);
+        if (player.isConnected) status.textContent = hint;
+      }, { once: true });
+      const onPolicy = event => {
+        if (event.effectiveDirective === 'frame-src' && event.disposition === 'enforce') failed();
+      };
+      document.addEventListener('securitypolicyviolation', onPolicy);
+      window.addEventListener('offline', failed);
+      dialog.onclose = () => {
+        clearTimeout(timeout);
+        document.removeEventListener('securitypolicyviolation', onPolicy);
+        window.removeEventListener('offline', failed);
+      };
+    }
     function mediaHTML(article, classes) {
       const key = article.practice && MEDIA.equipment ? 'equipment' : article.mediaKey;
       const variant = /feed-media/.test(classes) ? 'portrait' : 'landscape';
       const media = resolvedMedia(key, variant);
-      if (!media || !media.poster) return '';
-      const hasVideo = typeof media.src === 'string' && (media.src.startsWith('data:video/') || /\.(mp4|webm)(?:[?#]|$)/i.test(media.src));
+      const film = videoInfo(article);
+      if (!media || !media.poster) return film ? videoAction(article, film) : '';
+      const hasVideo = !article.videoSource && typeof media.src === 'string' &&
+        (media.src.startsWith('data:video/') || (!/^(?:[a-z]+:|[/\\]{2})/i.test(media.src) && /\.(mp4|webm)(?:[?#]|$)/i.test(media.src)));
       const staticPreview = /brief-media|list-media|editorial-media/.test(classes);
       const playable = hasVideo && !staticPreview;
       const instance = 'teen-media-' + (++mediaSequence);
       const description = media.description || ('Иллюстрация к материалу «' + (article.shortTitle || article.title) + '»');
       const hasVariant = !!(MEDIA[key].variants && MEDIA[key].variants[variant]);
-      const fit = media.fit === 'contain' || media.type === 'diagram' || /nanocad|renga|modelstudio|map|plan|zoning|gas|hvac|electrical|tunnel|ifc/.test(key) ? 'contain' : 'cover';
+      const fit = media.fit === 'contain' || media.type === 'diagram' || /nanocad|renga|modelstudio|map|^plan$|zoning|gas|hvac|electrical|tunnel|ifc/.test(key) ? 'contain' : 'cover';
       const geometry = media.width && media.height ? ' width="' + Number(media.width) + '" height="' + Number(media.height) + '"' : '';
       const mediaLink = /(?:^|\s)reader-media(?:\s|$)/.test(classes) ? '' : '<a class="media-article-link" data-article="' + esc(article.id) + '" href="' + esc(routeHref('article', article.id)) + '" tabindex="-1" draggable="false" aria-label="' + esc('Открыть материал: ' + article.title) + '"></a>';
-      return '<figure class="media ' + classes + (playable ? ' has-video' : ' is-static-media') + (mediaLink ? ' has-article-link' : '') + '" data-media-fit="' + fit + '"' + (hasVariant ? ' data-media-variant="' + variant + '"' : '') + ' data-media-key="' + esc(key) + '" data-media-instance="' + instance + '"><img class="media-poster" src="' + esc(media.poster) + '" alt="' + esc(description) + '" loading="lazy" decoding="async"' + (mediaLink ? ' draggable="false"' : '') + geometry + '>' + (playable ? '<video class="loop-video" data-media-key="' + esc(key) + '" data-media-variant="' + variant + '" preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"' + geometry + '></video>' : '') + mediaLink + (playable ? '<button type="button" class="media-control" data-toggle-video aria-pressed="false" aria-label="Воспроизвести видеоиллюстрацию">' + icon('play') + '</button>' : '') + '</figure>';
+      // The phone's reading controls can leave a landscape slot on a portrait display.
+      const phone = variant === 'portrait' && media.variants?.portrait?.sha256 && hasVariant && !playable;
+      const picture = phone ? '<picture><source media="(min-aspect-ratio: 10/21), (max-height: 740px)" srcset="' + esc(MEDIA[key].poster) + '">' : '';
+      return '<figure class="media ' + classes + (playable ? ' has-video' : ' is-static-media') + (mediaLink ? ' has-article-link' : '') + '" data-media-fit="' + fit + '"' + (hasVariant ? ' data-media-variant="' + variant + '"' : '') + ' data-media-key="' + esc(key) + '" data-media-instance="' + instance + '">' + picture + '<img class="media-poster" src="' + esc(media.poster) + '" alt="' + esc(description) + '" loading="' + (/hero-media|reader-media/.test(classes) || (phone && article.id === DATA.issue.leadId && matchMedia('(max-width: 760px)').matches) ? 'eager' : 'lazy') + '" decoding="async"' + (mediaLink ? ' draggable="false"' : '') + geometry + '>' + (phone ? '</picture>' : '') + (playable ? '<video class="loop-video" data-media-key="' + esc(key) + '" data-media-variant="' + variant + '" preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"' + geometry + '></video>' : '') + mediaLink + (film ? videoAction(article, film) : '') + (playable ? '<button type="button" class="media-control" data-toggle-video aria-pressed="false" aria-label="Воспроизвести видеоиллюстрацию">' + icon('play') + '</button>' : '') + '</figure>';
     }
     function mediaCreditHTML(article) {
       const media = MEDIA[article.mediaKey] || {};
@@ -254,68 +383,142 @@
         modelstudio: 'Изображение: СиСофт'
       };
       const documentImage = ['plan_lenina', 'zso_kazakovo', 'boundary_zhelnino', 'boundary_yamskaya'].includes(key);
-      const own = /TE EN/.test(media.credit || '');
-      const label = originalCredits[key] || (documentImage ? 'Фрагмент документа · Нижегородская правда' : own ? (media.type === 'video' ? '3D-иллюстрация TE EN' : /схема|Разбор документа/i.test(media.label || '') ? 'Схема TE EN' : 'Иллюстрация TE EN') : media.credit || 'Иллюстрация');
+      const own = /^TE EN\b/i.test(media.credit || '');
+      let label = originalCredits[key] || media.credit || 'Иллюстрация';
+      if (documentImage) label = 'Фрагмент документа · Нижегородская правда';
+      else if (own && media.type === 'video' && !article.videoSource) label = '3D-иллюстрация TE EN';
+      else if (own && (media.type === 'diagram' || /схема|Разбор документа/i.test(media.label || ''))) label = 'Схема TE EN';
+      else if (own) label = 'Иллюстрация TE EN';
       const url = safeURL(media.creditUrl);
-      return '<p class="reader-media-note">' + (url && !own ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + icon('external') + '</a>' : esc(label)) + '</p>';
+      return '<p class="reader-media-note">' + (media.license && media.description ? esc(media.description) + ' ' : '') + (url && !own ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + icon('external') + '</a>' : esc(label)) + '</p>';
     }
     function heroHTML(article) {
-      return '<article class="hero-card" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '"><div class="hero-visual">' + mediaHTML(article, 'hero-media') + '</div><div class="hero-copy"><p class="eyebrow"><span class="lead-label">Главное</span>' + esc(article.category || topicNames[article.topic] || 'Новости') + '</p><h2 class="hero-title">' + articleLink(article, 'story-link', esc(article.title)) + '</h2><p class="hero-summary">' + esc(cardSummary(article)) + '</p><div class="hero-bottom">' + storyMeta(article) + '<div class="hero-actions">' + articleLink(article, 'text-button', 'Читать материал ' + icon('arrow')) + saveButton(article) + '</div></div></div></article>';
+      return '<article class="hero-card" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '"><div class="hero-visual">' + mediaHTML(article, 'hero-media') + '</div><div class="hero-copy"><p class="eyebrow"><span class="lead-label">Главное</span>' + rubric(article) + '</p><h2 class="hero-title">' + articleLink(article, 'story-link', esc(article.title)) + '</h2><p class="hero-summary">' + esc(cardSummary(article)) + '</p><div class="hero-bottom">' + storyMeta(article) + '<div class="hero-actions">' + articleLink(article, 'text-button', 'Читать материал ' + icon('arrow')) + saveButton(article) + '</div></div></div></article>';
     }
-    function briefHTML(article, index = 0) {
-      return '<article class="brief-card" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '"><span class="brief-number" aria-hidden="true">' + String(index + 2).padStart(2, '0') + '</span><div class="brief-copy"><p class="eyebrow">' + esc(article.category || topicNames[article.topic]) + '</p><h3 class="brief-title">' + articleLink(article, 'story-link', esc(article.shortTitle || article.title)) + '</h3><p class="brief-summary">' + esc(cardSummary(article)) + '</p>' + storyMeta(article) + '</div></article>';
+    function rubric(article) {
+      const symbols = { construction: 'building', water: 'drop', norms: 'note', region: 'home', tim: 'layers', software: 'grid', hvac: 'sliders', electrical: 'bolt' };
+      const lesson = article.kind === 'lesson';
+      return '<span class="rubric">' + icon(lesson ? 'layers' : symbols[article.topic] || 'note') +
+        esc(lesson ? 'Разбор' : article.category || topicNames[article.topic] || 'Новости') + '</span>';
     }
-    function editorialCardHTML(article) {
-      return '<article class="editorial-card" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '"><div class="editorial-image">' + mediaHTML(article, 'editorial-media') + saveButton(article) + '</div><div class="editorial-card-copy"><p class="eyebrow">' + esc(article.category || topicNames[article.topic] || 'Новости') + '</p><h3>' + articleLink(article, 'story-link', esc(article.shortTitle || article.title)) + '</h3><p class="editorial-summary">' + esc(cardSummary(article)) + '</p>' + storyMeta(article) + '</div></article>';
+    function briefHTML(article, index) {
+      return '<article class="brief-card" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '">' +
+        '<span class="brief-number" aria-hidden="true">' + String(index + 2).padStart(2, '0') + '</span>' +
+        '<div class="brief-copy"><p class="eyebrow">' + rubric(article) + '</p>' +
+        '<h3 class="brief-title">' + articleLink(article, 'story-link', esc(article.shortTitle || article.title)) + '</h3>' +
+        (videoInfo(article) ? mediaHTML(article, 'brief-media') : '') + storyMeta(article) + '</div>' + saveButton(article) + '</article>';
     }
-    function renderEditorialSections() {
+
+    // Build a single reading order. Only news takes a number in the issue.
+    function issueModel() {
+      const ids = Array.isArray(DATA.issue.articleIds) ? DATA.issue.articleIds : articles.filter(a => a.inIssue).map(a => a.id);
+      const news = [...new Set(ids)].map(id => byId.get(id)).filter(a => a && a.kind !== 'lesson');
+      const lead = news.slice(0, 5);
+      const sections = [];
+      const remaining = new Set(news.slice(5));
+      const lessons = new Set();
+      for (const section of DATA.issue.sections || []) {
+        const stories = [];
+        for (const id of section.articleIds || []) {
+          const article = byId.get(id);
+          if (remaining.delete(article)) stories.push(article);
+        }
+        const lesson = byId.get(section.lessonId);
+        if (lesson && lesson.kind === 'lesson' && !lessons.has(lesson)) {
+          stories.push(lesson);
+          lessons.add(lesson);
+        }
+        if (stories.length) sections.push({ ...section, stories });
+      }
+      if (remaining.size) sections.push({ title: 'Ещё в выпуске', stories: [...remaining] });
+      const entries = lead.map(article => ({ article }));
+      sections.forEach(section => section.stories.forEach((article, i) => {
+        entries.push({ article, section, first: !i, lab: article.kind === 'lesson' ? section.lab : null });
+      }));
+      entries.forEach(entry => { entry.number = news.indexOf(entry.article) + 1; });
+      return { news, lead, sections, entries, lessonCount: lessons.size };
+    }
+    function experimentHTML(lab) {
+      if (!lab || !lab.task) return '';
+      const index = Number(lab.index) || 0;
+      return '<a class="experiment-link" data-open-lab="' + esc(lab.task) + '" data-lab-case="' + index +
+        '" href="' + esc(labHref(lab.task, index)) + '">' + icon('sliders') +
+        '<span><strong>Эксперимент</strong>' + esc(lab.label || 'Открыть модель') + '</span>' + icon('arrow') + '</a>';
+    }
+    function magazineCard(article, style, lab) {
+      const visual = style !== 'compact' || videoInfo(article);
+      return '<article class="mag-story mag-' + style + '" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '">' +
+        (visual ? mediaHTML(article, 'editorial-media mag-photo') : '') +
+        '<div class="mag-copy"><div class="mag-meta"><p class="eyebrow">' + rubric(article) + '</p>' + saveButton(article) + '</div>' +
+        '<h3>' + articleLink(article, 'story-link', esc(article.shortTitle || article.title)) + '</h3>' +
+        '<p class="mag-summary">' + esc(cardSummary(article)) + '</p>' + storyMeta(article) + '</div>' +
+        experimentHTML(lab) + '</article>';
+    }
+    function renderEditorialSections(sections) {
       const host = $('#editorial-sections');
       if (!host) return;
-      host.hidden = false;
-      const selection = articles.filter(a => a.kind !== 'lesson' && !a.inIssue).sort(dateSort);
-      const software = selection.filter(a => ['software','tim'].includes(a.topic)).slice(0,3);
-      const region = selection.filter(a => a.region === 'Нижегородская область').slice(0,4);
-      const norms = selection.filter(a => ['norms','hvac','electrical','construction'].includes(a.topic) && a.region !== 'Нижегородская область').slice(0,3);
-      const sectionHead = (kicker, title, topic, label) => '<header class="section-heading"><div><p class="eyebrow">' + kicker + '</p><h2>' + title + '<span class="heading-dot">.</span></h2></div><button class="text-button" data-archive-topic="' + topic + '">' + label + icon('arrow') + '</button></header>';
-      replaceContent(host,
-        (software.length ? '<section class="editorial-section">' + sectionHead('Инструменты проектировщика','Софт, модели, новые приёмы','tools','Все инструменты') + '<div class="editorial-grid">' + software.map(editorialCardHTML).join('') + '</div></section>' : '') +
-        (region.length ? '<section class="regional-section">' + sectionHead('Ближе к проекту','Нижегородская область','region','Все документы региона') + '<div class="regional-grid">' + region.map((a,i) => '<article class="regional-story" data-story-id="' + esc(a.id) + '" data-card-article="' + esc(a.id) + '"><span class="region-index">' + String(i+1).padStart(2,'0') + '</span><div><p class="eyebrow">' + esc(a.category || 'Документ') + '</p><h3>' + articleLink(a,'story-link',esc(a.shortTitle || a.title)) + '</h3>' + storyMeta(a) + '</div>' + saveButton(a) + '</article>').join('') + '</div></section>' : '') +
-        (norms.length ? '<section class="editorial-section norms-section">' + sectionHead('Держать в поле зрения','Нормы и инженерные системы','systems','Все по теме') + '<div class="norms-list">' + norms.map(a => '<article class="norm-story" data-story-id="' + esc(a.id) + '" data-card-article="' + esc(a.id) + '"><div class="norm-topic">' + esc(a.category || topicNames[a.topic]) + '</div><div><h3>' + articleLink(a,'story-link',esc(a.shortTitle || a.title)) + '</h3><p>' + esc(cardSummary(a)) + '</p></div><div class="norm-meta">' + storyMeta(a) + saveButton(a) + '</div></article>').join('') + '</div></section>' : '')
-      );
+      host.hidden = !sections.length;
+      replaceContent(host, sections.map(({ title, kicker, stories, lab }, index) => {
+        const style = ['spread', 'triptych', 'wide', 'digest'][index % 4];
+        const news = stories.filter(a => a.kind !== 'lesson');
+        const lesson = stories.find(a => a.kind === 'lesson');
+        const cards = news.map((article, i) => {
+          const layout = style === 'triptych' || (style === 'wide' && i) ? 'tile' : !i ? 'feature' : 'compact';
+          return magazineCard(article, layout);
+        });
+        const grid = style === 'spread' || style === 'digest'
+          ? (cards.shift() || '') + '<div class="mag-rail">' + cards.join('') + '</div>' : cards.join('');
+        return '<section class="mag-section mag-' + style + '"><header>' +
+          (kicker ? '<p class="eyebrow">' + esc(kicker) + '</p>' : '') + '<h2>' + esc(title) + '</h2></header>' +
+          '<div class="mag-grid">' + grid + '</div>' + (lesson ? magazineCard(lesson, 'lesson', lab) : '') + '</section>';
+      }).join(''));
     }
-    function listHTML(article) {
-      return '<article class="list-card" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '">' + mediaHTML(article, 'list-media') + '<div class="list-copy"><p class="eyebrow">' + esc(article.category || (article.kind === 'lesson' ? 'Практика' : topicNames[article.topic])) + '</p><h3 class="list-title">' + articleLink(article, 'story-link', esc(article.shortTitle || article.title)) + '</h3><p class="list-summary">' + esc(cardSummary(article)) + '</p>' + storyMeta(article) + '</div>' + saveButton(article) + '</article>';
+    function listHTML(article, entry, total) {
+      const number = entry?.number ? '<span class="list-counter">' + entry.number + ' из ' + total + '</span>' : '';
+      return (entry?.first ? '<h2 class="mobile-section-title">' + esc(entry.section.title) + '</h2>' : '') +
+        '<article class="list-card" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '">' +
+        mediaHTML(article, 'list-media') + '<div class="list-copy"><p class="eyebrow">' + rubric(article) + number + '</p>' +
+        '<h3 class="list-title">' + articleLink(article, 'story-link', esc(article.shortTitle || article.title)) + '</h3>' +
+        '<p class="list-summary">' + esc(cardSummary(article)) + '</p>' + storyMeta(article) + '</div>' + saveButton(article) +
+        experimentHTML(entry?.lab) + '</article>';
     }
-    function feedStoryHTML(article, index, total, kind) {
-      const headingId = 'feed-' + kind + '-' + index + '-title';
+    function feedStoryHTML({ article, number, section, lab }, index, total) {
+      const headingId = 'feed-issue-' + index + '-title';
       const sourceName = article.source && article.source.name ? article.source.name.split(' · ')[0] : 'Первоисточник';
       const sourceURL = safeURL(article.source && article.source.url);
       const unknownDate = /ИУС.*11.*2026/i.test(article.publishedLabel || '') ? 'ИУС 11/2026' : article.publishedLabel;
       const date = article.cardDateLabel || (article.publishedAtISO ? formatDate(article.publishedAtISO, false) : unknownDate);
       const feedDate = String(date || '').replace(/^Опубликовано\s+/i, '');
       const feedMedia = MEDIA[article.mediaKey] || {};
-      const mediaKind = feedMedia.type === 'video' ? '3D-иллюстрация' : /TE EN/.test(feedMedia.credit || '') ? 'Иллюстрация TE EN' : '';
+      const mediaKind = videoInfo(article) ? 'Видео' : feedMedia.type === 'video' ? '3D-иллюстрация' : feedMedia.type === 'diagram' ? 'Схема' : '';
       const source = sourceURL ? '<a href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc('Первоисточник: ' + sourceName) + '">' + esc(sourceName) + '</a>' : '<span>' + esc(sourceName) + '</span>';
-      return '<article class="feed-story" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) + '" data-feed-index="' + index + '" aria-labelledby="' + headingId + '">' + mediaHTML(article, 'feed-media') + '<div class="feed-shade" aria-hidden="true"></div><div class="feed-topline"><span class="feed-category">' + esc(article.category || topicNames[article.topic] || 'Новости') + '</span>' + (date ? '<span class="feed-date" title="' + esc(article.publishedLabel || date) + '">' + esc(feedDate) + '</span>' : '') + '<span class="feed-counter" aria-label="' + (index + 1) + ' из ' + total + ' новостей">' + (index + 1) + ' из ' + total + '</span></div><div class="feed-copy"><h2 class="feed-title" id="' + headingId + '">' + articleLink(article, 'story-link', esc(article.feedTitle || article.shortTitle || article.title)) + '</h2><p class="feed-summary">' + esc(article.feedSummary || cardSummary(article)) + '</p>' + '<div class="feed-source story-meta">' + source + (mediaKind ? '<span class="feed-media-kind">' + esc(mediaKind) + '</span>' : '') + (state.viewed.has(article.id) ? '<span class="viewed-badge read-mark">' + icon('check') + 'Просмотрено</span>' : '') + '</div><div class="feed-actions">' + articleLink(article, 'button button-light feed-read', esc(article.actionLabel || 'Читать')) + agendaButton(article, true) + saveButton(article) + '</div></div></article>';
+      const counter = number ? '<span class="feed-counter" aria-label="Новость ' + number + ' из ' + total + '">' + number + ' из ' + total + '</span>' : '';
+      return '<article class="feed-story" data-story-id="' + esc(article.id) + '" data-card-article="' + esc(article.id) +
+        '" data-feed-index="' + index + '" aria-labelledby="' + headingId + '">' +
+        '<div class="feed-topline">' + (section ? '<span class="feed-section">' + esc(section.title) + '</span>' : '') +
+        '<span class="feed-category">' + rubric(article) + '</span>' +
+        (date ? '<span class="feed-date" title="' + esc(article.publishedLabel || date) + '">' + esc(feedDate) + '</span>' : '') + counter + '</div>' +
+        mediaHTML(article, 'feed-media') + '<div class="feed-copy"><h2 class="feed-title" id="' + headingId + '">' +
+        articleLink(article, 'story-link', esc(article.feedTitle || article.shortTitle || article.title)) + '</h2>' +
+        '<p class="feed-summary">' + esc(article.feedSummary || cardSummary(article)) + '</p>' +
+        '<div class="feed-source story-meta">' + source + (mediaKind ? '<span class="feed-media-kind">' + esc(mediaKind) + '</span>' : '') +
+        (state.viewed.has(article.id) ? '<span class="viewed-badge read-mark">' + icon('check') + 'Просмотрено</span>' : '') + '</div>' +
+        '<div class="feed-actions">' + articleLink(article, 'button button-light feed-read', esc(article.actionLabel || 'Читать')) +
+        agendaButton(article, true) + saveButton(article) + '</div>' + experimentHTML(lab) + '</div></article>';
     }
-    function feedEndHTML(kind, total) {
-      const headingId = 'feed-' + kind + '-end-title';
-      const summary = kind === 'issue' ? plural(total, ['новость', 'новости', 'новостей']) + ' в подборке от ' + formatDate(ISSUE_DATE, false) + '.' : plural(total, ['новость', 'новости', 'новостей']) + ' в этой подборке. Роль и интересы меняют порядок материалов.';
-      return '<section class="feed-end" aria-labelledby="' + headingId + '"><div class="feed-end-copy"><p class="eyebrow">' + (kind === 'issue' ? 'Выбор редакции прочитан' : 'Конец подборки') + '</p><h2 class="feed-end-title" id="' + headingId + '">Вы в курсе</h2><p class="feed-end-summary">' + esc(summary) + '</p><div class="feed-end-actions">' + '<button type="button" class="button button-outline" data-view="archive">Все ' + articles.length + ' материала ' + icon('arrow') + '</button>' + (kind === 'personal' ? '<button type="button" class="text-button" data-open-preferences>Настроить подборку</button>' : '') + '<button type="button" class="text-button" data-view="practice">Попробовать на модели</button><button type="button" class="text-button feed-sources" data-open-sources>Источники и редакция</button></div></div></section>';
-    }
-    function renderMobileFeed(host, list, kind) {
-      if (!host) return;
-      host.tabIndex = 0;
-      host.setAttribute('role', 'region');
-      host.setAttribute('aria-label', kind === 'personal' ? 'Новости по вашим интересам. Листайте вверх к следующей новости.' : 'Новости выпуска. Листайте вверх к следующей новости.');
-      const signature = list.map(article => article.id).join('|');
-      // Save/viewed/storage updates patch controls in place. Keeping this DOM
-      // also keeps the scroll-snap position and the current video frame.
-      if (feedSignatures.get(host) === signature && host.childElementCount) return;
-      const html = list.length ? list.map((article, index) => feedStoryHTML(article, index, list.length, kind)).join('') + feedEndHTML(kind, list.length) : '<section class="feed-end feed-empty"><h2>Новостей пока нет</h2><p>Здесь появятся материалы выпуска. Можно проверить архив или изменить интересы.</p><div class="feed-end-actions"><button type="button" class="button button-light" data-view="archive">Открыть архив</button><button type="button" class="text-button" data-open-preferences>Настроить интересы</button></div></section>';
-      replaceContent(host, html);
-      feedSignatures.set(host, signature);
-      host.scrollTop = 0;
+    function renderMobileFeed(entries, total, count) {
+      const feed = $('#mobile-feed'), list = $('#mobile-issue-list');
+      const archive = '<button class="text-button" data-view="archive">Все материалы ' + icon('arrow') + '</button>';
+      const finish = entries.length ? 'Конец выпуска' : 'Подборка ещё готовится';
+      const date = esc(formatDate(ISSUE_DATE, false));
+      replaceContent(feed, entries.map((entry, i) => feedStoryHTML(entry, i, total)).join('') +
+        '<section class="feed-end"><div class="feed-end-copy"><p class="eyebrow">Выпуск от ' + date +
+        '</p><h2 class="feed-end-title">' + finish + '</h2><p class="feed-end-summary">' + count + '</p>' +
+        '<div class="feed-end-actions">' + archive + '<button class="text-button" data-view="practice">Открыть практику</button>' +
+        '<button class="text-button" data-open-sources>Источники и редакция</button></div></div></section>');
+      replaceContent(list, '<div class="mobile-list-heading"><span>' + count + '</span><span>' + date + '</span></div>' +
+        entries.map(entry => listHTML(entry.article, entry, total)).join('') +
+        '<div class="compact-finish"><p>' + finish + '</p>' + archive + '</div>');
     }
     function emptyHTML(title, message, action = '') {
       const marker = /найден|теме/.test(title) ? 'search' : 'bookmark';
@@ -387,30 +590,32 @@
       if (currentView === 'personal') renderPersonal();
     }
     function renderIssue() {
-      const declared = Array.isArray(DATA.issue.articleIds) ? DATA.issue.articleIds.map(id => byId.get(id)).filter(Boolean) : articles.filter(a => a.inIssue && a.kind !== 'lesson');
-      const issueArticles = declared.slice(0, 5);
+      const { news, lead, sections, entries, lessonCount } = issueModel();
+      const count = plural(news.length, ['новость', 'новости', 'новостей']) +
+        (lessonCount ? ' · ' + plural(lessonCount, ['разбор', 'разбора', 'разборов']) : '');
       text('#issue-date', formatDate(ISSUE_DATE));
       const issueTime = $('#issue-date');
       const issueISO = DATA.issue && (Number.isFinite(dateValue(DATA.issue.date)) ? DATA.issue.date : DATA.issue.id);
       if (issueTime && Number.isFinite(dateValue(issueISO))) issueTime.setAttribute('datetime', issueISO);
-      text('#issue-count', plural(issueArticles.length, ['новость', 'новости', 'новостей']));
-      const wordCount = issueArticles.reduce((sum, a) => sum + plain([a.title, a.summary, a.paragraphs, a.comparison, a.highlights]).split(/\s+/).filter(Boolean).length, 0);
+      text('#issue-count', count);
+      const wordCount = entries.reduce((sum, { article: a }) => sum + plain([a.title, a.summary, a.paragraphs, a.comparison, a.highlights]).split(/\s+/).filter(Boolean).length, 0);
       const readingNode = $('#issue-read-time');
-      if (readingNode) { readingNode.textContent = '≈ ' + Math.max(1, Math.ceil(wordCount / 180)) + ' мин'; readingNode.title = 'Оценка по объёму материалов: около 180 слов в минуту.'; }
+      if (readingNode) {
+        readingNode.textContent = entries.length ? '≈ ' + (DATA.issue.readingMinutes || Math.max(1, Math.ceil(wordCount / 180))) + ' мин' : 'Выпуск готовится';
+        readingNode.title = entries.length ? 'Время чтения без видео и экспериментов' : '';
+      }
       const grid = $('#edition-grid');
-      if (grid) grid.classList.toggle('single-story', issueArticles.length < 2);
-      if (!issueArticles.length) {
+      if (grid) grid.classList.toggle('single-story', lead.length < 2);
+      if (!lead.length) {
         replaceContent(grid, emptyHTML('Подборка ещё готовится', 'В каталоге остаются все опубликованные новости и разборы.', '<button type="button" class="button" data-view="archive">Все материалы</button>'));
       } else {
-        replaceContent(grid, heroHTML(issueArticles[0]) + (issueArticles.length > 1 ? '<aside class="brief-column"><h2 class="aside-title">Ещё в подборке</h2>' + issueArticles.slice(1).map(briefHTML).join('') + '<button class="text-button rail-archive" data-view="archive">Все материалы ' + icon('arrow') + '</button></aside>' : ''));
+        replaceContent(grid, heroHTML(lead[0]) + (lead.length > 1 ? '<aside class="brief-column"><h2 class="aside-title">Ещё в подборке</h2>' + lead.slice(1).map(briefHTML).join('') + '</aside>' : ''));
       }
       const end = $('#issue-end');
-      if (end) end.textContent = 'Подборка закончилась. Дальше — материалы по направлениям.';
-      renderEditorialSections();
+      if (end) end.textContent = news.length ? 'Конец выпуска · ' + count : 'Предыдущие материалы в архиве';
+      renderEditorialSections(sections);
       renderWorkBridge();
-      // The same five editorial stories on desktop, in the feed and in the list.
-      renderMobileFeed($('#mobile-feed'), issueArticles, 'issue');
-      replaceContent($('#mobile-issue-list'), '<div class="mobile-list-heading"><span>' + plural(issueArticles.length, ['новость', 'новости', 'новостей']) + '</span><span>Выпуск ' + esc(formatDate(ISSUE_DATE, false)) + '</span></div>' + issueArticles.map(listHTML).join('') + '<div class="compact-finish"><p>Вы посмотрели весь выпуск</p><button class="text-button" data-view="archive">Все материалы</button></div>');
+      renderMobileFeed(entries, news.length, count);
     }
     function dateSort(a, b) {
       const aa = dateValue(a.publishedAtISO), bb = dateValue(b.publishedAtISO);
@@ -722,7 +927,7 @@
       toast(state.motion ? 'Автовидео включено. Воспроизводятся только видимые ролики.' : 'Автовидео выключено. Любой ролик можно запустить отдельно.');
     }
 
-    // A full article is a route. Only preferences and source information are modal.
+    // A full article is a route. Modal controls temporarily suspend background clips.
     function syncDialogState() {
       document.body.classList.toggle('dialog-open', !!topDialog());
       reconcileMedia();
@@ -749,7 +954,7 @@
     function focusDescriptor(element) {
       if (!element || !element.dataset) return null;
       if (element.dataset.article) return { kind: 'article', id: element.dataset.article, cta: element.classList.contains('button') };
-      if (element.dataset.openLab) return { kind: 'open-lab', id: element.dataset.openLab };
+      if (element.dataset.openLab) return { kind: 'open-lab', id: element.dataset.openLab, index: element.dataset.labCase };
       if (element.dataset.save) return { kind: 'save', id: element.dataset.save };
       if (element.id) return { kind: 'id', id: element.id };
       if (element.dataset.view) return { kind: 'view', id: element.dataset.view };
@@ -764,7 +969,7 @@
       if (descriptor && ['article', 'save', 'view', 'open-lab'].includes(descriptor.kind)) {
         const name = descriptor.kind;
         const root = name === 'view' ? document : panel;
-        const matches = root ? Array.from(root.querySelectorAll('[data-' + name + ']')).filter(node => node.getAttribute('data-' + name) === descriptor.id && !node.classList.contains('media-article-link') && isVisible(node)) : [];
+        const matches = root ? Array.from(root.querySelectorAll('[data-' + name + ']')).filter(node => node.getAttribute('data-' + name) === descriptor.id && (name !== 'open-lab' || descriptor.index == null || node.dataset.labCase === descriptor.index) && !node.classList.contains('media-article-link') && isVisible(node)) : [];
         const preferred = name === 'article' ? matches.find(node => node.classList.contains('button') === !!descriptor.cta) : null;
         if (preferred || matches[0]) return preferred || matches[0];
       }
@@ -788,12 +993,52 @@
     function normalPosition(value) {
       const coordinate = n => typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(n, 10000000)) : 0;
       const visibleCount = value && Number.isFinite(value.focusLimit) ? Math.max(5, Math.min(articles.length, Math.floor(value.focusLimit))) : 5;
-      return { windowY: coordinate(value && value.windowY), feedY: coordinate(value && value.feedY), layout: value && ['visual','list'].includes(value.layout) ? value.layout : state.feedLayout, focusLimit: visibleCount };
+      const ref = value && value.anchor;
+      const anchor = ref && typeof ref.id === 'string' ? {
+        id: ref.id, index: Math.floor(coordinate(ref.index)), mobile: !!ref.mobile,
+        offset: Number.isFinite(ref.offset) ? ref.offset : 0, height: coordinate(ref.height),
+        width: coordinate(ref.width), layout: ref.layout
+      } : null;
+      return { windowY: coordinate(value && value.windowY), feedY: coordinate(value && value.feedY),
+        layout: value && ['visual','list'].includes(value.layout) ? value.layout : state.feedLayout, focusLimit: visibleCount, anchor };
     }
-    function feedFor(view) { return $(view === 'personal' ? (state.feedLayout === 'list' ? '#mobile-personal-list' : '#mobile-personal-feed') : view === 'issue' ? (state.feedLayout === 'list' ? '#mobile-issue-list' : '#mobile-feed') : '#no-mobile-feed'); }
+    function issueFeed() {
+      if (currentView !== 'issue') return null;
+      const feed = $(state.feedLayout === 'list' ? '#mobile-issue-list' : '#mobile-feed');
+      return isVisible(feed) ? feed : null;
+    }
+    function issueCards(feed) {
+      return feed ? Array.from(feed.querySelectorAll('[data-story-id]')) :
+        $$('#edition-grid [data-story-id], #editorial-sections [data-story-id]');
+    }
+    // The last list cards cannot always scroll to the top. Retain the requested
+    // card at that boundary until the reader actually moves the list.
+    let boundaryCard = null;
+    function readingAnchor(feed) {
+      if (currentView !== 'issue') return null;
+      const cards = issueCards(feed);
+      const top = feed ? feed.getBoundingClientRect().top : $('.masthead').getBoundingClientRect().bottom;
+      const pinned = feed && boundaryCard?.feed === feed && Math.abs(boundaryCard.y - feed.scrollTop) < 1;
+      if (!pinned) boundaryCard = null;
+      const index = pinned ? cards.indexOf(boundaryCard.card) : cards.findIndex(card => card.getBoundingClientRect().bottom > top + 48);
+      if (index < 0) return null;
+      const card = cards[index], rect = card.getBoundingClientRect();
+      return { id: card.dataset.storyId, index, offset: top - rect.top, mobile: !!feed,
+        layout: state.feedLayout, height: rect.height, width: window.innerWidth };
+    }
     function takePosition() {
-      const feed = feedFor(currentView);
-      return normalPosition({ windowY: window.scrollY, feedY: feed ? feed.scrollTop : 0, layout: state.feedLayout, focusLimit });
+      const feed = issueFeed();
+      return normalPosition({ windowY: window.scrollY, feedY: feed ? feed.scrollTop : 0,
+        layout: state.feedLayout, focusLimit, anchor: readingAnchor(feed) });
+    }
+    function switchLayout(layout) {
+      const position = takePosition();
+      state.feedLayout = layout;
+      syncFeedLayout();
+      if (currentView === 'issue') {
+        restorePosition({ ...position, layout });
+        savePosition(true);
+      }
     }
     function savePosition(write = false) {
       if (!currentEntryKey || restoringRoute) return;
@@ -811,15 +1056,27 @@
         renderPersonal({ append: true });
       }
       if (['issue','personal'].includes(currentView) && safe.layout !== state.feedLayout) { state.feedLayout = safe.layout; syncFeedLayout(); persist(); }
-      const feed = feedFor(currentView);
-      const html = document.documentElement;
-      const oldHTMLBehavior = html.style.scrollBehavior;
-      const oldFeedBehavior = feed && feed.style.scrollBehavior;
-      html.style.scrollBehavior = 'auto';
-      if (feed) { feed.style.scrollBehavior = 'auto'; feed.scrollTop = safe.feedY; }
-      window.scrollTo({ top: safe.windowY, left: 0, behavior: 'auto' });
-      html.style.scrollBehavior = oldHTMLBehavior;
-      if (feed) feed.style.scrollBehavior = oldFeedBehavior;
+      const feed = issueFeed();
+      let y = feed ? safe.feedY : safe.windowY;
+      const anchor = safe.anchor;
+      boundaryCard = null;
+      if (currentView === 'issue' && anchor) {
+        const cards = issueCards(feed);
+        const card = cards.find(node => node.dataset.storyId === anchor.id) || cards[Math.min(anchor.index, cards.length - 1)];
+        const changed = anchor.mobile !== !!feed || anchor.width !== window.innerWidth || anchor.layout !== state.feedLayout;
+        if (card && (feed || changed)) {
+          const rect = card.getBoundingClientRect();
+          const offset = changed && anchor.height ? Math.max(0, anchor.offset / anchor.height * rect.height) : anchor.offset;
+          const top = feed ? feed.getBoundingClientRect().top : $('.masthead').getBoundingClientRect().bottom;
+          y = (feed ? feed.scrollTop : window.scrollY) + rect.top - top + Math.min(offset, Math.max(0, rect.height - 64));
+          if (changed && !anchor.index && anchor.offset <= 0) y = 0;
+          if (feed && state.feedLayout === 'list' && y >= feed.scrollHeight - feed.clientHeight - 1) {
+            boundaryCard = { feed, card, y: feed.scrollHeight - feed.clientHeight };
+          }
+        }
+      }
+      if (feed) feed.scrollTo({ top: y, behavior: 'instant' });
+      window.scrollTo({ top: feed ? 0 : y, left: 0, behavior: 'instant' });
     }
     function defaultOrigin() { return { view: 'issue', position: { windowY: 0, feedY: 0 }, focus: null, entryKey: null }; }
     function normalOrigin(value) {
@@ -924,13 +1181,14 @@
       const minutes = Math.max(1, Math.ceil(plain([article.title, article.summary, article.paragraphs, article.comparison, article.highlights]).split(/\s+/).filter(Boolean).length / 180));
       const sourceLabels = { 'zso-vodnik-tonshaevo': 'Открыть приказ с приложением · PDF', 'kadastr-nn-2026': 'Открыть приказ · PDF без приложения', 'kranovye-puti-sp314': 'Карточка изменения СП 314', 'kleevye-soedineniya-gost': 'Карточка поправки ГОСТ 33120', 'nanocad-bim-26': 'Анонс разработчика', 'model-studio-sp3': 'Анонс разработчика', 'renga-9-4': 'Анонс разработчика', 'ids-proverka-modeli': 'Стандарт IDS на buildingSMART' };
       const sourceLabel = sourceLabels[article.id] || (article.source && article.source.name) || 'Открыть оригинал';
-      const sourceExtras = [...(Array.isArray(article.additionalSources) ? article.additionalSources : []), ...(article.videoSource ? [article.videoSource] : [])].filter(item => item && safeURL(item.url));
+      const sourceExtras = [...(Array.isArray(article.additionalSources) ? article.additionalSources : []), videoInfo(article)].filter(item => item && safeURL(item.url));
       const sourceLinks = sourceExtras.length ? '<div class="additional-sources">' + sourceExtras.map(item => '<a href="' + esc(safeURL(item.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(item.name || 'Дополнительный источник') + icon('external') + '</a>').join('') + '</div>' : '';
       const sourceCard = '<section class="source-card" aria-label="Источники"><p class="eyebrow">Источники</p>' + (sourceURL ? '<a class="source-link" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">' + esc(sourceLabel) + icon('external') + '</a>' : '') + sourceLinks + '</section>';
       const hasComparison = Array.isArray(article.comparison) && article.comparison.length;
       const visual = article.practice ? practicePreviewHTML() : hasComparison ? comparisonHTML(article) : mediaHTML(article, 'reader-media');
-      const mediaNote = !article.practice && !hasComparison ? mediaCreditHTML(article) : '';
-      const html = '<article class="reader-article' + (hasComparison ? ' has-comparison' : '') + (article.kind === 'lesson' ? ' is-practice' : '') + '"><div class="reader-lead"><header class="reader-heading"><p class="reader-category">' + esc(article.category || topicNames[article.topic] || 'Новости') + (article.region ? ' · ' + esc(plain(article.region)) : '') + '</p><h1 class="reader-title" id="reader-title" tabindex="-1">' + esc(article.title) + '</h1><p class="reader-summary">' + esc(article.summary) + '</p>' + highlightsHTML(article) + '<div class="reader-meta">' + dates.map(d => '<span>' + esc(d) + '</span>').join('') + '<span class="reader-read-time">≈ ' + minutes + ' мин чтения</span></div></header><div class="reader-visual">' + visual + mediaNote + '</div>' + '</div><div class="reader-details"><div class="reader-body">' + body + practiceLabHTML(article) + sourceCard + '</div><aside class="reader-sidebar">' + relatedHTML(article) + window.TEEN_PRACTICE_PORTAL.related(article.id, labHref) + '</aside></div></article>';
+      const extraVideo = (article.practice || hasComparison) && videoInfo(article) ? mediaHTML(article, 'reader-media') : '';
+      const mediaNote = extraVideo || (!article.practice && !hasComparison) ? mediaCreditHTML(article) : '';
+      const html = '<article class="reader-article' + (hasComparison ? ' has-comparison' : '') + (article.kind === 'lesson' ? ' is-practice' : '') + '"><div class="reader-lead"><header class="reader-heading"><p class="reader-category">' + rubric(article) + (article.region ? ' · ' + esc(plain(article.region)) : '') + '</p><h1 class="reader-title" id="reader-title" tabindex="-1">' + esc(article.title) + '</h1><p class="reader-summary">' + esc(article.summary) + '</p>' + highlightsHTML(article) + '<div class="reader-meta">' + dates.map(d => '<span>' + esc(d) + '</span>').join('') + '<span class="reader-read-time">≈ ' + minutes + ' мин чтения</span></div></header><div class="reader-visual">' + visual + extraVideo + mediaNote + '</div>' + '</div><div class="reader-details"><div class="reader-body">' + body + practiceLabHTML(article) + sourceCard + '</div><aside class="reader-sidebar">' + relatedHTML(article) + window.TEEN_PRACTICE_PORTAL.related(article.id, labHref) + '</aside></div></article>';
       replaceContent($('#article-content'), html);
       const saveHost = $('#reader-top-save');
       if (saveHost) { saveHost.hidden = false; saveHost.innerHTML = '<button class="icon-button share-button" data-share-article="' + esc(article.id) + '" aria-label="Скопировать ссылку на статью" title="Скопировать ссылку">' + icon('share') + '</button>' + agendaButton(article, true) + saveButton(article); }
@@ -983,6 +1241,7 @@
       const stamp = entry.teenKey + '|' + routeKey();
       if (stamp === currentRouteStamp && !options.force) return;
       const hadRoute = !!currentRouteStamp;
+      closeFilm();
       cardInteractions.resetMotion();
       uiMotion.cancelWithin($('#main'));
       historyReturnPending = false;
@@ -1061,7 +1320,7 @@
         applyRoute({ focusSearch, refreshPersonal: view === 'personal' });
       } else {
         if (options.reset) restorePosition({ windowY: 0, feedY: 0 });
-        if (view === 'personal') renderMobileFeed($('#mobile-personal-feed'), rankedPersonalArticles(), 'personal');
+        if (view === 'personal') scheduleFocusAppend();
         if (focusSearch) requestAnimationFrame(focusArchiveSearch);
         else focusSafely(resolveFocus(null, view));
       }
@@ -1161,7 +1420,7 @@
       if (!host) return;
       host.innerHTML = '<ul class="credits-list">' + Object.entries(MEDIA).map(([key, item]) => {
         const url = safeURL(item.creditUrl);
-        return '<li><strong>' + esc(topicNames[key] || ({ crane: 'Крановый путь', land: 'Земельные участки', wood: 'Деревянные конструкции', bim: 'Данные модели' }[key]) || key) + '</strong><span>' + esc(item.label || 'Иллюстрация') + '</span>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(item.credit || 'Источник медиа') + icon('external') + '</a>' : '<span>' + esc(item.credit || 'Редакционная иллюстрация') + '</span>') + (item.license ? '<small>' + esc(item.license) + '</small>' : '') + '</li>';
+        return '<li><strong>' + esc(articles.find(article => article.mediaKey === key)?.title || topicNames[key] || 'Иллюстрация TE EN') + '</strong><span>' + esc(item.label || 'Иллюстрация') + '</span>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(item.credit || 'Источник медиа') + icon('external') + '</a>' : '<span>' + esc(item.credit || 'Редакционная иллюстрация') + '</span>') + '</li>';
       }).join('') + '</ul>';
     }
     function syncArchiveControls(force = false) {
@@ -1194,6 +1453,10 @@
       if (!target) return;
       if (!target.closest('#reading-menu')) closeReadingMenu();
       let button;
+      if ((button = target.closest('[data-film]'))) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault(); openFilm(button); return;
+      }
       if ((button = target.closest('[data-open-lab]'))) {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); navigateLab(button.dataset.openLab, Number(button.dataset.labCase) || 0, button); return;
@@ -1229,7 +1492,12 @@
         else fetch(graphic.poster).then(r => { if (!r.ok) throw new Error('Media unavailable'); return r.blob(); }).then(download).catch(() => toast('Не удалось скачать файл. Таблица остаётся доступна в статье.'));
         return;
       }
-      if ((button = target.closest('button[data-feed-layout]'))) { layoutPositions.set(currentView + '|' + state.feedLayout, takePosition()); state.feedLayout = button.dataset.feedLayout === 'list' ? 'list' : 'visual'; persist(); syncFeedLayout(); restorePosition(layoutPositions.get(currentView + '|' + state.feedLayout) || { windowY: 0, feedY: 0, layout: state.feedLayout }); savePosition(true); closeReadingMenu(true); announce(state.feedLayout === 'list' ? 'Компактный список' : 'Визуальная лента'); return; }
+      if ((button = target.closest('button[data-feed-layout]'))) {
+        switchLayout(button.dataset.feedLayout === 'list' ? 'list' : 'visual');
+        persist(); closeReadingMenu(true);
+        announce(state.feedLayout === 'list' ? 'Компактный список' : 'Визуальная лента');
+        return;
+      }
       if ((button = target.closest('[data-my-tab]'))) { myTabSelect(button.dataset.myTab, true); return; }
       if (target.closest('[data-open-agenda]')) { myTabSelect('agenda'); navigateView('saved'); return; }
       if ((button = target.closest('[data-agenda-add]'))) {
@@ -1338,6 +1606,7 @@
       scheduleFocusAppend();
     }, { passive: true, capture: true });
     window.addEventListener('pagehide', () => {
+      closeFilm();
       practicePortal.dispose();
       clearTimeout(positionCommitTimer);
       savePosition(true);
@@ -1346,6 +1615,14 @@
     });
     window.addEventListener('pageshow', () => { if (!observer) measureMedia(); reconcileMedia(); scheduleFocusAppend(); });
     window.addEventListener('resize', scheduleFocusAppend, { passive: true });
+    window.addEventListener('resize', () => {
+      if (currentView !== 'issue' || restoringRoute) return;
+      const position = entryPositions.get(currentEntryKey);
+      if (position?.anchor && (position.anchor.width !== window.innerWidth || position.anchor.mobile)) {
+        restorePosition(position);
+        savePosition(false);
+      }
+    });
     if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', () => { syncMotionControls(); reconcileMedia(); });
     if (connection && connection.addEventListener) connection.addEventListener('change', () => { syncMotionControls(); reconcileMedia(); });
     if (!observer) {
@@ -1365,7 +1642,7 @@
           state.motion = next.motion;
         }
         if (Object.prototype.hasOwnProperty.call(ROLES, next.role)) state.role = next.role;
-        if (['visual','list'].includes(next.feedLayout)) { state.feedLayout = next.feedLayout; syncFeedLayout(); }
+        if (['visual','list'].includes(next.feedLayout) && next.feedLayout !== state.feedLayout) switchLayout(next.feedLayout);
         state.interests = new Set(stringArray(next.interests).filter(t => TOPICS.includes(t) && t !== 'all'));
         syncBookmarks(); articles.forEach(article => syncViewed(article.id)); renderSaved(); renderPersonal({ updateFeed: false }); syncMotionControls(); reconcileMedia();
       } catch (_) { /* A malformed entry from another tab must not break reading. */ }
