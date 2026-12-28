@@ -1,3 +1,4 @@
 # Preserve the supplied self-contained demo byte for byte on every platform.
 public/demos/al-flow-cs620-r13.html -text
+public/demos/gazdom.html -text
 public/files/*.pdf binary

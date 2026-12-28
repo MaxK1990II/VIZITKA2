@@ -3,6 +3,7 @@ import type { SiteCopy } from "@/lib/i18n/content";
 import type { Locale } from "@/lib/i18n/locale";
 import { CASEBOOK } from "@/lib/i18n/casebook";
 import { ENGINEERING } from "@/lib/i18n/engineering";
+import { GAZDOM } from "@/lib/i18n/gazdom";
 import { TASK_LINKS } from "@/lib/i18n/task-links";
 import { pressItem } from "@/lib/press";
 import { OFFLINE } from "@/lib/i18n/offline";
@@ -12,12 +13,12 @@ import { MesWalkthrough } from "./mes-walkthrough";
 import styles from "./project-list.module.css";
 
 type ProjectProps = { copy: SiteCopy; locale: Locale };
-const destinations = ["cat-case", "project-paint", "project-local", "project-offline", "project-mes", "project-dashboard"];
+const destinations = ["cat-case", "project-paint", "project-local", "project-offline", "project-mes", "project-dashboard", "project-gazdom"];
 
 export function Expertise({ copy, locale }: ProjectProps) {
   const t = CASEBOOK[locale];
   const [cat, painting, local, orders, voice] = TASK_LINKS[locale];
-  const links = [cat, painting, local, OFFLINE[locale].taskLink, orders, voice];
+  const links = [cat, painting, local, OFFLINE[locale].taskLink, orders, voice, GAZDOM[locale][0]];
   return <header className={styles.expertise}>
     <div className={styles.statement}>
       <p className={styles.kicker}>{copy.bentoProjectsTitle}</p>
@@ -76,6 +77,28 @@ function PaintProject({ locale }: { locale: Locale }) {
   </details>;
 }
 
+function GazdomProject({ locale }: { locale: Locale }) {
+  const [, title, status, description, launch] = GAZDOM[locale];
+  return <details id="project-gazdom" className={styles.item} open>
+    <summary>
+      <span className={styles.num} aria-hidden="true">10</span>
+      <span className={styles.summary}><span className={styles.title}>{title}</span></span>
+      <span className={styles.status}>{status}</span>
+      <span className={styles.toggle}><Plus size={21} strokeWidth={1.6} aria-hidden="true" /></span>
+    </summary>
+    <a className={styles.gazdom} href="/demos/gazdom.html" hrefLang="ru" target="_blank"
+      rel="noopener noreferrer" data-analytics-event="demo_launch">
+      <span className={styles.overview}>
+        <span className={styles.outcome}>{description}</span>
+        <span className={styles.launch}>{launch}<ArrowUpRight size={19} aria-hidden="true" /></span>
+      </span>
+      {/* A single frame from the configurator. Load the simulation only on request. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/gazdom.jpg" width={1080} height={690} loading="lazy" decoding="async" alt="" />
+    </a>
+  </details>;
+}
+
 export function ProjectList({ copy, locale }: ProjectProps) {
   const [, local, mes, inspection, techpark] = ENGINEERING[locale];
   const existing = (id: "cobots" | "dashboard") => {
@@ -111,5 +134,6 @@ export function ProjectList({ copy, locale }: ProjectProps) {
         </div>
       </details>;
     })}
+    <GazdomProject locale={locale} />
   </div>;
 }

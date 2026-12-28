@@ -31,7 +31,12 @@ describe("employer-facing portfolio", () => {
         expect(host.querySelectorAll("#" + id), locale + " #" + id).toHaveLength(1);
       }
       expect(host.querySelector("#projects #cat-case")).not.toBeNull();
-      expect(host.querySelectorAll("#projects details")).toHaveLength(9);
+      expect(host.querySelectorAll("#projects details")).toHaveLength(10);
+      expect(host.querySelector("#projects nav a[href='#project-gazdom']")).not.toBeNull();
+      const gazdom = host.querySelector("#projects #project-gazdom[open] a");
+      expect(gazdom?.getAttribute("href")).toBe("/demos/gazdom.html");
+      expect(gazdom?.getAttribute("target")).toBe("_blank");
+      expect(gazdom?.querySelector("img")?.getAttribute("loading")).toBe("lazy");
       const offline = host.querySelector("#project-offline");
       expect(offline?.textContent).toContain(OFFLINE[locale].title);
       expect(offline?.textContent).toContain(OFFLINE[locale].role);
