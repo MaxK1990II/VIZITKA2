@@ -147,7 +147,7 @@
   .milestones li { padding-block-start: 10px; font-size: 14px; }
   .statement h2 { font-size: clamp(29px,7.5vw,38px); }
 }
-.gazdom {
+.demo {
   display: grid;
   grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
   gap: clamp(24px,5vw,68px);
@@ -156,17 +156,17 @@
   border-top: 1px solid var(--rule);
   padding-top: 24px;
 }
-.gazdom img { width: 100%; height: auto; border-radius: 14px; }
-.gazdom .outcome { font-size: clamp(16px,1.3vw,20px); line-height: 1.55; }
+.demo img { width: 100%; height: auto; border-radius: 14px; }
+.demo .outcome { font-size: clamp(16px,1.3vw,20px); line-height: 1.55; }
 .launch {
   display: inline-flex; gap: 12px; align-items: center; margin-top: 24px;
   color: #141416; background: var(--signal); border-radius: 30px;
   padding: 13px 20px; font-size: 15px; line-height: 1.4; font-weight: 550;
 }
 .launch svg { flex: none; }
-.gazdom:is(:hover, :focus-visible) .launch { background: #ffe0c0; }
+.demo:is(:hover, :focus-visible) .launch { background: #ffe0c0; }
 @media (max-width: 720px) {
-  .gazdom { grid-template-columns: minmax(0,1fr); gap: 18px; margin: 0 19px 22px; padding-top: 18px; }
-  .gazdom img { grid-row: 1; }
+  .demo { grid-template-columns: minmax(0,1fr); gap: 18px; margin: 0 19px 22px; padding-top: 18px; }
+  .demo img { grid-row: 1; }
   .launch { margin-top: 18px; padding: 12px 16px; font-size: 14px; }
 }
