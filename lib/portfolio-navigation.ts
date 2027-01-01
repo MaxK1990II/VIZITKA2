@@ -20,7 +20,7 @@ export function particleProgress(phase: ScenePhase, elapsed: number) {
 export const PROFILE_ANCHORS = [
   "profile", "projects", "cat-case", "project-paint", "project-local", "project-offline", "project-mes",
   "project-cobots", "project-dashboard", "project-inspection", "project-techpark", "project-gazdom",
-  "project-skystack", "cobot-demo", "about", "contact", "publications",
+  "project-skystack", "project-kodohvat", "cobot-demo", "about", "contact", "publications",
 ] as const;
 
 export function profileAnchor(hash: string): string | null {

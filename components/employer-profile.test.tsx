@@ -31,7 +31,17 @@ describe("employer-facing portfolio", () => {
         expect(host.querySelectorAll("#" + id), locale + " #" + id).toHaveLength(1);
       }
       expect(host.querySelector("#projects #cat-case")).not.toBeNull();
-      expect(host.querySelectorAll("#projects details")).toHaveLength(11);
+      expect(host.querySelectorAll("#projects details")).toHaveLength(12);
+      expect(host.querySelector("#projects nav a[href='#project-kodohvat']")?.textContent).toBeTruthy();
+      const trainer = host.querySelector("#projects #project-kodohvat[open]");
+      expect(trainer?.textContent).toContain(locale === "ru" ? "Кодохват" : "Kodohvat");
+      expect(trainer?.textContent).toContain("FANUC");
+      expect(trainer?.textContent).toContain("30");
+      const launch = trainer?.querySelector("a[data-analytics-event='demo_launch']");
+      expect(launch?.getAttribute("href")).toBe("/demos/kodohvat.html");
+      expect(launch?.getAttribute("hreflang")).toBe("ru");
+      expect(launch?.getAttribute("target")).toBe("_blank");
+      expect(launch?.querySelector("img[loading='lazy']")?.getAttribute("src")).toBe("/images/kodohvat.webp");
       expect(host.querySelector("#projects nav a[href='#project-skystack']")?.textContent).toContain("SkyStack");
       const sky = host.querySelector("#projects #project-skystack[open] a");
       expect(sky?.getAttribute("href")).toBe("/demos/skystack.html");

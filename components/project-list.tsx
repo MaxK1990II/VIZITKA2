@@ -5,6 +5,7 @@ import { CASEBOOK } from "@/lib/i18n/casebook";
 import { ENGINEERING } from "@/lib/i18n/engineering";
 import { GAZDOM } from "@/lib/i18n/gazdom";
 import { SKYSTACK } from "@/lib/i18n/skystack";
+import { ROBOT_TRAINER } from "@/lib/i18n/kodohvat";
 import { TASK_LINKS } from "@/lib/i18n/task-links";
 import { pressItem } from "@/lib/press";
 import { OFFLINE } from "@/lib/i18n/offline";
@@ -17,6 +18,7 @@ type ProjectProps = { copy: SiteCopy; locale: Locale };
 const demos = [
   { id: "gazdom", number: "10", text: GAZDOM, poster: "/images/gazdom.jpg", width: 1080, height: 690 },
   { id: "skystack", number: "11", text: SKYSTACK, poster: "/images/skystack.webp", width: 1280, height: 800 },
+  { id: "kodohvat", number: "12", text: ROBOT_TRAINER, poster: "/images/kodohvat.webp", width: 1280, height: 800 },
 ] as const;
 const destinations = ["cat-case", "project-paint", "project-local", "project-offline", "project-mes", "project-dashboard", ...demos.map(demo => "project-" + demo.id)];
 
