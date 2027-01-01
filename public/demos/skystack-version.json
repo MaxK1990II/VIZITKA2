@@ -1,17 +1,17 @@
 {
-  "version": "17.1.4",
-  "code": 170104,
+  "version": "17.1.5",
+  "code": 170105,
   "schema": 1,
   "title": "Лига высот",
   "titleEn": "Sky League",
   "notesEn": [
-    "Continue your tower from its last checkpoint.",
-    "Faster loading and a backup in your browser.",
-    "All trails and rewards are available without ads or payments."
+    "Faster first visit. The bay loads first, with higher skies in the background.",
+    "Resume a saved tower in its own sky.",
+    "Free play without ads or purchases."
   ],
   "notes": [
-    "Продолжай башню с последней сохранённой точки.",
-    "Игра загружается быстрее и хранит резервную копию в браузере.",
-    "Все украшения и награды доступны без рекламы и оплаты."
+    "Бухта открывается быстрее. Верхние слои неба загружаются в фоне.",
+    "При возвращении к высокой башне её небо загружается в первую очередь.",
+    "Бесплатная игра без рекламы и платежей."
   ]
 }

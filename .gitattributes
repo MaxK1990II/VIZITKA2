@@ -2,6 +2,9 @@
 public/demos/al-flow-cs620-r13.html -text
 public/demos/gazdom.html -text
 public/demos/skystack.html -text
+# Keep the module's integrity digest and the signed release manifest reproducible.
+public/demos/skystack-*/game.js -text
+public/demos/skystack-version.json text eol=lf
 public/demos/kodohvat.html -text
 public/demos/kodohvat-admin.html -text
 public/files/*.pdf binary
