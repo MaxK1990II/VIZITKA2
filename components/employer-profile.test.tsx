@@ -31,7 +31,13 @@ describe("employer-facing portfolio", () => {
         expect(host.querySelectorAll("#" + id), locale + " #" + id).toHaveLength(1);
       }
       expect(host.querySelector("#projects #cat-case")).not.toBeNull();
-      expect(host.querySelectorAll("#projects details")).toHaveLength(12);
+      expect(host.querySelectorAll("#projects details")).toHaveLength(13);
+      expect(host.querySelector("#projects nav a[href='#project-pond']")?.textContent).toBeTruthy();
+      const pond = host.querySelector("#project-pond[open] a[data-analytics-event='demo_launch']");
+      expect(pond?.getAttribute("href")).toBe("/demos/pond.html");
+      expect(pond?.getAttribute("target")).toBe("_blank");
+      expect(pond?.getAttribute("hreflang")).toBe("ru");
+      expect(pond?.querySelector("img[loading='lazy']")?.getAttribute("src")).toBe("/images/pond.webp");
       expect(host.querySelector("#projects nav a[href='#project-kodohvat']")?.textContent).toBeTruthy();
       const trainer = host.querySelector("#projects #project-kodohvat[open]");
       expect(trainer?.textContent).toContain(locale === "ru" ? "Кодохват" : "Kodohvat");
