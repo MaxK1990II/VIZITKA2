@@ -1,11 +1,17 @@
 {
-  "version": "16.0.0",
-  "code": 160000,
+  "version": "17.0.0",
+  "code": 170000,
   "schema": 1,
-  "title": "Жемчужные рифы",
+  "title": "Лига высот",
+  "titleEn": "Sky League",
+  "notesEn": [
+    "Race for height in the daily eight-block flight.",
+    "Equip a comet, bubbles or fireflies in the League shop.",
+    "Switch between English and Russian in the main menu."
+  ],
   "notes": [
-    "Четыре морские экспедиции прямо в «Полёте».",
-    "Скат Вольт, иглобрюх Пых и два морских босса.",
-    "Подари Кракену две жемчужины, и он поможет спасти башню."
+    "Соревнуйся в полёте дня. В запасе восемь блоков.",
+    "В лавке Лиги появились комета, пузырьки и светлячки.",
+    "Переключайся между русским и английским в главном меню."
   ]
 }
