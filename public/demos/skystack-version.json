@@ -1,17 +1,17 @@
 {
-  "version": "17.0.0",
-  "code": 170000,
+  "version": "17.1.4",
+  "code": 170104,
   "schema": 1,
   "title": "Лига высот",
   "titleEn": "Sky League",
   "notesEn": [
-    "Race for height in the daily eight-block flight.",
-    "Equip a comet, bubbles or fireflies in the League shop.",
-    "Switch between English and Russian in the main menu."
+    "Continue your tower from its last checkpoint.",
+    "Faster loading and a backup in your browser.",
+    "All trails and rewards are available without ads or payments."
   ],
   "notes": [
-    "Соревнуйся в полёте дня. В запасе восемь блоков.",
-    "В лавке Лиги появились комета, пузырьки и светлячки.",
-    "Переключайся между русским и английским в главном меню."
+    "Продолжай башню с последней сохранённой точки.",
+    "Игра загружается быстрее и хранит резервную копию в браузере.",
+    "Все украшения и награды доступны без рекламы и оплаты."
   ]
 }
