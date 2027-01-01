@@ -1,17 +1,17 @@
 {
-  "version": "17.1.5",
-  "code": 170105,
+  "version": "18.0.0",
+  "code": 180000,
   "schema": 1,
-  "title": "Лига высот",
-  "titleEn": "Sky League",
-  "notesEn": [
-    "Faster first visit. The bay loads first, with higher skies in the background.",
-    "Resume a saved tower in its own sky.",
-    "Free play without ads or purchases."
-  ],
+  "title": "Космос",
+  "titleEn": "Space",
   "notes": [
-    "Бухта открывается быстрее. Верхние слои неба загружаются в фоне.",
-    "При возвращении к высокой башне её небо загружается в первую очередь.",
-    "Бесплатная игра без рекламы и платежей."
+    "Бесконечная стройка без воды и проигрыша. Веди блоки к звёздам.",
+    "На 1 000 м чёрная дыра забирает пять этажей. Рекорд остаётся.",
+    "Космическая башня сохраняется отдельно."
+  ],
+  "notesEn": [
+    "Build without water or defeat. Guide your blocks to the stars.",
+    "At 1,000 m a black hole takes five floors. Your record stays.",
+    "Your space tower has a separate save."
   ]
 }
